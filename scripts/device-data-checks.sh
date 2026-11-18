@@ -69,7 +69,15 @@ run_backup() {
 
 restore_into_clean_app() {
   sh_adb pm clear "$PKG"
-  sh_adb bmgr restore "$PKG" || true
+  # Newer Android needs the restore set token: "bmgr restore <token> <package>".
+  local token
+  token=$(sh_adb bmgr list sets | awk -F: 'NF>1 {gsub(/ /, "", $1); print $1; exit}')
+  echo "Restore set token: ${token:-none}"
+  if [ -n "$token" ]; then
+    sh_adb bmgr restore "$token" "$PKG" || true
+  else
+    sh_adb bmgr restore "$PKG" || true
+  fi
   sleep 5
 }
 
@@ -91,14 +99,18 @@ restore_into_clean_app
 check verifyAfterRestore expectPrayerData false expectSettings "$SETTINGS_BACKED_UP"
 echo "PASS: after restore, no prayer data came back"
 
-log "2b. Backup WITH end-to-end encryption reported by the transport"
+log "2b. Backup with (simulated) end-to-end encryption"
+# The local test transport reports Android's TEST-ONLY encryption flag. Debug builds
+# (like this one) accept it so the encrypted path can be proved end to end; release
+# builds accept only the real flag (unit-tested in BackupPolicyTest).
 check seedPrayerData
 run_backup "fake_encryption_flag=true,is_encrypted=true"
 STATUS=$(backup_status)
 [ -n "$STATUS" ] || { echo "FAIL: no backup ran with encryption reported"; exit 1; }
 if [ "$SDK" -ge 28 ]; then
   case "$STATUS" in *includedPrayerData=true*) ;; *) echo "FAIL: encrypted backup on API $SDK left prayer data out"; exit 1 ;; esac
-  case "$STATUS" in *reason=INCLUDED_ENCRYPTED*) ;; *) echo "FAIL: unexpected reason"; exit 1 ;; esac
+  case "$STATUS" in *reason=INCLUDED_TEST_ENCRYPTION*) ;; *) echo "FAIL: unexpected reason"; exit 1 ;; esac
+  case "$STATUS" in *prayerhelper.db*) ;; *) echo "FAIL: the database file was not written"; exit 1 ;; esac
   EXPECT=true
 else
   case "$STATUS" in *includedPrayerData=false*) ;; *) echo "FAIL: Android 8 must never include prayer data"; exit 1 ;; esac

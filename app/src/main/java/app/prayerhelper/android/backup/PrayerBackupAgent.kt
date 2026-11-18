@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import app.prayerhelper.android.BuildConfig
 import app.prayerhelper.android.core.data.backup.BackupPolicy
 import app.prayerhelper.android.core.data.backup.BackupStatus
 import app.prayerhelper.android.core.data.backup.BackupStatusStore
@@ -44,7 +45,8 @@ class PrayerBackupAgent : BackupAgent() {
         val userAllows = runCatching {
             runBlocking { SettingsRepository(applicationContext.settingsDataStore).current().includePrayerDataInBackup }
         }.getOrDefault(false)
-        val decision = BackupPolicy.decide(sdk, flags, userAllows)
+        // Release builds accept only Android's real encryption signal.
+        val decision = BackupPolicy.decide(sdk, flags, userAllows, acceptTestEncryption = BuildConfig.DEBUG)
 
         val written = mutableListOf<String>()
         val settingsFile = File(filesDir, "datastore/$SETTINGS_STORE_NAME.preferences_pb")

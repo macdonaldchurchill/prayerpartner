@@ -74,6 +74,7 @@ private fun backupText(status: BackupStatus?): String {
     val resource = when (status.reason) {
         BackupReason.INCLUDED_ENCRYPTED -> R.string.backup_included_encrypted
         BackupReason.INCLUDED_DEVICE_TRANSFER -> R.string.backup_included_transfer
+        BackupReason.INCLUDED_TEST_ENCRYPTION -> R.string.backup_included_test
         BackupReason.EXCLUDED_ANDROID_TOO_OLD -> R.string.backup_excluded_old_android
         BackupReason.EXCLUDED_NOT_ENCRYPTED -> R.string.backup_excluded_not_encrypted
         BackupReason.EXCLUDED_USER_SWITCHED_OFF -> R.string.backup_excluded_switched_off

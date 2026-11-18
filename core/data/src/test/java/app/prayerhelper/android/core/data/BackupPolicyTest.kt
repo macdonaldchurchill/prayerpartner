@@ -54,9 +54,32 @@ class BackupPolicyTest {
     }
 
     @Test
+    fun `release builds never treat Android's test-only encryption flag as encryption`() {
+        val fake = BackupPolicy.FLAG_FAKE_CLIENT_SIDE_ENCRYPTION_ENABLED
+        for (sdk in listOf(28, 31, 34, 36)) {
+            val release = BackupPolicy.decide(sdk, fake, userAllowsPrayerData = true, acceptTestEncryption = false)
+            assertFalse(release.includePrayerData)
+            assertEquals(BackupReason.EXCLUDED_NOT_ENCRYPTED, release.reason)
+            assertFalse(BackupPolicy.decide(sdk, fake, true).includePrayerData) // the default is strict
+        }
+    }
+
+    @Test
+    fun `debug builds accept the test flag only on Android 9+ and only if the user allows it`() {
+        val fake = BackupPolicy.FLAG_FAKE_CLIENT_SIDE_ENCRYPTION_ENABLED
+        assertEquals(
+            BackupReason.INCLUDED_TEST_ENCRYPTION,
+            BackupPolicy.decide(28, fake, userAllowsPrayerData = true, acceptTestEncryption = true).reason,
+        )
+        assertFalse(BackupPolicy.decide(27, fake, true, acceptTestEncryption = true).includePrayerData)
+        assertFalse(BackupPolicy.decide(34, fake, false, acceptTestEncryption = true).includePrayerData)
+        assertEquals(1 shl 31, fake)
+    }
+
+    @Test
     fun `the user's switch turns prayer data off in every case`() {
-        for (sdk in listOf(26, 28, 34)) for (flags in listOf(null, 0, encrypted, transfer, encrypted or transfer)) {
-            val decision = BackupPolicy.decide(sdk, flags, userAllowsPrayerData = false)
+        for (sdk in listOf(26, 28, 34)) for (flags in listOf(null, 0, encrypted, transfer, encrypted or transfer, Int.MIN_VALUE)) {
+            val decision = BackupPolicy.decide(sdk, flags, userAllowsPrayerData = false, acceptTestEncryption = true)
             assertFalse(decision.includePrayerData)
             assertEquals(BackupReason.EXCLUDED_USER_SWITCHED_OFF, decision.reason)
         }

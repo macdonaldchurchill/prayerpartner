@@ -314,6 +314,10 @@ Prayer data leaves the phone through Android backup **only when that backup is e
 - **Allowed files:** `backup_rules.xml` (Android 8–11) and `data_extraction_rules.xml` (12+) list the only three files that may ever be backed up or restored. On 12+, cloud backup is disabled without encryption.
 - **Backup record:** each backup writes what it actually contained to `no_backup/backup/last-backup.properties` (Group C, never backed up), and Settings shows it. A restore leaves a marker, so start-up checks run on the next launch.
 - **Schedule:** the authoritative schedule history lives in the database (needed for rule 4). A copy of the current schedule is kept in settings (Group B), so the user's times come back even from a backup that had to leave prayer data out.
+- **Test-only encryption flag:** when Android's local test transport is told to simulate encryption, it reports a hidden test-only flag (1 shl 31), not the real one.
+  - **Release builds:** never accept it.
+  - **Debug builds:** accept it, so CI can prove the encrypted backup-and-restore path end to end. This is unit-tested.
+- **Finding on Android 14:** with the local test transport, Android 14 still asked the app to back up when there was no encryption (flags = 0). The `dataExtractionRules` safeguard did not stop it there, so the agent's own check is the guard that matters. The CI run confirmed it held: settings only, no prayer data.
 - **Verified on emulators (CI, every build):** Android 8.0, 8.1, 9 and 14, using `scripts/device-data-checks.sh`:
   - a device restart;
   - an unencrypted backup followed by a restore (no prayer data comes back);

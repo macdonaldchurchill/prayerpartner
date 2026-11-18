@@ -8,6 +8,13 @@ enum class BackupReason {
     /** Direct transfer to the user's own new phone. */
     INCLUDED_DEVICE_TRANSFER,
 
+    /**
+     * DEBUG BUILDS ONLY: Android's local test backup service simulated encryption.
+     * Lets automated tests prove the encrypted backup-and-restore path end to end.
+     * Release builds never accept this.
+     */
+    INCLUDED_TEST_ENCRYPTION,
+
     /** Android 8.x cannot report whether a backup is encrypted. */
     EXCLUDED_ANDROID_TOO_OLD,
 
@@ -38,10 +45,25 @@ object BackupPolicy {
     /** Same value as android.app.backup.BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER (API 28). */
     const val FLAG_DEVICE_TO_DEVICE_TRANSFER = 2
 
+    /**
+     * Android's hidden test-only flag (1 shl 31), reported by the local test transport
+     * when it is told to pretend to encrypt. It is NOT real encryption.
+     */
+    const val FLAG_FAKE_CLIENT_SIDE_ENCRYPTION_ENABLED = Int.MIN_VALUE
+
     /** Android 9: the first version that tells apps whether a backup is encrypted. */
     const val FIRST_SDK_WITH_TRANSPORT_FLAGS = 28
 
-    fun decide(sdkInt: Int, transportFlags: Int?, userAllowsPrayerData: Boolean): BackupDecision = when {
+    /**
+     * @param acceptTestEncryption true only in debug builds, so CI can exercise the
+     *   encrypted path with Android's local test transport. Always false in release.
+     */
+    fun decide(
+        sdkInt: Int,
+        transportFlags: Int?,
+        userAllowsPrayerData: Boolean,
+        acceptTestEncryption: Boolean = false,
+    ): BackupDecision = when {
         !userAllowsPrayerData -> BackupDecision(false, BackupReason.EXCLUDED_USER_SWITCHED_OFF)
         sdkInt < FIRST_SDK_WITH_TRANSPORT_FLAGS || transportFlags == null ->
             BackupDecision(false, BackupReason.EXCLUDED_ANDROID_TOO_OLD)
@@ -49,6 +71,8 @@ object BackupPolicy {
             BackupDecision(true, BackupReason.INCLUDED_DEVICE_TRANSFER)
         transportFlags and FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED != 0 ->
             BackupDecision(true, BackupReason.INCLUDED_ENCRYPTED)
+        acceptTestEncryption && transportFlags and FLAG_FAKE_CLIENT_SIDE_ENCRYPTION_ENABLED != 0 ->
+            BackupDecision(true, BackupReason.INCLUDED_TEST_ENCRYPTION)
         else -> BackupDecision(false, BackupReason.EXCLUDED_NOT_ENCRYPTED)
     }
 }
