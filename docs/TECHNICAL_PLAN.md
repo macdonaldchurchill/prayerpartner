@@ -1,8 +1,7 @@
 # Prayer Helper — Product Analysis & Technical Plan
 
-**Status:** Draft for approval. No application code has been written.
-**Source of truth:** `docs/PRD.md` (converted from *Prayer Helper Product Requirements Document v1.0*).
-**How to use this document:** Section 3 lists decisions that need your approval. Each has a numbered ID (D1, D2, …) and a recommendation. Reply with "approve all" or change specific IDs, for example "D4: option B".
+**Status:** Architecture and product direction **approved**, with amendments, on 18 November 2026. Implementation has not started.
+**Source of truth for the product:** `docs/PRD.md` (Product Requirements Document v1.0). Where this plan refines or resolves the PRD, the approved rules in sections 2–4 apply.
 
 ---
 
@@ -10,457 +9,574 @@
 
 Prayer Helper is a private Android prayer companion. It helps a Christian stay with **one** prayer request, through a structured routine three times a day, until **they** decide the prayer has been answered.
 
-The product rests on three things:
+- **One active prayer point.** It stays visible throughout the app and never expires on its own.
+- **The cloud** (Ecclesiastes 11:3). It fills with water as the day's sessions are completed and gently releases rain over time. It reflects *today's prayer routine*, never faith, God's attention or the likelihood of an answer.
+- **Three guided sessions a day.** Morning (60%), afternoon (25%) and evening (15%). Each follows six stages: opening prayer → Scripture → praise → stillness → personal prayer → thanksgiving.
 
-1. **One active prayer point.** The user writes one specific request. It stays on screen everywhere and never expires on its own.
-2. **The cloud.** This is a living illustration based on Ecclesiastes 11:3. It fills with water as the day's prayer sessions are completed and gently releases rain as time passes. It shows how far the user is through *today's routine*. It never measures faith, God's attention or how likely an answer is.
-3. **Three guided sessions a day.** Morning (60%), afternoon (25%) and evening (15%) each follow the same six-stage sequence: opening prayer → Scripture → praise → stillness → personal prayer → thanksgiving. The morning session is the longest. The other two are shorter.
-
-**Primary experience:** The user opens the app to a calm, animated sky. The main cloud carries Jesus holding a sheep, and its water level is visible. The cloud tilts gently with the phone. The user sees their prayer request, today's progress (morning ✓, afternoon upcoming…) and one clear **Begin prayer** button. A reminder arrives at the scheduled time. The user is guided stage by stage, and when they finish, the cloud visibly fills. Over weeks the journey counter grows (Day 1 … Day 100). When the user believes God has answered, they record a testimony, the journey moves into private history, and a new one can begin.
-
-**Defining features:** the animated rain-filling cloud (not a progress bar), the one-request rule, the 60/25/15 session structure, persistent but respectful reminders, biblically grounded content that never fabricates Scripture, and complete privacy.
-
-**What it deliberately is not:** a game (no points, leaderboards or streak punishments), a social network, or anything that promises outcomes.
+The first release targets **Nigeria**, and the app is available **internationally in English** from day one (section 7).
 
 ---
 
-## 2. Requirements analysis
+## 2. Approved product rules
 
-### 2.1 Major modules
+| # | Rule |
+|---|---|
+| R1 | Only one prayer point can be active at a time. This is enforced in the database. |
+| R2 | A prayer point never expires and is never marked answered automatically. |
+| R3 | A journey ends only when the user chooses **Answered** (with a testimony) or **Closed** (with an optional note). The two statuses are kept separate. |
+| R4 | The request wording can be edited at any time. The journey and its day count continue. |
+| R5 | Three sessions a day: Morning, Afternoon, Evening. Their contributions are **60 / 25 / 15**. |
+| R6 | A **prayer day** runs from **03:00 to 02:59 local time**. The start time can be adjusted under Settings → Advanced. |
+| R7 | Default **opening times**: Morning **06:00**, Afternoon **12:30**, Evening **20:30**. Before its opening time a session is *Upcoming* and cannot be started. In particular, **morning is not available between 03:00 and 06:00 by default.** |
+| R8 | Default **reminder times**: Morning 06:00, Afternoon 13:00, Evening 21:00 (PRD 9.1). |
+| R9 | Once open, a session stays available until the prayer day ends (03:00). Late completion earns the full contribution. |
+| R10 | A session is marked **Not prayed** (stored as *missed*) only once its prayer day has ended without it being completed. |
+| R11 | Each session type earns its contribution **at most once per prayer day**. Repeating a session is allowed for devotion but earns nothing and does not refill the cloud. |
+| R12 | All six stages are completed **in order**, each by an **intentional user action** (Continue / Amen / I'm ready). There are **no artificial waiting periods**. |
+| R13 | The stillness stage uses a timer that must run to its end. Pausing is allowed. The duration is adjustable by the user. Defaults: Morning 5 min, Afternoon 2 min, Evening 2 min. |
+| R14 | Personal prayer has an optional timer and can be completed whenever the user is ready. The journal entry is optional. |
+| R15 | A session earns its contribution **only when the thanksgiving stage is completed**. Partial sessions earn nothing. Progress is saved after each stage so the user can resume. |
+| R16 | **Today's completion**, **water level**, **completed sessions** and **missed sessions** are four separate values. Each is stored or derived separately and never inferred from another. |
+| R17 | Completing a session must **never lower** the current water level. |
+| R18 | No streaks, points, badges or leaderboards. Journey milestones (Days 7, 30, 60, 100) bring a gentle message only. |
+| R19 | Generated text is always labelled as a prayer. Scripture text comes only from the bundled Bible database. No verse or reference is ever fabricated. |
+| R20 | No account is required. Phase 1 has no AI, no Firebase, no Supabase and no network access. |
 
+---
+
+## 3. Cloud calculation specification
+
+### 3.1 Definitions
+- **Contribution(type):** Morning 60, Afternoon 25, Evening 15.
+- **Completion(day):** the sum of the contributions of sessions completed on that prayer day. Possible values: 0, 15, 25, 40, 60, 75, 85, 100.
+- **Fill event:** written when a session is completed. It stores:
+  - `instant`: the UTC time of the fill.
+  - `level`: the water level at the fill (0–100).
+  - `emptyAt`: the UTC time at which the cloud will reach 0.
+  - `prayerDay`: the prayer day the fill belongs to.
+- **Water(now):** calculated from the most recent fill event. It is never stored as a running value.
+
+### 3.2 Rules
+1. **When a session is completed** on prayer day D at time *t*:
+   - `current = Water(t)`, worked out from the previous fill, or 0 if there is none.
+   - `level = max(Completion(D), current)`. This is the never-lower rule (R17).
+   - `emptyAt` = the **morning opening time of prayer day D+1**, converted to an instant in the time zone in force at *t*.
+   - Store the fill event.
+2. **At any time** *now*, with the latest fill *F*:
+   - If `now ≤ F.instant`, water = `F.level`. This protects against a device clock that has been moved backwards.
+   - Otherwise, water = `F.level × (F.emptyAt − now) ÷ (F.emptyAt − F.instant)`, kept between 0 and 100.
+3. **Day rollover at 03:00:** Completion starts again at 0 for the new prayer day. The water does **not** jump; it continues on its line from the last fill.
+4. **Schedule changes** take effect straight away for future reminders and for opening times that have not yet passed today. A session that is already open stays open. **A stored `emptyAt` is never recalculated**, so changing a setting never makes the water jump.
+5. **Time zone:** all events are stored as UTC instants. Opening times, reminder times and the day boundary are local wall-clock times, worked out in the device's *current* time zone. Water is a pure function of instants, so travelling never makes it jump.
+6. **Display:** the percentage is rounded to the nearest whole number, with halves rounded up (42.5 → 43). Calculations keep full precision.
+7. **Visual states** (starting defaults, to be tuned at the Milestone 4 design review):
+
+   | State | Water level |
+   |---|---|
+   | Empty | under 10% |
+   | Partial | 10–74% |
+   | Nearly full | 75–94% |
+   | Full | 95–100% |
+
+   Gentle rain falls while the cloud releases water after a day with Completion = 100.
+
+No background process is needed. The values are recalculated whenever a screen shows them.
+
+### 3.3 Worked examples (default schedule, Africa/Lagos)
+
+**Example A — a complete day, followed by overnight depletion (Tue → Wed)**
+| Time | Event | Completion (Tue) | Calculation | Water |
+|---|---|---|---|---|
+| Tue 06:00 | Morning completed | 60 | max(60, 0); empty at Wed 06:00 (24 h) | **60.0** |
+| 09:00 | — | 60 | 60 × 21/24 | 52.5 |
+| 13:00 | Afternoon completed | 85 | water before = 60 × 17/24 = 42.5 → max(85, 42.5); 17 h left | **85.0** |
+| 17:00 | — | 85 | 85 × 13/17 | 65.0 |
+| 21:00 | Evening completed | 100 | water before = 85 × 9/17 = 45.0 → max(100, 45); 9 h left | **100.0** |
+| Wed 00:00 | — | 100 | 100 × 6/9 | 66.67 |
+| Wed 03:00 | New prayer day | Tue stays 100; **Wed = 0** | 100 × 3/9 | 33.33 |
+| Wed 06:00 | Wed morning opens | Wed 0 | at empty time | **0.0** |
+
+**Example B — afternoon missed**
+| Time | Event | Completion | Calculation | Water |
+|---|---|---|---|---|
+| 06:00 | Morning completed | 60 | | 60.0 |
+| 12:30 | Afternoon opens | 60 | 60 × 17.5/24 | 43.75 |
+| 13:00 | Reminder; user does not pray | 60 | 60 × 17/24 | 42.5 |
+| 21:00 | Evening completed | 60 + 15 = **75** | water before = 60 × 9/24 = 22.5 → max(75, 22.5) | **75.0** |
+| 00:00 | — | 75 | 75 × 6/9 | 50.0 |
+| 02:59 | Afternoon is still **Open** | 75 | | ≈ 25.1 |
+| 03:00 | Day ends; afternoon becomes **Not prayed** | 75 (final) | 75 × 3/9 | 25.0 |
+| 06:00 | — | | | 0.0 |
+
+**Example C — late completion of the missed afternoon (same day as B)**
+| Time | Event | Completion | Calculation | Water |
+|---|---|---|---|---|
+| 21:00 | Evening completed | 75 | | 75.0 |
+| 22:00 | Afternoon completed late | **100** | water before = 75 × 8/9 = 66.67 → max(100, 66.67); 8 h left | **100.0** |
+| 02:00 | — | 100 | 100 × 4/8 | 50.0 |
+| 03:00 | Day ends; nothing missed | 100 | 100 × 3/8 | 37.5 |
+
+**Example D — morning missed, evening missed**
+| Time | Event | Completion | Calculation | Water |
+|---|---|---|---|---|
+| 06:00 | Morning opens; not prayed | 0 | | 0.0 |
+| 13:00 | Afternoon completed | 25 | max(25, 0); 17 h left | 25.0 |
+| 14:00 | Morning completed late | 85 | water before = 25 × 16/17 = 23.53 → max(85, 23.53); 16 h left | 85.0 |
+| 22:00 | Evening not prayed | 85 | 85 × 8/16 | 42.5 |
+| 03:00 | Evening becomes **Not prayed** | 85 (final) | 85 × 3/16 | 15.94 |
+
+**Example E — prayer-day boundary (an evening prayed after midnight)**
+Morning and afternoon are completed on Tuesday. The evening is completed at **Wed 01:30**, which still belongs to Tuesday's prayer day. Completion(Tue) = 100. Water = 100, with an empty time of Wed 06:00 (4.5 h away). At 03:00 the water is 100 × 3/4.5 = **66.67**, and Completion(Wed) = 0. Trying to start Tuesday's evening session at 03:05 is refused, because that day has ended.
+
+**Example F — schedule change and the never-lower rule**
+1. Tuesday's evening is completed at Wed 02:30. Water = 100. The stored empty time is Wed 06:00, 3.5 h away.
+2. At 02:45 the user changes the morning opening time to 03:00.
+3. Wednesday's morning session is completed at 03:10. The water before it is 100 × (2 h 50 min ÷ 3 h 30 min) = **80.95**, and Completion(Wed) = 60.
+4. Under the never-lower rule, level = max(60, 80.95) = **80.95**, not 60. The new empty time is Thursday 03:00.
+
+### 3.4 Cloud and schedule test cases
+
+These become automated tests in Milestone 1 (pure Kotlin, with a controllable clock). The expected values are exact. Tests compare to within 0.01 percentage points.
+
+**Filling and depletion**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-01 | No sessions all day | Completion 0, water 0 at every hour |
+| CE-02 | Morning at 06:00 | Completion 60, water 60.0 |
+| CE-03 | Then 09:00 / 12:59 / 13:00 (before the afternoon) | 52.5 / ≈ 42.54 / 42.5 |
+| CE-04 | Afternoon at 13:00 | Completion 85, water 85.0 |
+| CE-05 | Then 17:00 / 21:00 (before the evening) | 65.0 / 45.0 |
+| CE-06 | Evening at 21:00 | Completion 100, water 100.0, state Full |
+| CE-07 | Overnight: 00:00 / 03:00 / 06:00 / 07:00 | 66.67 / 33.33 / 0.0 / 0.0 (kept at 0) |
+| CE-08 | 02:59:59 compared with 03:00:00 | Water differs by < 0.01 (no jump). Completion goes from 100 to 0 for the new day. |
+
+**Missed sessions and late completion**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-09 | Example B | Completion 75. Water 75 → 50 → 25 → 0 at 21:00 / 00:00 / 03:00 / 06:00 |
+| CE-10 | Afternoon status at 02:59 (Example B) | **Open**, not missed |
+| CE-11 | Afternoon status at 03:00 (Example B) | **Missed**. The missed count for Tuesday is 1. |
+| CE-12 | Example C (late afternoon at 22:00) | Completion 100. Water 100 at 22:00, 50 at 02:00, 37.5 at 03:00. Missed count 0. |
+| CE-13 | Example D | Water 85.0 at 14:00 and 42.5 at 22:00. Evening missed at 03:00. Completion 85. |
+| CE-14 | No prayer for a whole day | All three sessions missed, completion 0, water 0. Earlier days' records unchanged. |
+| CE-15 | Phone off for 2 days, then the app opens | Water 0. Both days show their missed sessions. The journey day count has advanced by 2. Nothing has been awarded. |
+
+**Availability and the prayer-day boundary**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-16 | Morning at 03:00, 05:59 and 06:00 | Upcoming, Upcoming, **Open** |
+| CE-17 | Afternoon at 12:29 / 12:30; evening at 20:29 / 20:30 | Upcoming → Open in each case |
+| CE-18 | Example E (evening at 01:30) | Counts for Tuesday. Completion(Tue) = 100. Water at 03:00 = 66.67. |
+| CE-19 | Trying to start Tuesday's evening at 03:05 | Refused. The session is missed. |
+| CE-20 | Session started at 02:50 and completed at 03:20 | Follows the rule chosen under open point P1 (section 13) |
+
+**Single award, partial sessions and the never-lower rule**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-21 | Morning repeated at 08:00 after completion at 06:00 | Completion stays 60. No new fill event. Water still on the original line (55.0 at 08:00). |
+| CE-22 | Session stopped after stage 5 | Earns nothing. Completion and water unchanged. |
+| CE-23 | That session resumed at 07:30 and thanksgiving completed | Earns 60 at 07:30. Water 60.0. |
+| CE-24 | Example F | Morning fill level is 80.95, not 60 |
+
+**Schedule changes**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-25 | At 10:00 the afternoon opening is moved from 12:30 to 14:00 | Afternoon is Upcoming at 13:30 and Open at 14:00. The water at 10:00 is the same before and after the change. |
+| CE-26 | After the 21:00 fill, the morning opening is moved from 06:00 to 08:00 | The stored empty time (06:00) is kept, so the water reaches 0 at 06:00. The next morning opens at 08:00. The next fill's empty time uses 08:00. |
+| CE-27 | At 21:00, with the evening already open, the evening opening is moved to 22:00 | The evening stays Open |
+| CE-28 | Any schedule change | Completed sessions and completion values are unchanged |
+| CE-29 | Reminder time changed | The next reminder is rescheduled to the new local time. A reminder for an already-completed session is not scheduled. |
+
+**Time zones and daylight saving**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-30 | Example A in Africa/Lagos (UTC+1, no daylight saving) | Matches Example A exactly |
+| CE-31 | Afternoon at 13:00 Lagos, then the device switches to Europe/London (winter, UTC+0) at 18:00 UTC | Water 55.0 immediately before and after the switch. The evening opens at 20:30 **London** time. Evening completed at 21:00 London → water 100. The new empty time is 06:00 London. |
+| CE-32 | Europe/London, spring forward on 28 Mar 2027: evening at 21:00 on Sat 27 Mar | The night is 8 h of real time. Water at 03:00 local = **37.5** (not 33.33). Water reaches 0 at 06:00 BST. |
+| CE-33 | America/New_York, fall back on 1 Nov 2026: evening at 21:00 on Sat 31 Oct | The night is 10 h of real time. Water at 03:00 local = **30.0**. |
+| CE-34 | New York fall back: one session event at 01:30 EDT and another at 01:30 EST | Both belong to Saturday's prayer day. No contribution is awarded twice. |
+| CE-35 | Day boundary set to 02:30 in a zone whose clocks skip 02:00–03:00 | The boundary falls at the first valid instant (03:00). No exception. |
+
+**Robustness and invariants**
+| ID | Scenario | Expected |
+|---|---|---|
+| CE-36 | App process killed and restarted | Water after the restart equals the continuous value (it is calculated from stored events) |
+| CE-37 | Device clock moved back to before the last fill | Water = level of the last fill. No negative values, nothing above 100, nothing awarded. |
+| CE-38 | Property test: 10,000 random sequences of completions, schedule changes and zone changes | Always: 0 ≤ water ≤ 100. Completion is in {0, 15, 25, 40, 60, 75, 85, 100}. At most one award per session type per prayer day. Water just after a fill ≥ water just before it. |
+| CE-39 | Separation of values (R16) | In Example C, the afternoon shows *Completed*, not *Missed*. Completion, water, completed count and missed count are each checked independently. |
+| CE-40 | Display rounding | 42.5 → "43%", 66.666… → "67%", 0.4 → "0%", 100 → "100%" |
+
+---
+
+## 4. Approved decision register
+
+| ID | Decision | Approved outcome |
+|---|---|---|
+| D1 | Fill model | Refill to today's completion (60 / 85 / 100). Never lower the water (R17). |
+| D2 | Depletion | Straight-line, timestamp-based drain to 0 at the next prayer day's morning opening time (section 3). |
+| D3 | Day boundary | Prayer day 03:00–02:59 local, adjustable. |
+| D4 | Availability | **Amended:** opening times Morning 06:00, Afternoon 12:30, Evening 20:30. Sessions stay open until 03:00. Late completion earns in full. Morning is not open from 03:00 by default. |
+| D5 | Completion | **Amended:** six stages in order, each completed by an intentional action, with no waiting periods. Stillness timer required and adjustable (morning default 5 min). Personal prayer completes when the user is ready. The contribution is earned at thanksgiving. |
+| D6 | Session lengths | Stillness / personal-prayer timer: Morning 5 / 10 min, Afternoon 2 / 3 min, Evening 2 / 4 min. All adjustable. |
+| D7 | Scripture | One passage per session on a shared daily theme. A morning "Scripture of the Day". Repeats are avoided by picking the least recently used passage (targets: 30 days for the morning, 14 for the afternoon and evening, as library size allows). |
+| D8 | Themes | The user picks one theme when creating the request (8 themes, including Other). |
+| D9 | Content library | **Amended:** start with a **smaller, reviewed launch library** (section 11, Milestone 5). Expand later. Every Scripture reference is checked automatically. |
+| D10 | Translations | **Amended:** World English Bible and Berean Standard Bible, **subject to verifying the exact source files and the attribution and naming requirements** (Milestone 5). KJV deferred until distribution rights are confirmed for every release market. |
+| D11 | Hymns and audio | Psalms first, plus a small set of public-domain hymns chosen to be safe in all markets (section 7.4). No hymn audio in version 1. CC0 or self-produced ambient sound. |
+| D12 | AI safety (Phase 3) | The AI chooses Scripture references only from an approved list, and the text comes from the bundled Bible. Prayers are labelled. Output is filtered. |
+| D13 | AI consent (Phase 3) | Off by default. Choice of "theme only" or "request text". Journal entries and testimonies are never sent. |
+| D14 | Reminders in Phase 1 | Basic scheduled reminders (Gentle style) in Phase 1. |
+| D15 | Reminder styles | **Amended:** **Gentle** and **Persistent** only. Persistent becomes the default once it ships (Milestone 9). The **full-screen Alarm is deferred** until its technical and Google Play eligibility are verified. |
+| D16 | Silence during meditation | The app's own notifications are suppressed, and the screen stays on. Do Not Disturb is optional. |
+| D17 | Analytics | None in version 1. Privacy and Data-safety disclosures must match the actual behaviour (section 7.3). |
+| D18 | Backup | **Amended:** encrypted-only device backup, with the conditions set out in section 6. A manual encrypted export in Phase 2. |
+| D19 | Journeys | Wording can be edited. **Answered** and **Closed** are separate statuses. History items can be deleted. |
+| D20 | Journey days | Counted in prayer days. Gentle milestones. No streaks. |
+| D21 | Journal | The reflection box and saving are in Phase 1. The Journal browsing screen is in Phase 2. |
+| D22 | Artwork | The cloud is drawn in code. The Jesus-and-sheep figure is a placeholder until commissioned artwork is ready. A "Show cloud only" option is planned. |
+| D23 | Onboarding | Name optional. Request + theme, opening and reminder times, translation. Time zone detected automatically. |
+| D24 | Android version | minSdk 26 (Android 8.0). Target the API level Google Play currently requires. |
+| D25 | Accounts | Never required. Optional accounts only in Phase 4. |
+
+---
+
+## 5. Requirements analysis
+
+### 5.1 Modules
 | Module | Responsibility |
 |---|---|
-| **Prayer Point & Journey** | Create, edit and close the single active request. Count journey days. Record answered prayers and testimonies. Keep the history. |
-| **Cloud Engine** | Pure calculation that turns completions and timestamps into *daily completion* and *current fullness*. No UI and no Android dependency. |
-| **Cloud Renderer** | Sky, background clouds, main cloud, water, waves, rain, Jesus-and-sheep artwork, parallax. |
-| **Prayer Day & Schedule** | Defines what "today" is, when sessions open, and whether a session is missed. Handles time zones and the daily reset. |
-| **Guided Session** | Six-stage flow, timers, resume after the app is closed, completion rules, awarding the contribution. |
-| **Content** | Bundled Bible text, a curated library of prayers, Psalms and hymns, a selection engine that avoids repeats, and an optional AI layer. |
-| **Reminders & Alarm** | Scheduled notifications, the persistent alarm, snooze and reschedule, rescheduling after a reboot or time change, permission flows. |
-| **Journal** | Private written reflections from the personal-prayer stage. |
-| **Motion** | Device-orientation sensor input that drives the parallax. |
-| **Settings & Privacy** | Schedule, alarm style, timers, translation, audio, motion, accessibility, app lock, data deletion and export. |
-| **AI backend** (Phase 3) | A secure server proxy that holds the AI key, generates prayers, and returns only *references* for Scripture. |
+| Prayer Point & Journey | Create, edit, answer or close the request. Day count, testimonies, history. |
+| Cloud Engine | Pure calculation of section 3. No Android code. |
+| Prayer Day & Schedule | Prayer-day identity, opening and reminder times, availability, missed status, time zones. |
+| Cloud Renderer | Sky, clouds, water, waves, rain, placeholder figure, parallax. |
+| Guided Session | Six-stage flow, timers, resuming, awarding the contribution. |
+| Content | Bundled Bible database, curated library, selection engine. (AI in Phase 3.) |
+| Reminders | Notification channels, exact and inexact alarms, snooze and reschedule, rescheduling after reboot or time change. |
+| Journal | Reflections. |
+| Motion | Orientation sensor with fallbacks. |
+| Settings, Privacy & Backup | Preferences, backup agent, export/import, data deletion. |
 
-### 2.2 User-facing screens
-Splash, Onboarding (3–4 pages), Prayer-point creation, Permissions explainer, Home, Session flow (Opening prayer, Scripture, Praise, Stillness, Personal prayer, Thanksgiving & closing, Session complete), Alarm (full-screen), Journey, Answered prayer / Testimony, Close journey, History list, History detail, Journal, Settings with sub-screens, About & Privacy. The full map is in section 5.
-
-### 2.3 Important interactions
-- Creating, editing and closing the prayer point. Only one can be active (enforced in the database, not just the UI).
-- Begin prayer → moving through the stages in order, pausing and resuming, finishing.
-- Timers: start, pause, extend, finish. The screen stays awake during timed stages.
-- Writing an optional journal reflection.
-- Notification actions: **Begin**, **Snooze**, **Reschedule**, **Dismiss for today** (always available).
-- Tilting the phone moves the cloud.
-- Text-to-speech playback of prayers and Scripture.
-- "My prayer has been answered" → testimony → journey completed → start a new journey.
-
-### 2.4 Background processes
+### 5.2 Background processes
 | Process | Mechanism |
 |---|---|
-| Fire session reminders at exact times | `AlarmManager.setExactAndAllowWhileIdle` (or the inexact fallback) → `BroadcastReceiver` → notification |
-| Repeat the reminder until the session is started or snoozed | Chained alarms with a cap |
-| Reschedule after a reboot, app update, time change or time-zone change | `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED` receivers |
-| Mark sessions as missed at day rollover | Calculated *lazily* from timestamps whenever data is read. No background job is needed. |
-| Cloud depletion | **No background process.** It is calculated from timestamps whenever the screen is shown (PRD 16.1). |
-| Pre-fetch upcoming AI content (Phase 3) | `WorkManager` periodic job, only when a network is available and the device is charging or has enough battery |
-| Housekeeping (pruning old cache) | `WorkManager` weekly job |
+| Reminders at local wall-clock times | `AlarmManager` exact alarms where permitted, otherwise an inexact window → receiver → notification |
+| Persistent re-alerts (Milestone 9) | Chained alarms, capped |
+| Rescheduling after boot, update, time change, time-zone change, or restore from backup | Broadcast receivers plus a check on every app start |
+| Cloud depletion and missed status | **None.** Calculated from timestamps when needed. |
+| Content cache clean-up | `WorkManager`, weekly |
+| AI prefetch (Phase 3 only) | `WorkManager`, only on an unmetered network |
 
-### 2.5 Android-specific functionality
-Runtime notification permission (Android 13+), exact-alarm permission (Android 12+, denied by default for new installs on Android 14+), full-screen-intent permission (Android 14+), notification channels, battery-optimisation guidance, sensor framework (`TYPE_GAME_ROTATION_VECTOR`), `TextToSpeech`, keeping the screen on during timers, optional Do Not Disturb access during meditation, biometric app lock, backup rules (`dataExtractionRules`), predictive back, edge-to-edge display, dynamic font sizes and TalkBack.
+### 5.3 Android-specific features
+Notification permission (13+), exact-alarm permission (12+; off by default on 14+), notification channels, battery-optimisation guidance (including Tecno, Infinix and itel, section 7.2), `TYPE_GAME_ROTATION_VECTOR`, `TextToSpeech`, keep-screen-on, optional Do Not Disturb access, custom `BackupAgent`, Storage Access Framework for export, the low-RAM device signal, edge-to-edge display, predictive back, font scaling and TalkBack.
 
-### 2.6 External services and integrations
-| Need | Phase | Recommendation |
-|---|---|---|
-| Bible text | 1 | **Bundled offline database** of public-domain translations. No network needed. |
-| Hymn lyrics | 1 | Public-domain lyrics bundled. Recordings deferred (licensing). |
-| Ambient audio | 2 | Bundled royalty-free or CC0 loops |
-| AI prayer generation | 3 | Server-side proxy (Supabase Edge Function) → Claude API. The key is never in the app. |
-| Accounts, backup | 4 | Supabase Auth + Postgres with row-level security, client-side encryption |
-| Push (FCM) | Not needed | Local alarms handle every reminder. Avoid adding it. |
-| Analytics | Decision D17 | Recommend none in v1, or privacy-respecting and opt-in only |
+### 5.4 External services
+**Phase 1–2: none.** The Phase 1 app does **not request the INTERNET permission**. This is a verifiable privacy guarantee, and it means the app works with no data plan at all.
+In Phase 3, a backend proxy (Supabase Edge Functions is the provisional choice) is used for AI only. In Phase 4: optional accounts and cloud backup.
 
 ---
 
-## 3. Missing decisions, contradictions and ambiguities
+## 6. Backup and data protection design (D18)
 
-Each item states the problem and then my recommendation. **Nothing here will be built until you approve.**
+### 6.1 Principle
+Prayer data leaves the phone through Android backup **only when that backup is end-to-end encrypted**, or when the user is transferring directly to their own new device. Otherwise it is not included, and the app says so plainly and offers an encrypted export instead.
 
-### D1. The cloud cannot both deplete *and* reach 100% by simple addition ⚠️ *contradiction*
-PRD 5.2 says morning → 60%, afternoon → 85%, evening → 100%. PRD 5.3 says the cloud releases rain between sessions. If contributions are simply *added* to whatever water is left, a user who completes all three sessions never sees 100%. Example: 60 → drains to 40 → +25 = 65 → drains to 45 → +15 = **60%**. Users who did everything right would see a partly empty cloud.
-
-| Option | How it works | Result for a perfect day |
-|---|---|---|
-| **A — Refill to milestone (recommended)** | Completing a session refills the water to *today's total completion* (60, 85 or 100). Between sessions the water drains. | Full cloud after the evening session. The full cloud then "empties itself upon the earth" overnight, which matches Ecclesiastes 11:3. |
-| B — Pure addition | Water = leftover water + contribution | Never reaches 100% |
-| C — Addition, but no draining while a session is "due" | More complex rules | Hard for users to understand |
-
-**Recommendation: Option A.** It keeps the PRD's promised numbers (60/85/100), keeps the depletion, and the user can always understand it: *"Finishing a prayer fills the cloud to today's level; the rain then falls gradually."*
-
-### D2. Depletion rate (PRD only says "predictable")
-**Recommendation:** The cloud drains in a straight line so that it is **empty exactly at the morning prayer time of the following prayer day** (see D3). The formula is:
-
-`fullness(now) = levelAtLastFill × (time from now until emptyAt ÷ time from lastFill until emptyAt)`, kept between 0 and 100. Here `emptyAt` is the scheduled morning time of the prayer day *after* the day of the last fill. Using the following day means a morning prayed early (e.g. 05:00) does not drain within an hour.
-
-Using the default times (6:00 / 13:00 / 21:00), a perfect day looks like this:
-| Time | Event | Water |
-|---|---|---|
-| 06:00 | Morning done | 60% |
-| 12:59 | — | ≈ 42% |
-| 13:00 | Afternoon done | 85% |
-| 20:59 | — | ≈ 45% |
-| 21:00 | Evening done | **100%** (gentle rain) |
-| 01:30 | — | 50% |
-| 06:00 | Next morning | 0% (a fresh cloud for the new day) |
-
-This is driven only by timestamps, so closing the app has no effect. It never jumps backwards, and there is no punishment beyond the natural drain. One configuration constant can change the rate later.
-
-### D3. What counts as "a day" and when does it reset?
-If someone prays their evening session at 00:30, the PRD does not say which day it belongs to.
-**Recommendation:** A **prayer day** runs from **03:00 to 02:59 local time** (adjustable in Settings → Advanced). Daily completion resets at 03:00. Water does *not* jump to zero at the reset; it keeps draining smoothly toward the morning time (D2). Each daily record is stored under its local prayer-day date. Every event is stored as an exact UTC instant.
-
-### D4. When can each session be prayed? Can sessions be done late or out of order?
-The PRD allows completing a missed session later, but if there are no limits, someone could do all three at 06:00.
-**Recommendation:**
-- The morning session is available from the start of the prayer day.
-- The afternoon and evening sessions **open 30 minutes before** their scheduled time.
-- Once open, a session stays available **until the prayer day ends** (02:59). Late completion still awards its full contribution, as PRD 16.2 allows.
-- A session is marked **Missed** only after the prayer day ends without it. The wording stays gentle: "Not prayed".
-- Each session can award its contribution **once per day**. Repeating a session is allowed for devotion but awards nothing.
-- **Begin prayer** opens the earliest uncompleted session that is currently open.
-
-### D5. What exactly completes a session?
-The PRD says "after the required activities", but does not define them.
-**Recommendation:** All six stages must be passed in order.
-| Stage | Completion condition |
-|---|---|
-| Opening prayer | Tap "Amen / Continue" (available after a minimum of 10 s, to discourage skimming) |
-| Scripture | Tap Continue (minimum 15 s) |
-| Praise | Tap Continue (minimum 10 s) |
-| Stillness | **Timer must finish.** Pausing is allowed. The user may shorten the duration in Settings but cannot skip the stage. |
-| Personal prayer | The timer is optional (PRD). Tap "I have prayed" (minimum 60 s). Journal entry optional. |
-| Thanksgiving & closing | Tap "Amen" → contribution awarded → completion animation |
-
-Progress is saved after every stage. If the app is closed, the user resumes where they left off on the same prayer day. Partial sessions award **0%**. The minimum times are configurable constants and can be removed if you prefer.
-
-### D6. Session lengths (afternoon and evening are "shorter", but by how much?)
-**Recommended defaults (all adjustable):**
-| | Stillness | Personal prayer timer | Content length |
+### 6.2 Data groups
+| Group | Contents | Device backup | Export (Phase 2) |
 |---|---|---|---|
-| Morning | 5 min | 10 min | Full: passage of ~4–12 verses, a whole Psalm or hymn |
-| Afternoon | 2 min | 3 min | Short: 1–4 verses, a Psalm excerpt |
-| Evening | 3 min | 5 min | Medium, with a reflective tone ("review your day") |
+| **A. Sensitive** | Prayer points and history, testimonies, journal entries, session records, fill events, optional first name | Only under the conditions in 6.3 | Yes (encrypted) |
+| **B. Preferences** | Opening and reminder times, reminder style, timer lengths, translation, motion and text-size settings | Yes (contains nothing personal) | Yes |
+| **C. Never backed up** | Bundled Bible database (re-installed with the app), content and AI caches, app-lock keys (stored in the Android Keystore, which cannot be exported), backup status logs | No | No |
 
-### D7. One Scripture per *day* or per *session*? ⚠️ *contradiction*
-PRD 6.1 says "one Scripture selection per session". PRD 7.2 says "one relevant Scripture" per day.
-**Recommendation:** Each day has a **theme** and an anchor "Scripture of the Day" used in the morning. The afternoon and evening sessions each get **one different, shorter passage on the same theme**. That gives three passages a day, each session still has exactly one, and the passages are not repeated within a 30-day window.
+### 6.3 Conditions by Android version and transfer type
+| Situation | Group A included? | How it is enforced |
+|---|---|---|
+| Android 8.0–8.1 (API 26–27), cloud backup | **No.** The platform cannot signal client-side encryption. | The custom `BackupAgent` skips Group A on these versions |
+| Android 9+ (API 28+), cloud backup, **with** a screen lock and client-side encryption reported by the backup transport | **Yes** | The agent checks the transport flag `FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED` before writing Group A |
+| Android 9+, cloud backup, **without** a screen lock, or a transport that does not report encryption (this includes some manufacturer backup services) | **No** | Same flag check |
+| Android 12+ (API 31+) | As above. In addition, the `dataExtractionRules` file declares `cloud-backup` with `disableIfNoEncryptionCapabilities="true"` as a second safeguard. | XML rules plus the agent |
+| **Device-to-device transfer** (setting up a new phone from the old one by cable or local Wi-Fi, e.g. the setup wizard or a brand transfer tool that uses Android's transfer API) | **Yes**: a direct, user-initiated transfer between the user's own devices | Agent checks `FLAG_DEVICE_TO_DEVICE_TRANSFER` where the platform provides it. Where it doesn't, the cloud rules above apply. |
+| User has switched off "Include prayer data in device backup" | **No** in all cases | The agent reads the preference |
+| Manufacturer or third-party backup tools that copy app data without using Android's backup API (e.g. rooted backups) | Outside our control | Documented in the privacy policy. App sandbox and file-based encryption still apply on the device. |
 
-### D8. How does the app know what the prayer is about without AI?
-Phases 1 and 2 have no AI, yet Scripture must "relate meaningfully" to the request.
-**Recommendation:** During creation, the user picks **one theme** from a short list in addition to writing the request: Provision & Work, Healing & Health, Family & Relationships, Guidance & Decisions, Peace & Anxiety, Salvation of a Loved One, Breakthrough & Waiting, Other. Curated content is tagged by theme. This also lets Phase 3 send only the theme, not the private text, if the user declines AI consent (D13).
+**Settings → Privacy → Backup** shows the real result of the last backup. It reads either "Your prayer data was included in your phone's encrypted backup on …" or "Your prayer data was **not** included in the last backup because encryption was not available. Set a screen lock or use Export." The switch defaults to **on**, but it only has an effect when the conditions above are met.
 
-### D9. Who writes the curated prayers? *(content, not code)*
-Phase 1 needs a human-reviewed library: roughly 8 themes × 3 session types × about 10 variants of opening, closing, meditation and personal-prayer prompts.
-**Recommendation:** I draft the library as structured data files. **You (or a pastor you trust) review and approve it before release.** Scripture references are checked automatically against the Bible database by a test that fails the build if any reference does not exist.
+**After a restore:** reminders are rescheduled, permissions are checked again, and the app lock (if used) must be set up again, because Keystore keys are not restored. The one-active-prayer-point rule is re-checked.
 
-### D10. Bible translation and licensing ⚠️ *legal*
-"Preferred translation" implies a choice, but popular translations (NIV, ESV, NKJV, NLT) need licences.
-**Recommendation:** Bundle **World English Bible (WEB)** and **Berean Standard Bible (BSB)**. Both are public domain. Offer **KJV** as well, but note that in the **United Kingdom the KJV is under Crown copyright** (Letters Patent). If you plan to distribute in the UK, keep KJV out until this is checked. Licensed translations through a provider such as API.Bible are a Phase 4 business decision.
+**Verification:** these rules depend on platform behaviour. They will be tested on emulators running Android 8, 9, 12 and 14+, using the `bmgr` backup tool and a device-transfer simulation, in Milestones 2 and 11. Until Milestone 2 ships the agent, the app opts out of backup entirely.
 
-### D11. Hymns and audio ⚠️ *copyright*
-Many well-known hymns ("Great Is Thy Faithfulness", for example) are still under copyright, and even public-domain hymns usually have copyrighted *recordings*.
-**Recommendation:** v1 uses **Psalms as the primary source** (PRD preference), plus a small set of hymns whose lyrics are verified as public domain (for example "Holy, Holy, Holy", "Amazing Grace", "Come Thou Fount", "All People That on Earth Do Dwell"). No hymn audio in v1. Ambient sounds for meditation come from CC0 or self-produced audio.
-
-### D12. AI-generated content and Scripture safety
-**Recommendation (Phase 3):**
-- The AI **never produces Scripture text**. It may only choose a **reference** from a curated, theme-tagged list of passages. The app then loads the text from the bundled Bible database. Any reference that is not on the list is rejected and replaced from the curated library.
-- The AI generates only *prayers and prompts*. These always carry the label **"A prayer for today"**, styled differently from Scripture, which carries the label "Scripture · WEB".
-- The AI does not quote verses inside prayers. Any quotation marks or verse-like references in its output are checked automatically, and the text is rejected if they appear.
-- The server-side prompt forbids promising outcomes and keeps the content within historic Christian orthodoxy.
-- Content is generated **ahead of time** (the next 3–7 days) and cached. Without a network connection, the app uses the curated library.
-- Model: the latest Claude model available at that time, accessed through our own backend. The specific model choice is made in Milestone 12.
-
-### D13. Privacy and AI consent ⚠️ *privacy*
-**Recommendation:** AI is **off by default**. When the user turns it on, a consent screen offers two choices: *"Use my theme only"* (no private text leaves the phone) or *"Use my prayer request text"* (better personalisation). Journal entries and testimonies are **never** sent. The backend does not store request text after generation.
-
-### D14. Notifications ship in Phase 2, but FR-14 says "Critical" ⚠️ *contradiction*
-**Recommendation:** Move **basic scheduled notifications into Phase 1** (Milestone 7). A three-times-daily habit app is hard to test properly without them. The *persistent alarm* stays in Phase 2.
-
-### D15. Persistent alarm behaviour (within Android's rules)
-Android 14+ lets users swipe away "ongoing" notifications. Full-screen alarms need a permission that Google Play restricts to alarm and calling apps. Exact alarms are denied by default for new installs on Android 14+.
-**Recommendation:** three reminder styles in Settings:
-1. **Gentle** — one notification.
-2. **Persistent (default)** — the notification re-alerts every **10 min**, up to **3 times**, until the session is started, snoozed or dismissed for today.
-3. **Alarm** (opt-in) — a full-screen alarm page with sound, shown only if the user grants the permission. Otherwise the app falls back to style 2.
-
-Every reminder has **Begin**, **Snooze** (10/15/30 min) and **Reschedule** (choose a new time *today only*). There is always a visible **"Dismiss for today"** and a Settings switch to turn reminders off (the emergency off option). Once a session is started, the alarm stops. If the session is left unfinished, one follow-up reminder is sent 30 minutes later. Reminders for sessions that are already completed are skipped. The "Your cloud is releasing its rain" message is used for the follow-up reminder, not as an extra notification.
-
-If exact-alarm permission is denied, reminders may arrive up to about 10 minutes late, and the app says so plainly.
-
-### D16. "No notifications during meditation"
-An app cannot block *other* apps' notifications without Do Not Disturb access.
-**Recommendation:** The app always suppresses its own notifications and keeps the screen on during meditation. An optional "Turn on Do Not Disturb during stillness" setting asks for the special access and restores the previous state afterwards.
-
-### D17. Analytics and Firebase
-The PRD lists Firebase Analytics and FCM, but also requires strong privacy.
-**Recommendation:** **No analytics SDK in v1.** The success metrics in PRD §18 can be shown *to the user locally* (their consistency). If you need product metrics later, add a privacy-first, opt-in, anonymous counter through the same backend. No FCM.
-
-### D18. Device backup
-Android automatically backs up app data to Google Drive by default, which would include prayer requests.
-**Recommendation:** **Exclude prayer data from automatic cloud backup.** Offer a manual, user-initiated **export** (an encrypted file) in Phase 2, and proper encrypted backup in Phase 4. Add an optional **biometric/PIN app lock** in Phase 2.
-
-### D19. Closing a journey without an answer; editing the request
-Rule 2 mentions "chooses to close the prayer journey", but there is no flow for it.
-**Recommendation:**
-- **Edit wording** at any time. The journey continues and the day count is unaffected.
-- **Close journey** (without an answer). Optional note. It moves to History with the status "Closed", not "Answered". A new journey can then start.
-- **Answered.** The testimony flow (PRD 8.4).
-- History can be deleted item by item, with confirmation.
-
-### D20. Journey day counting and consistency
-**Recommendation:** Day 1 = the prayer day on which the journey was created, counted in calendar prayer-days. Milestone markers at Days 7, 30, 60, 100 show a gentle message only, with no badge. The Journey screen shows "sessions prayed this week" and a 30-day calm dot calendar. There is **no streak counter** (PRD Risk 1).
-
-### D21. Journal timing ⚠️ *minor contradiction*
-Stage 5 (Phase 1) says the user can write a reflection, but "Prayer journal" is listed in Phase 2.
-**Recommendation:** Phase 1 includes the reflection text box in Stage 5 and saves it. Phase 2 adds the Journal screen for browsing, editing and searching entries.
-
-### D22. Jesus-and-sheep artwork ⚠️ *needs an asset*
-This must be a respectful, non-cartoonish illustration, and code cannot produce one to that standard.
-**Recommendation:** I build the sky, clouds, water and rain in code. The Jesus-and-sheep figure is a **separate layered artwork** (vector or high-resolution PNG with transparency) that you commission or license. Until then a tasteful placeholder silhouette is used. Some Christian traditions avoid depicting Jesus, so a Settings option "Show cloud only" may be worth adding. Please confirm.
-
-### D23. User's name and onboarding fields
-**Recommendation:** Onboarding asks for an optional first name (used in greetings and, with consent, in prayers), the prayer request and theme, preferred times (defaults 6:00/13:00/21:00), and translation. The time zone is taken from the device automatically.
-
-### D24. Minimum Android version
-**Recommendation:** `minSdk 26` (Android 8.0) covers the vast majority of active devices. Target the SDK level Google Play currently requires.
-
-### D25. Accounts
-**Recommendation:** No account is required to use the app, in any phase. Accounts are optional in Phase 4, only for backup and sync.
+### 6.4 Manual encrypted export (Phase 2, Milestone 11)
+- **Contents:** Groups A and B, as versioned JSON inside an encrypted file (`.prayerhelper`).
+- **Encryption:** AES-256-GCM with a key derived from a user-chosen passphrase by a memory-hard key-derivation function (Argon2id from a vetted library; PBKDF2-HMAC-SHA256 with a high iteration count as the fallback). A random salt and nonce are used each time.
+- **Saving:** the user chooses where to save it through Android's file picker. The app itself never uploads anything.
+- **Passphrase:** cannot be recovered. This is stated clearly before export.
+- **Import:** validates the file and asks before replacing existing data. The single-active-journey rule is preserved.
 
 ---
 
-## 4. Technical architecture
+## 7. Launch markets, localisation and compliance
 
-### 4.1 Recommendation summary
-| Concern | Choice | Why |
-|---|---|---|
-| Language/UI | **Kotlin + Jetpack Compose (Material 3)** | Your preference. It is the modern standard and well suited to custom animation. |
-| Architecture pattern | **MVVM + unidirectional data flow** (screens observe `StateFlow` from ViewModels; ViewModels call use-cases/repositories) | Predictable and testable. Widely understood by Android developers you may hire later. |
-| Dependency injection | **Hilt** | Standard. Wiring is easy to swap in tests. |
-| Local database | **Room** (+ migrations tested from day one) | Your preference. Reactive `Flow` queries. |
-| Settings | **DataStore (Preferences)** | Simple key-value settings, separate from the domain data |
-| Bible text | A separate **read-only SQLite database shipped in the app** and opened with Room | Fast offline verse lookup. Shipped as an asset and never modified. |
-| Time | `java.time` + an injectable `Clock` | Lets the cloud and day logic be tested by "time travel" |
-| Cloud animation | **Custom Compose Canvas** (clipped cloud shape, animated wave surface, particle rain, layered parallax). Optional AGSL shader on Android 13+ for water shimmer. | The water level is *continuous and data-driven* and must react to the gyroscope. Canvas gives exact control and keeps the PRD's visual identity. **Lottie** is reserved for small one-off flourishes, such as the completion sparkle. |
-| Sensors | `SensorManager` with `TYPE_GAME_ROTATION_VECTOR` → falls back to accelerometer → falls back to static | Smooth and drift-free, without the magnetometer |
-| Reminders | **AlarmManager** for the exact times; **WorkManager** only for deferrable jobs (content prefetch, cleanup) | WorkManager cannot fire at exact clock times. AlarmManager can. |
-| Text-to-speech | Android `TextToSpeech` | Built in and works offline on most devices |
-| Backend | **None for Phases 1–2.** **Supabase** (Edge Functions + Postgres + Auth) from Phase 3 | Only needed to protect the AI key and, later, for backup |
-| CI | **GitHub Actions**: build, unit tests, lint, debug APK attached to every run | You can download and install every milestone yourself |
+### 7.1 Distribution
+- Primary launch market: **Nigeria**. Available **internationally in English** from the first release.
+- There are **no country, phone-number or SIM restrictions** in the app. The app never asks for a phone number.
+- Google Play country availability will be set to all English-speaking markets you choose (default: all available countries), not to Nigeria alone.
 
-### 4.2 Layers (plain-language)
+### 7.2 Localisation and device realities
+- **Time:** the time zone is detected automatically and follows the device (Nigeria uses Africa/Lagos, UTC+1, with no daylight saving). Opening times, reminder times and the day boundary are local wall-clock times. They are rescheduled whenever the time zone or clock changes. Daylight-saving behaviour is covered by tests CE-32 to CE-35.
+- **Formats:** times follow the device's 12-hour or 24-hour setting. Dates follow the device locale (en-NG, en-GB, en-US and so on).
+- **Language:** English only in version 1. All text lives in resource files so other languages (for example Yoruba, Igbo, Hausa or Nigerian Pidgin) can be added later without code changes. Curated content uses clear international English.
+- **Devices:** many Nigerian users have entry-level phones, including Android Go devices with 1–2 GB of RAM.
+  - The app detects low-RAM devices and starts in reduced-motion mode.
+  - The rain particle count is lower on these devices.
+  - The renderer's performance target is checked on a low-end emulator profile.
+- **Battery management:** Tecno, Infinix and itel (HiOS / XOS / itel OS) close background apps aggressively, as do Samsung and Xiaomi. Reminder reliability guidance includes these brands, and real-device testing includes at least one of them.
+- **Data cost and connectivity:** Phases 1–2 need no internet. The download size target is **under 30 MB** (Android App Bundle, compressed Bible databases).
+- **Power cuts and phones switched off:** the timestamp-based calculation means nothing is lost (test CE-15).
+
+### 7.3 Privacy and store compliance
+- **Sensitive data:** religious belief is treated as *sensitive* or *special-category* data under the **Nigeria Data Protection Act 2023**, the **EU / UK GDPR**, and similar laws (for example South Africa's POPIA and Kenya's Data Protection Act).
+- **Phases 1–2:** all data stays on the device, and the developer collects nothing. This keeps the regulatory exposure as small as possible.
+- **Before Phase 3 goes live:** a legal review is required, covering consent, cross-border transfer to an AI provider, retention, and a data protection impact assessment. This plan is not legal advice.
+- **Google Play Data safety:** answers must match the real behaviour of the build being submitted. The expected Phase 1 answer is *no data collected or shared*. That will be confirmed against Google's current definitions, including how system backup is treated, at Milestone 13.
+- **Privacy policy:** Google Play requires one at a public URL. It will describe on-device storage, the backup conditions in section 6, export, deletion, and (from Phase 3) AI processing.
+- **Target audience:** proposed **13+** (or 18+) to stay outside Google Play's Families programme requirements. To be confirmed at Milestone 13.
+- **New developer accounts:** new personal Google Play accounts must currently run a closed test with a minimum number of testers before production access. Plan for this at Milestone 13. Google's requirements for sideloaded apps and developer verification are being rolled out by region, so we will check whether they affect APK testing in Nigeria at that point.
+
+### 7.4 Content rights across markets
+- **Bible translations:**
+  - The WEB and BSB public-domain dedications apply worldwide.
+  - Milestone 5 will record the exact source files, versions, checksums and any naming or attribution conditions in `docs/LICENSES.md`. For example, the WEB's name is a trademark and must not be used for a modified text.
+  - The KJV is deferred everywhere until its rights are confirmed (Crown rights apply in the UK).
+- **Hymns:** copyright terms differ by country (for example, life + 70 years under Nigeria's Copyright Act 2022). Only hymns whose authors **and translators** died more than 100 years ago are used, so they are public domain in every target market. Sources are recorded in `docs/LICENSES.md`.
+
+---
+
+## 8. Technical architecture
+
+| Concern | Choice |
+|---|---|
+| Language / UI | Kotlin, Jetpack Compose, Material 3 |
+| Pattern | MVVM with unidirectional data flow (ViewModels expose `StateFlow`) |
+| Dependency injection | Hilt |
+| Database | Room, with migration tests from the first schema |
+| Preferences | DataStore |
+| Bible text | Read-only SQLite asset accessed through Room |
+| Time | `java.time` with an injected `Clock` and `ZoneId` provider |
+| Cloud | Custom Compose Canvas, with Lottie only for small flourishes |
+| Sensors | Game rotation vector → accelerometer → static |
+| Reminders | AlarmManager (exact where permitted, otherwise a ±10 min window); WorkManager only for deferrable jobs |
+| Backup | Custom `BackupAgent` + `dataExtractionRules` (section 6) |
+| Text-to-speech | Android `TextToSpeech` |
+| Backend | **None in Phases 1–2.** Phase 3: a server-side AI proxy (Supabase Edge Functions is the provisional choice; to be confirmed before Milestone 12). |
+| CI | GitHub Actions: build, unit tests, lint, debug APK artifact |
+
+### 8.1 Layers
 ```
  UI (Compose screens)  ── what you see
    ↓ observes state / sends user actions
  ViewModels            ── decide what to show, hold screen state
    ↓ calls
- Domain (pure Kotlin)  ── the rules: CloudEngine, PrayerDayCalculator, SessionRules
+ Domain (pure Kotlin)  ── the rules: CloudEngine, PrayerDayCalculator, availability, SessionRules
    ↓ uses interfaces
- Data (Room, DataStore, Bible DB, content files, AI client)
- Platform (Alarms, Notifications, Sensors, TTS)
+ Data (Room, DataStore, Bible DB, content files; AI client from Phase 3)
+ Platform (Alarms, Notifications, Sensors, TTS, Backup)
 ```
-The **domain layer has no Android code**. That means the cloud maths, day reset and session rules can be tested in seconds on any computer, with simulated clocks, which is how we prove D1–D5 behave correctly.
+The domain layer has no Android code. The cloud maths, day reset and session rules are therefore tested in seconds with simulated clocks and time zones (section 3.4).
 
-### 4.3 Advantages and disadvantages
+### 8.2 Advantages and disadvantages
 | Choice | Advantages | Disadvantages / mitigation |
 |---|---|---|
-| Native Kotlin/Compose (vs Flutter/React Native) | Best sensor, alarm and notification reliability, which is critical here. Best animation performance. | Android only. An iOS version would need separate work later. Accepted, since the PRD is Android-first. |
-| Canvas over Lottie for the cloud | Exact, dynamic water level; parallax; no designer round-trips for each state | More engineering. Visual polish depends on iteration. Mitigated by a debug "level slider" screen for fast review. |
-| Local-first, no backend in v1 | Privacy by design, works fully offline, no running costs, no outages | No sync between devices until Phase 4 |
-| Supabase over Firebase (Phase 3+) | Postgres plus open-source tooling. Edge Functions on the free tier. Row-level security. Less Google-ecosystem lock-in. | Smaller ecosystem than Firebase. Either would work, and the choice is easy to revisit before Milestone 12. |
-| Bundled Bible DB | Zero fabrication risk, offline, instant | Larger APK (each translation is about 4–5 MB compressed). Acceptable. |
-| Hilt | Standard, reduces wiring code | Slight build-time cost |
-| Modest multi-module setup (see §7) | Domain rules isolated and fast to test. Clear boundaries. | More Gradle files. Kept to a handful of modules, not dozens. |
+| Native Kotlin / Compose | Best reliability for sensors, alarms and notifications; best animation performance | Android only. iOS would be separate work later. |
+| Canvas rather than Lottie for the cloud | Exact, continuously changing water level; parallax | More engineering. The debug level slider speeds up design review. |
+| Local-first, no network in Phases 1–2 | Privacy by design, works without data, no running costs or outages | No sync between devices until Phase 4. Encrypted export covers moving data manually. |
+| Supabase for Phase 3 (provisional) | Postgres, Edge Functions, row-level security | Smaller ecosystem than Firebase. To be reconfirmed before Milestone 12. |
+| Bundled Bible database | No risk of fabricated text; offline; instant | Larger download (about 4–5 MB per translation) |
+| Hilt | Standard; less wiring code | Slight build-time cost |
+| Few Gradle modules | Domain isolated and easy to test | Slightly more build configuration |
 
-### 4.4 Core data model (Room)
-- `prayer_point` — id, text, theme, createdAt, status (ACTIVE / ANSWERED / CLOSED), answeredAt, closedAt, closingNote. **Partial unique index** so that at most one row can be ACTIVE.
-- `prayer_day` — prayerPointId, localDate, timezoneId. Daily completion is *derived* from the session rows.
-- `session_record` — id, prayerPointId, localDate, type (MORNING / AFTERNOON / EVENING), status (IN_PROGRESS / COMPLETED), currentStage, startedAt, completedAt, contentRef (which prayers and passages were shown), meditationSeconds, personalPrayerSeconds. Unique on (prayerPointId, localDate, type, completed).
-- `cloud_fill_event` — instant, levelAfterFill. This is the single source the Cloud Engine reads.
-- `journal_entry` — id, sessionId?, prayerPointId, createdAt, text.
-- `testimony` — prayerPointId, whatPrayedFor, whatHappened, answeredOn, remembrance.
-- `content_history` — date, sessionType, itemIds (to avoid repeats).
-- Settings in DataStore: schedule times, reminder style, snooze length, timer defaults, translation, motion on/off, reduced motion, TTS voice, app-lock, AI consent level.
+### 8.3 Core data model (Room)
+- **`prayer_point`:** id, text, theme, createdAt, status (ACTIVE / ANSWERED / CLOSED), answeredAt, closedAt, closingNote. A partial unique index allows at most one ACTIVE row.
+- **`session_record`:** id, prayerPointId, prayerDay, type (MORNING / AFTERNOON / EVENING), status (IN_PROGRESS / COMPLETED), currentStage, startedAt, completedAt, contentRef, stillnessSeconds, personalPrayerSeconds. At most one COMPLETED row per (prayerPointId, prayerDay, type).
+- **`missed_session`:** prayerPointId, prayerDay, type. Written when a day is closed, so history never depends on later setting changes (R16).
+- **`fill_event`:** instant, level, emptyAt, prayerDay. This is the only input to the water calculation.
+- **`journal_entry`:** id, sessionId (optional), prayerPointId, createdAt, text.
+- **`testimony`:** prayerPointId, whatPrayedFor, whatHappened, answeredOn, remembrance.
+- **`content_history`:** prayerDay, sessionType, itemIds (used to avoid repeats).
+- **DataStore:**
+  - Opening and reminder times (stored as local times).
+  - Day boundary.
+  - Reminder style, snooze length, timer defaults.
+  - Translation.
+  - Motion and reduced-motion settings, text size.
+  - Backup inclusion switch and last backup status.
+  - (Phase 3) AI consent level.
 
 ---
 
-## 5. Application screen map
+## 9. Requirements by phase (approved)
 
-| # | Screen | Purpose & key elements | Goes to |
+| Phase | Contents | Network | Backend |
 |---|---|---|---|
-| 1 | **Splash** | System splash API: sky gradient + app mark. Under 1 s. Decides whether to show onboarding or Home. | Onboarding / Home |
-| 2 | **Onboarding (3–4 pages)** | (a) Ecclesiastes 11:3 and the cloud idea; (b) the one-prayer-point philosophy (PRD 8.1 quote); (c) the three daily sessions and 60/25/15, and that the cloud shows *routine, not faith*; (d) optional name and translation | Prayer point creation |
-| 3 | **Prayer point creation** | Guidance text, examples, multi-line field (up to 500 chars) with a gentle "be specific" hint, theme chips (D8), confirm | Schedule setup |
-| 4 | **Schedule & permissions** | Three time pickers (defaults), reminder style, plain-language explanation → system permission prompts (notifications, exact alarms), battery-optimisation tip for affected brands | Home |
-| 5 | **Home** | Animated sky + main cloud with water + Jesus/sheep. Fullness % (with an accessible text description). The active prayer point (tap to view/edit). Three session indicators (✓ / open / upcoming / not prayed). Next session time. **Begin prayer** button. Daily encouragement line (curated verse reference + text from the DB). | Session flow, Journey, Settings |
-| 6 | **Prayer tab / Session hub** | Today's three sessions with status. Resume an in-progress session. Start any open session. | Session flow |
-| 7 | **Session: Opening prayer** | Prayer request shown at top. Generated or curated prayer labelled "A prayer for today". TTS button. Large readable text. | Scripture |
-| 8 | **Session: Scripture** | Short context intro → passage text → reference + translation → meditation prompt. TTS. | Praise |
-| 9 | **Session: Praise & worship** | One Psalm or public-domain hymn, "read, sing or reflect" prompt | Stillness |
-| 10 | **Session: Stillness / meditation** | "Be still, and know that I am God" (Ps 46:10). Minimal UI: dim sky, slow-breathing cloud, a circular timer drawn as a *soft cloud glow*, not a bar. Optional ambient sound. Pause. Screen kept on. | Personal prayer |
-| 11 | **Session: Personal prayer** | The prayer request shown prominently. PRD 6.1 encouragement text. Optional timer. Optional private reflection text box. "I have prayed". | Thanksgiving |
-| 12 | **Session: Thanksgiving & closing** | Psalm or hymn of thanksgiving, short closing prayer, "Amen" | Session complete |
-| 13 | **Session complete** | The cloud fills to the new level (animated), a gentle message, and the next session's time. Rain if the cloud is at 100%. | Home |
-| 14 | **Alarm (full-screen, opt-in)** | Calm sky, session name, Begin / Snooze / Reschedule, a clearly visible "Dismiss for today" | Session / dismiss |
-| 15 | **Journey** | Request, "Day N of your journey", milestones, sessions this week, 30-day dot calendar, journal shortcut, "My prayer has been answered", "Close journey" | Testimony, Journal |
-| 16 | **Answered prayer / Testimony** | Guided fields (what you prayed for, pre-filled; what happened; date; how you'd like to remember it). Saved privately. A peaceful completion moment. | History / New journey |
-| 17 | **Close journey (no answer)** | Gentle confirmation, optional note | History / New journey |
-| 18 | **History (testimony history)** | List of past journeys: request, dates, duration, Answered/Closed badge | History detail |
-| 19 | **History detail** | Full testimony, journey stats, linked journal entries, delete | — |
-| 20 | **Journal** (Phase 2) | Reflections by date, edit and delete | — |
-| 21 | **Settings** | Prayer schedule · Reminder style & snooze · Timers · Bible translation · Audio & TTS · Motion & reduced motion · Text size · App lock · AI & privacy consent · Export / delete my data · About & licences | Sub-screens |
-
-Bottom navigation (PRD §10): **Home · Prayer · Journey · History · Settings**. Session screens are full-screen without the bottom bar, so that prayer is not interrupted.
+| **1 — Core** | Onboarding, single prayer point, Home with the cloud, filling and depletion, three guided sessions, curated Scripture, praise and thanksgiving content, stillness timer, personal prayer with a reflection box, completion tracking, **basic Gentle reminders** | None | None |
+| **2 — Engagement** | Persistent reminders (becomes the default), journey duration and milestones, answered prayer and testimony, closed journeys, history, gyroscope parallax, Journal screen, encrypted export, backup agent status screen, app lock, Do Not Disturb option, ambient sound | None | None |
+| **3 — Intelligent** | AI prayers and prompts, AI selection from the approved Scripture list, consent | Yes, opt-in | AI proxy |
+| **4 — Future** | Optional accounts, encrypted cloud backup, more translations (licensed), languages, audio | Yes | Yes |
 
 ---
 
-## 6. Development roadmap
+## 10. Screen map
 
-Every milestone produces a **downloadable debug APK from GitHub Actions** that you can install on your phone, along with the automated test results. I will not mark a milestone done until its tests pass and I have checked the behaviour myself.
+| # | Screen | Key elements |
+|---|---|---|
+| 1 | Splash | Sky gradient and app mark; routes to onboarding or Home |
+| 2 | Onboarding | Ecclesiastes 11:3; one prayer point; three sessions and 60/25/15 (routine, not faith); privacy summary including backup; optional name and translation |
+| 3 | Prayer point creation | Guidance, examples, text up to 500 characters, theme chips |
+| 4 | Schedule & permissions | Opening and reminder times (defaults per R7 / R8), reminder style, plain-language permission explanations, battery tips for the user's phone brand |
+| 5 | Home | Cloud with water and placeholder figure, percentage with accessible description, prayer request, session statuses (Completed / Open / Upcoming at time / Not prayed), next session, Begin prayer, daily verse |
+| 6 | Prayer hub | Today's sessions, resume, start any open session |
+| 7–12 | Session stages | Opening prayer · Scripture · Praise · Stillness (required timer) · Personal prayer (request shown, optional timer, optional reflection, "I'm ready to continue") · Thanksgiving & closing ("Amen" earns the contribution). Every stage has a clear continue action and no waiting periods. |
+| 13 | Session complete | The cloud fills to its new level and the next session is shown |
+| 14 | Journey | Request, Day N, milestones, sessions this week, 30-day dot calendar, Answered / Close |
+| 15 | Testimony | Guided fields, saved privately |
+| 16 | Close journey | Optional note |
+| 17–18 | History list and detail | Answered and Closed badges, testimony, delete |
+| 19 | Journal (Phase 2) | Browse, edit and delete reflections |
+| 20 | Settings | Schedule · Reminders · Timers · Translation · Audio & TTS · Motion & reduced motion · Text size · Privacy & Backup · Export / Import / Delete data · Advanced (day boundary) · About & licences |
 
-### Milestone 0 — Project foundation
-- **Features:** Gradle project, Compose, Material 3 theme (sky palette, typography), Hilt, empty navigation shell with 5 tabs, CI workflow, `.gitignore`, secrets policy, README.
-- **Files:** `settings.gradle.kts`, `gradle/libs.versions.toml`, `app/`, `core/*` stubs, `.github/workflows/android.yml`.
-- **Depends on:** your approval of this plan.
-- **Acceptance:** CI builds and runs the (initially trivial) tests, and the APK installs and shows 5 tabs.
-- **You test:** download the APK from the Actions run → install → tap the tabs.
-
-### Milestone 1 — Domain core: cloud and prayer-day rules (no UI)
-- **Features:** `CloudEngine` (D1, D2), `PrayerDayCalculator` (D3), `SessionAvailability` (D4), `SessionCompletionRules` (D5), time-zone handling.
-- **Files:** `core/domain/...` + extensive unit tests.
-- **Depends on:** M0; decisions D1–D5.
-- **Acceptance:** ≥ 40 scenario tests pass. Examples: the perfect-day table in D2; a missed afternoon; a late evening at 00:30; a time-zone change mid-day; a phone switched off for 2 days; daylight-saving changes.
-- **You test:** read the plain-English test report in CI (tests are named like sentences, e.g. *"completing evening at 21:00 after all sessions gives 100 percent"*).
-
-### Milestone 2 — Data layer
-- **Features:** Room schema (§4.4), DAOs, repositories, DataStore settings, single-active-prayer-point constraint, backup exclusion (D18), migration test harness.
-- **Files:** `core/data/...`, `core/database/...`.
-- **Acceptance:** instrumented DB tests pass, and trying to create a second active prayer point is rejected.
-- **You test:** CI report. There is no visible UI change yet.
-
-### Milestone 3 — Onboarding, prayer point creation, basic Home
-- **Features:** Screens 1–5 (Home shows a simple placeholder cloud and the real percentage), editing the prayer point.
-- **Acceptance:** fresh install → onboarding → create request → Home shows the request and 0%; closing and reopening keeps everything.
-- **You test:** install, go through onboarding, force-close the app, reopen.
-
-### Milestone 4 — The cloud renderer
-- **Features:** Canvas sky, drifting background clouds, main cloud with clipped water and a moving wave, the 4 visual states (empty / partial / nearly full / full), rain at 100%, smooth fill and drain transitions, reduced-motion mode, TalkBack description. Debug-only "cloud preview" slider. Placeholder Jesus/sheep silhouette (D22).
-- **Files:** `feature/home/cloud/*`.
-- **Acceptance:** stays at 60 fps on a mid-range device or emulator (checked with the frame-timing tool); no garbage-collection stutter; animation pauses when the app is in the background.
-- **You test:** drag the debug slider from 0 to 100 and judge the look. **This is a design review checkpoint**, and we iterate here until you are happy.
-
-### Milestone 5 — Bible database and curated content library
-- **Features:** bundled WEB + BSB database (D10), passage lookup, curated theme-tagged content files (D8, D9), selection engine with a no-repeat window (D7), daily theme.
-- **Files:** `core/content/...`, `app/src/main/assets/bible/*.db`, `content/*.json`, build-time import script.
-- **Acceptance:** **automated test verifies that every Scripture reference in the content library exists in each bundled translation**; no passage repeats within 30 days in a simulated 90-day run.
-- **You test:** review the generated **content review document** (all prayers and passage references listed for your or your pastor's approval).
-
-### Milestone 6 — Guided prayer session
-- **Features:** screens 6–13; stage gating (D5) and timers (D6); resuming after the app is killed; Stage 5 reflection box (D21); awarding the contribution; completion animation; TTS.
-- **Acceptance:** completing a morning session fills the cloud to 60%; killing the app mid-session and reopening resumes at the same stage; partial sessions award nothing; repeating a session awards nothing.
-- **You test:** pray through a real morning session (with a "short timers" debug toggle for quick testing).
-
-### Milestone 7 — Scheduled reminders (moved into Phase 1, D14)
-- **Features:** notification channels, permission explainer, exact alarms with inexact fallback, reschedule on boot / time / time-zone change, skip reminders for completed sessions, tap to open the right session.
-- **Acceptance:** reminders arrive at the configured times with the app closed and after a phone restart.
-- **You test:** set reminders 2 minutes ahead, lock the phone, wait; then restart the phone and repeat.
-
-### Milestone 8 — Journey, answered prayer, history
-- **Features:** screens 15–19, day counter (D20), close journey (D19), testimony, history, deletion.
-- **Acceptance:** an answered journey appears in History with its testimony, and a new journey can begin; only one is ever active.
-- **You test:** complete a full journey lifecycle.
-
-### Milestone 9 — Persistent alarm experience (Phase 2)
-- **Features:** reminder styles (D15), re-alert chain, Snooze / Reschedule / Dismiss-for-today actions, full-screen alarm (opt-in), follow-up for unfinished sessions, emergency off.
-- **Acceptance:** behaviour matches the D15 rules on Android 12, 13, 14 and 15 emulators; it can never get stuck in an endless alarm.
-- **You test:** a scripted checklist: snooze, reschedule, dismiss, start-but-abandon.
-
-### Milestone 10 — Motion parallax and final artwork
-- **Features:** rotation-vector input, smoothing, neutral-position calibration, clamped offsets, multi-layer parallax, sensor off when the screen is not visible, settings toggle; integrate the commissioned Jesus/sheep art.
-- **Acceptance:** movement is smooth and bounded; there is no drift; battery use is negligible (sensor off in the background); the static fallback works on emulators without sensors.
-- **You test:** tilt the phone and judge the feel.
-
-### Milestone 11 — Settings, journal, accessibility, privacy polish (completes Phase 2)
-- **Features:** all Settings sub-screens, Journal screen, text size, reduced motion, app lock, export / delete data, ambient sounds, Do Not Disturb option (D16).
-- **Acceptance:** TalkBack can complete a whole session; the largest font size breaks no layouts; export produces a readable file.
-
-### Milestone 12 — AI content (Phase 3)
-- **Features:** Supabase project, Edge Function proxy (API key stored as a server secret), anonymous device authentication + rate limiting, consent screen (D13), generation of prayers and prompts, **reference-only Scripture selection validated against the allow-list** (D12), prefetch via WorkManager, offline fallback.
-- **Acceptance:** with AI on, content changes daily and is labelled; with the network off, the curated library is used; an automated test feeds deliberately bad AI output (a fake verse, an unknown reference) and confirms it is rejected; no API key appears anywhere in the APK (checked by a CI scan).
-- **You test:** toggle AI on/off, review a week of generated content.
-
-### Milestone 13 — Release readiness
-- **Features:** app icon, store listing assets, privacy policy, Play Data Safety form answers, signing setup (your keys, never in the repository), R8 shrinking, crash-safe startup, device testing on Samsung, Pixel and Xiaomi (via Firebase Test Lab or physical devices), internal testing track.
+The full-screen alarm screen is **deferred** (D15). Bottom navigation: Home · Prayer · Journey · History · Settings.
 
 ---
 
-## 7. Project structure
+## 11. Development roadmap
+
+Every milestone produces a debug APK from GitHub Actions and a test report. A milestone is reported as done only after its tests pass and its behaviour has been checked. Anything that could not be checked automatically or on an emulator is listed explicitly.
+
+### Phase 1 — Core (no network, no backend, no AI)
+
+**M0 — Project foundation and first installable APK** *(scope in section 14)*
+
+**M1 — Domain core**
+- **Build:** Cloud Engine, Prayer Day calculator, availability, completion rules and schedule-change rules, as pure Kotlin.
+- **Acceptance:** test cases CE-01 to CE-40 implemented and passing (CE-20 follows the decision on open point P1).
+- **You test:** read the CI test report, where each test is named as an English sentence.
+
+**M2 — Data layer**
+- **Build:** Room schema, repositories, DataStore, the single-active constraint, the `BackupAgent` with section 6 rules, migration tests.
+- **Acceptance:** DB tests pass; a second active prayer point is rejected; backup rules verified with `bmgr` on API 27, 28 and 34 emulators.
+
+**M3 — Onboarding, prayer point, basic Home**
+- **Build:** screens 1–5 with a simple cloud placeholder.
+- **Acceptance:** fresh install → onboarding → Home shows the request and 0%. Data survives force-closing the app.
+
+**M4 — Cloud renderer**
+- **Build:** the Canvas cloud, all four visual states, rain, reduced motion, low-RAM mode, TalkBack description, and a debug slider for previewing levels.
+- **Acceptance:** smooth on a mid-range emulator and acceptable on a low-end profile. **Design review with you.**
+
+**M5 — Bible database and launch content library**
+- **Build:** WEB and BSB imported from verified sources (`docs/LICENSES.md`, checksums), the selection engine, and the launch library.
+- **Launch library target** (D9 amended):
+  - About 12 passages per theme, plus a general pool of about 40.
+  - 2 opening prayers per session type per theme.
+  - 3 closing prayers, 3 meditation introductions and 3 personal-prayer prompts per session type, shared across themes.
+  - About 20 Psalms or hymns for praise and 12 for thanksgiving.
+  - Roughly 150–200 items in all.
+- **Acceptance:** every reference resolves in both translations; repeat avoidance verified in a simulated 90-day run.
+- **You review:** a content review document.
+
+**M6 — Guided session**
+- **Build:** six stages, the required stillness timer, resuming after the app is killed, the reflection box, awarding at thanksgiving, completion animation, TTS.
+- **Acceptance:** CE-21 to CE-23 work in the real app; a debug "short timers" toggle makes quick testing possible.
+
+**M7 — Basic reminders (Gentle style)**
+- **Build:** notification channels, permission explanation, exact alarms with an inexact fallback, rescheduling after reboot, time change and time-zone change, skipping completed sessions.
+- **Acceptance:** reminders arrive with the app closed and after a restart. Tested on an emulator and on your phone.
+
+### Phase 2 — Engagement (still no network)
+- **M8 — Journey, Answered, Closed, History** (R3, R4, D19, D20).
+- **M9 — Persistent reminders**, then made the default: re-alerts every 10 min up to 3 times, Snooze, Reschedule (today), Dismiss for today, a follow-up for unfinished sessions, and an off switch. Tested on Android 12, 13, 14 and 15. *The full-screen Alarm style remains deferred pending a separate eligibility check.*
+- **M10 — Motion parallax**, with the art layer ready for commissioned artwork.
+- **M11 — Settings complete, Journal screen, encrypted export and import, backup status screen, app lock, Do Not Disturb option, ambient sound, accessibility pass.**
+
+### Phase 3 — Intelligent features
+- **M12 — AI proxy and content** (D12, D13). Includes the legal review (section 7.3) and a CI check that no API key is present in the APK.
+
+### Release
+- **M13 — Release readiness:** privacy policy, Data safety answers, target audience, signing (release keys never stored in the repository), closed testing track with testers, and a device matrix that includes a Tecno, Infinix or itel phone. The release can follow Phase 1 or Phase 2; that is your call nearer the time.
+
+---
+
+## 12. Project structure
 
 ```
 prayerhelper/
-├── app/                         # Application entry, navigation graph, DI setup, manifest, receivers wiring
+├── app/                    # Entry point, navigation, DI, manifest, receivers, BackupAgent
 ├── core/
-│   ├── domain/                  # PURE KOTLIN: CloudEngine, PrayerDayCalculator, SessionRules, models
-│   ├── data/                    # Repositories (implement domain interfaces)
-│   ├── database/                # Room entities, DAOs, migrations
-│   ├── datastore/               # Settings
-│   ├── content/                 # Bible DB access, curated library, selection engine, (Phase 3) AI client
-│   ├── notifications/           # Channels, AlarmScheduler, receivers, permission helpers
-│   ├── sensors/                 # Orientation provider with fallbacks
-│   └── designsystem/            # Theme, typography, colours, shared components
-├── feature/
-│   ├── onboarding/
-│   ├── home/                    # incl. cloud/ renderer
-│   ├── session/                 # the six-stage guided flow
-│   ├── journey/                 # journey, testimony, close journey
-│   ├── history/
-│   ├── journal/
-│   └── settings/
-├── content/                     # Source data: curated prayers (JSON), passage allow-list, hymn texts
-├── tools/                       # Scripts: build Bible DB from public-domain sources, content validator
-├── backend/                     # (Phase 3) supabase/functions, migrations
-├── docs/                        # PRD, this plan, decisions log, content review docs
-└── .github/workflows/           # CI
+│   ├── domain/             # Pure Kotlin: CloudEngine, PrayerDay, availability, rules (M1)
+│   ├── data/ database/ datastore/
+│   ├── content/            # Bible DB access, launch library, selection engine
+│   ├── notifications/      # Channels, AlarmScheduler, receivers
+│   ├── sensors/
+│   └── designsystem/       # Theme, typography, colours, components
+├── feature/                # onboarding, home (+cloud), session, journey, history, journal, settings
+├── content/                # Curated library source files (JSON)
+├── tools/                  # Bible DB import, content validator
+├── docs/                   # PRD, this plan, LICENSES.md, content review documents
+└── .github/workflows/      # CI
 ```
-Pragmatic note: these start as packages inside fewer Gradle modules (`app`, `core:domain`, `core:data`, `core:content`) and are split further only when it helps. `core:domain` is a separate pure-Kotlin module from day one so the rules stay testable.
 
 ---
 
-## 8. Technical risks
+## 13. Technical risks
 
 | Area | Risk | Mitigation |
 |---|---|---|
-| **Exact alarms** | Android 14+ denies `SCHEDULE_EXACT_ALARM` by default. `USE_EXACT_ALARM` is restricted by Play policy to alarm-clock and calendar apps. | Ask for permission with a clear explanation; fall back to inexact windowed alarms (±10 min) and tell the user; re-check on every app start. |
-| **OEM battery killers** | Samsung, Xiaomi, Huawei, OnePlus and others may kill apps and drop alarms. | Per-brand guidance screen, battery-optimisation exemption request where Play allows it, reschedule on every app open, testing on real devices. |
-| **Persistent alarm** | Android 14 makes ongoing notifications dismissible; full-screen intent is restricted. | The tiered styles in D15. Never promise "can't be dismissed". |
-| **Boot and time changes** | Alarms are lost on reboot; time-zone or DST changes shift schedules. | Receivers reschedule everything; all logic uses instants + zone; DST cases are covered in the M1 tests. |
-| **Sensors** | Missing gyroscope, drift, jitter, battery drain. | Game rotation vector → accelerometer → static fallback; low-pass filter; clamp; unregister when not visible; user toggle. |
-| **Animation performance** | Canvas redraws every frame, particle rain, overdraw on low-end phones. | Reuse paths and objects (no per-frame allocation); cap particles; draw static layers once; pause when in the background; reduced-motion mode; frame benchmarking in M4. |
-| **Battery** | Continuous animation + sensors. | Animate only while Home is visible; lower frame activity when idle; no background work for the cloud. |
-| **Data privacy** | Highly personal content; cloud backups; shoulder-surfing. | Local-first; backup exclusion; optional app lock; no analytics; AI off by default with theme-only mode; delete-everything option; notifications never show the request text on the lock screen. |
-| **AI** | Fabricated verses, heterodox or promising language, cost, outages, prompt injection via the request text. | Reference-only Scripture validated against the DB; output filters; server-side system prompt; pre-generation and caching; curated fallback; rate limits; the request text is treated as data, not instructions. |
-| **API key exposure** | Keys extracted from an APK. | Keys exist only as server secrets; the app talks to our proxy; CI secret scanning. |
-| **Copyright** | Bible translations, hymns, recordings, artwork. | Public-domain texts only (D10, D11); licence register in `docs/`; commissioned art with a written licence. |
-| **Theological tone** | Content perceived as gamified or promising outcomes. | Wording guidelines; human review of the curated library (D9); no streaks or points. |
-| **Clock manipulation** | A user changes the device clock. | Low impact (the only "reward" is the cloud); ignore completions dated in the future; not worth heavy defences. |
-| **Testing environment** | Some behaviours (OEM killers, real sensors) can't be fully verified in CI or emulators. | I will state clearly which checks were automated and which need your phone. |
+| Exact alarms | Off by default on Android 14+ | Explain and request the permission; fall back to inexact alarms and tell the user |
+| Manufacturer battery killers (Tecno, Infinix, itel, Samsung, Xiaomi) | Reminders dropped | Brand-specific guidance, rescheduling on every app start, real-device testing |
+| Reminder persistence | Notifications are dismissible on Android 14+; full-screen alarms are restricted | Gentle and Persistent styles only; full-screen alarm deferred |
+| Time | Reboots, daylight saving, travel | Instants plus local rules; CE-30 to CE-35 |
+| Sensors | Missing hardware, jitter, battery | Fallbacks, smoothing, unregister when hidden |
+| Animation on low-end phones | Dropped frames, battery drain | Low-RAM mode, particle caps, no per-frame allocation, pause when hidden |
+| Backup | Unencrypted copies of sensitive data | Section 6 conditional agent, emulator verification, status shown to the user |
+| Privacy law | Religious data is sensitive in Nigeria, the EU and the UK | On-device only in Phases 1–2; legal review before Phase 3 |
+| Copyright | Translations, hymns, art | Verified public-domain sources and `docs/LICENSES.md`; commissioned art |
+| AI (Phase 3) | Fabrication, cost, prompt injection | Approved-list Scripture, filters, caching, curated fallback, rate limits |
+| Testing limits | Some behaviour can only be confirmed on real hardware | Each milestone report says what was verified where |
 
 ---
 
-## 9. What I need from you
-1. Approve or amend decisions **D1–D25** (or reply "approve all").
-2. Confirm the target distribution countries (this affects KJV, D10).
-3. Tell me how the Jesus-and-sheep artwork will be sourced (D22).
-4. Tell me who will review the curated prayer content (D9).
+## 14. Milestone 0 — exact scope
 
-Once approved, I start with **Milestone 0**.
+**Included**
+1. Android Gradle project (Kotlin DSL, version catalogue). Gradle modules `app`, `core:domain` (pure Kotlin) and `core:designsystem`.
+2. minSdk 26. compileSdk and targetSdk set to the level Google Play currently requires.
+3. Single activity with Jetpack Compose, Material 3, Hilt and Navigation Compose.
+4. A **five-tab shell** (Home · Prayer · Journey · History · Settings). Each tab shows a calm placeholder with the sky palette and a "Coming in Milestone N" note.
+5. Splash screen API, a placeholder app icon (simple cloud), the app name "Prayer Helper", and portrait orientation (open point P4).
+6. **No INTERNET permission, no Firebase, no Supabase, no analytics, no AI.**
+7. Backup **disabled** until the Milestone 2 agent exists (`allowBackup=false`).
+8. All user-facing text in `strings.xml`, English, ready for localisation.
+9. A placeholder unit test in `core:domain` and a Compose smoke test, so CI exercises the test pipeline.
+10. **GitHub Actions workflow:** on every push to the working branch it builds the debug APK, runs unit tests and lint, and uploads `PrayerHelper-debug.apk` as a downloadable artifact.
+11. A **shared debug signing key** committed to the repository. A debug key is not secret, and sharing it lets each new test APK install over the previous one. Release keys are never committed.
+12. README: how to download the APK from GitHub Actions and install it on an Android phone.
+
+**Not included:** database, cloud engine, cloud animation, sessions, reminders, content.
+
+**Acceptance criteria**
+- CI run is green (build, tests, lint).
+- The APK installs on Android 8.0+ and opens to Home without crashing.
+- All five tabs navigate. The back button behaves correctly.
+- The app's permissions list shows **no network access**.
+
+**How you test:** open the repository's *Actions* tab → latest run → download the artifact → install the APK on your phone (allowing installation from your browser or file manager) → open the app and tap through the tabs.
+
+---
+
+## 15. Open points to confirm (none blocks Milestone 0 except P5)
+
+| ID | Question | Proposed default |
+|---|---|---|
+| P1 | A session started before 03:00 but finished after it: does it count? | It counts for the prayer day it was started in, if finished within a 60-minute grace period (by 04:00). Otherwise it is not counted. |
+| P2 | When the user changes a reminder time, should the opening time move with it? | Yes: the opening time keeps its default offset (Morning 0 min, Afternoon and Evening 30 min before the reminder). Both can still be edited separately under Advanced. Opening time can never be later than reminder time. |
+| P3 | Stillness timer range | 1–30 minutes |
+| P4 | Screen orientation | Portrait only in version 1 (suits the tilt-based cloud and simplifies the session layouts). Tablet and landscape support later. |
+| P5 | Android application ID (permanent once published on Google Play) | `app.prayerhelper.android`, unless you own a domain you would like to use (e.g. `com.yourdomain.prayerhelper`) |
