@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sky_mid">#FF6FA8DC</color>
+    <color name="sky_mist">#FFF4F8FD</color>
+    <color name="night_deep">#FF0D1B2A</color>
+    <color name="cloud_white">#FFFFFFFF</color>
+    <color name="rain_drop">#FFD6EBFF</color>
+</resources>

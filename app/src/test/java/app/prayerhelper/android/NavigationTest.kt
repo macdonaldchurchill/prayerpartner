@@ -1,0 +1,106 @@
+package app.prayerhelper.android
+
+import android.content.pm.PackageManager
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.prayerhelper.android.navigation.TopLevelDestination
+import app.prayerhelper.android.ui.AppTestTags
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** Fast JVM tests (Robolectric) of the real app shell on Android 8.0 and Android 16. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [26, 36]) // Android 8.0 (minimum supported) and Android 16 (target)
+class NavigationTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    private fun text(resId: Int, vararg args: Any) = composeRule.activity.getString(resId, *args)
+
+    @Test
+    fun app_has_exactly_five_tabs_in_the_approved_order() {
+        assertEquals(
+            listOf("home", "prayer", "journey", "history", "settings"),
+            TopLevelDestination.entries.map { it.route },
+        )
+        TopLevelDestination.entries.forEach { destination ->
+            composeRule.onNodeWithTag(AppTestTags.tab(destination)).assertIsDisplayed()
+            composeRule.onNodeWithText(text(destination.labelRes)).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun app_opens_on_home_with_home_tab_selected() {
+        composeRule.onNodeWithTag(AppTestTags.screen(TopLevelDestination.HOME)).assertIsDisplayed()
+        composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.HOME)).assertIsSelected()
+        composeRule.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun tapping_each_tab_shows_its_own_screen_and_selects_only_that_tab() {
+        TopLevelDestination.entries.forEach { destination ->
+            composeRule.onNodeWithTag(AppTestTags.tab(destination)).performClick()
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag(AppTestTags.screen(destination)).assertIsDisplayed()
+            // Look inside the screen only: some titles (e.g. "History") match their tab label.
+            val insideScreen = hasAnyAncestor(hasTestTag(AppTestTags.screen(destination)))
+            composeRule.onNode(hasText(text(destination.titleRes)) and insideScreen).assertIsDisplayed()
+            composeRule.onNode(
+                hasText(text(R.string.coming_in_milestone, destination.milestone)) and insideScreen,
+            ).assertIsDisplayed()
+            composeRule.onNodeWithTag(AppTestTags.tab(destination)).assertIsSelected()
+            TopLevelDestination.entries.filter { it != destination }.forEach { other ->
+                composeRule.onNodeWithTag(AppTestTags.tab(other)).assertIsNotSelected()
+            }
+        }
+    }
+
+    @Test
+    fun back_from_any_other_tab_returns_to_home() {
+        TopLevelDestination.entries.filter { it != TopLevelDestination.HOME }.forEach { destination ->
+            composeRule.onNodeWithTag(AppTestTags.tab(destination)).performClick()
+            composeRule.waitForIdle()
+            Espresso.pressBack()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(AppTestTags.screen(TopLevelDestination.HOME)).assertIsDisplayed()
+            composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.HOME)).assertIsSelected()
+        }
+    }
+
+    @Test
+    fun settings_shows_the_installed_version() {
+        composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.SETTINGS)).performClick()
+        composeRule.onNodeWithText(
+            text(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun app_does_not_request_internet_or_network_state_permission() {
+        val context = composeRule.activity
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+        val requested = info.requestedPermissions?.toList().orEmpty()
+        assertFalse("INTERNET must not be requested: $requested", "android.permission.INTERNET" in requested)
+        assertFalse(
+            "ACCESS_NETWORK_STATE must not be requested: $requested",
+            "android.permission.ACCESS_NETWORK_STATE" in requested,
+        )
+    }
+}

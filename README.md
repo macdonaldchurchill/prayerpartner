@@ -2,7 +2,35 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Planning. No application code yet.
+**Status:** Milestone 0, the project foundation. The app opens to five placeholder tabs. No prayer features yet.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
-- Analysis, open decisions, architecture and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)
+- Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)
+
+## Install the latest test build on your Android phone
+
+Every push builds a test APK automatically.
+
+1. Open the repository on GitHub in your phone's browser and sign in. (The GitHub app does not show build downloads, so use the browser.)
+2. Tap **Actions**, then the newest **Android CI** run with a green tick ✓.
+3. Scroll to **Artifacts** and tap **PrayerHelper-debug-build-N**. A `.zip` file downloads.
+4. Open your **Files** app → **Downloads** → tap the `.zip` → **Extract**.
+5. Tap `PrayerHelper-debug-build-N.apk` → **Install**. If Android asks, allow your Files app to *install unknown apps*, then go back and tap **Install** again.
+6. Open **Prayer Helper**. **Settings** shows the build number so you can confirm which build you have.
+
+Newer test builds install over older ones without uninstalling.
+
+## What each build checks automatically
+- The debug APK builds.
+- Unit tests pass, including all five tabs on Android 8.0 and Android 16 (Robolectric).
+- The app installs on Android 8.0 and Android 14 emulators, and all five tabs are tested there.
+- Lint reports no errors.
+- The APK does **not** request internet or network-state access (`scripts/check-apk-permissions.sh`).
+
+## For developers
+- Requirements: JDK 21 and the Android SDK (platform 36). Gradle is provided by the wrapper.
+- Build: `./gradlew assembleDebug`
+- Tests: `./gradlew :core:domain:test testDebugUnitTest`
+- Lint: `./gradlew lintDebug :core:domain:lint`
+- Modules: `app` (shell, navigation), `core:domain` (pure Kotlin product rules), `core:designsystem` (theme).
+- `app/debug.keystore` is a shared **debug-only** key, so test builds can update each other. Release keys must never be committed.

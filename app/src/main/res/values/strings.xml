@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prayer Helper</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_prayer">Prayer</string>
+    <string name="tab_journey">Journey</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Placeholder screens (Milestone 0) -->
+    <string name="home_title">Your prayer cloud</string>
+    <string name="home_body">Your prayer request, today\'s sessions and the cloud that fills with rain will appear here.</string>
+    <string name="prayer_title">Today\'s prayer</string>
+    <string name="prayer_body">Morning, afternoon and evening sessions will guide you through prayer, Scripture, praise, stillness, personal prayer and thanksgiving.</string>
+    <string name="journey_title">Your prayer journey</string>
+    <string name="journey_body">How long you have been praying, your week of prayer, and the moment you record an answer will appear here.</string>
+    <string name="history_title">History</string>
+    <string name="history_body">Completed prayer journeys and your testimonies will be kept here, privately on your phone.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_body">Prayer times, reminders, timers, Bible translation, motion and privacy settings will be here.</string>
+
+    <string name="coming_in_milestone">Coming in Milestone %1$d</string>
+    <string name="version_label">Version %1$s · build %2$d</string>
+    <!-- Reference only: Scripture text will come from the verified Bible database (Milestone 5). -->
+    <string name="theme_reference">Inspired by Ecclesiastes 11:3</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme. Compose draws the actual UI; this only sets the background
+         shown before the first frame. -->
+    <style name="Theme.PrayerHelper" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky_mist</item>
+    </style>
+
+    <!-- Launch (splash) theme: a sky-blue screen with the cloud icon. -->
+    <style name="Theme.PrayerHelper.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/sky_mid</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.PrayerHelper</item>
+    </style>
+</resources>

@@ -168,7 +168,7 @@ These become automated tests in Milestone 1 (pure Kotlin, with a controllable cl
 | CE-17 | Afternoon at 12:29 / 12:30; evening at 20:29 / 20:30 | Upcoming → Open in each case |
 | CE-18 | Example E (evening at 01:30) | Counts for Tuesday. Completion(Tue) = 100. Water at 03:00 = 66.67. |
 | CE-19 | Trying to start Tuesday's evening at 03:05 | Refused. The session is missed. |
-| CE-20 | Session started at 02:50 and completed at 03:20 | Follows the rule chosen under open point P1 (section 13) |
+| CE-20 | Prayer-day grace period (P1) | (a) Evening started at 02:50 and completed at 03:20 → credited to the previous day. (b) Started at 02:50 and completed at 04:10 → no credit for the previous day. (c) Started at 03:00 → belongs to the new prayer day. |
 
 **Single award, partial sessions and the never-lower rule**
 | ID | Scenario | Expected |
@@ -456,7 +456,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 
 **M1 — Domain core**
 - **Build:** Cloud Engine, Prayer Day calculator, availability, completion rules and schedule-change rules, as pure Kotlin.
-- **Acceptance:** test cases CE-01 to CE-40 implemented and passing (CE-20 follows the decision on open point P1).
+- **Acceptance:** test cases CE-01 to CE-40 implemented and passing (including the P1 grace period in CE-20).
 - **You test:** read the CI test report, where each test is named as an English sentence.
 
 **M2 — Data layer**
@@ -550,7 +550,7 @@ prayerhelper/
 2. minSdk 26. compileSdk and targetSdk set to the level Google Play currently requires.
 3. Single activity with Jetpack Compose, Material 3, Hilt and Navigation Compose.
 4. A **five-tab shell** (Home · Prayer · Journey · History · Settings). Each tab shows a calm placeholder with the sky palette and a "Coming in Milestone N" note.
-5. Splash screen API, a placeholder app icon (simple cloud), the app name "Prayer Helper", and portrait orientation (open point P4).
+5. Splash screen API, a placeholder app icon (simple cloud), the app name "Prayer Helper", and portrait orientation (P4).
 6. **No INTERNET permission, no Firebase, no Supabase, no analytics, no AI.**
 7. Backup **disabled** until the Milestone 2 agent exists (`allowBackup=false`).
 8. All user-facing text in `strings.xml`, English, ready for localisation.
@@ -571,12 +571,12 @@ prayerhelper/
 
 ---
 
-## 15. Open points to confirm (none blocks Milestone 0 except P5)
+## 15. Confirmed points (approved 18 November 2026)
 
-| ID | Question | Proposed default |
-|---|---|---|
-| P1 | A session started before 03:00 but finished after it: does it count? | It counts for the prayer day it was started in, if finished within a 60-minute grace period (by 04:00). Otherwise it is not counted. |
-| P2 | When the user changes a reminder time, should the opening time move with it? | Yes: the opening time keeps its default offset (Morning 0 min, Afternoon and Evening 30 min before the reminder). Both can still be edited separately under Advanced. Opening time can never be later than reminder time. |
-| P3 | Stillness timer range | 1–30 minutes |
-| P4 | Screen orientation | Portrait only in version 1 (suits the tilt-based cloud and simplifies the session layouts). Tablet and landscape support later. |
-| P5 | Android application ID (permanent once published on Google Play) | `app.prayerhelper.android`, unless you own a domain you would like to use (e.g. `com.yourdomain.prayerhelper`) |
+| ID | Decision |
+|---|---|
+| P1 | A session **started before 03:00** can be completed **by 04:00** and is credited to the previous prayer day. A session started **at or after 03:00** belongs to the new prayer day. A session started before 03:00 but completed **after 04:00** gets **no credit for the previous day**. |
+| P2 | Changing the morning reminder also changes the morning opening time. Afternoon and evening open **30 minutes before** their reminder times. |
+| P3 | Stillness timer range: **1–30 minutes**. |
+| P4 | **Portrait only** in version 1. |
+| P5 | Permanent application ID: **`app.prayerhelper.android`**. |

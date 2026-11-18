@@ -1,0 +1,118 @@
+# Builds the installable debug APK, runs all tests and lint, and checks that
+# the app does not request internet access. The APK is attached to every run
+# as a downloadable artifact.
+name: Android CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK, unit tests, lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: ./gradlew --stacktrace assembleDebug
+
+      - name: Check the APK does not request internet access
+        run: scripts/check-apk-permissions.sh app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Run unit tests (domain rules + all five tabs on Android 8.0 and 16)
+        run: ./gradlew --stacktrace :core:domain:test testDebugUnitTest
+
+      - name: Run lint
+        run: ./gradlew --stacktrace lintDebug :core:domain:lint
+
+      - name: Name the APK with its build number
+        run: cp app/build/outputs/apk/debug/app-debug.apk "PrayerHelper-debug-build-${{ github.run_number }}.apk"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerHelper-debug-build-${{ github.run_number }}
+          path: PrayerHelper-debug-build-${{ github.run_number }}.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-build-${{ github.run_number }}
+          path: |
+            app/build/reports/
+            core/*/build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  emulator:
+    name: Emulator tests (Android ${{ matrix.android }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 26
+            android: "8.0"
+          - api-level: 34
+            android: "14"
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the app on an emulator and test all five tabs
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: ./gradlew --stacktrace connectedDebugAndroidTest
+
+      - name: Upload emulator test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-reports-android-${{ matrix.android }}-build-${{ github.run_number }}
+          path: app/build/reports/androidTests/
+          retention-days: 14
+          if-no-files-found: ignore

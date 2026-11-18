@@ -1,0 +1,18 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+captures/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Signing: release keys must never be committed.
+*.jks
+*.keystore
+# The shared DEBUG key is intentionally committed so every test APK can
+# install over the previous one. It is not secret and is never used for release.
+!app/debug.keystore
