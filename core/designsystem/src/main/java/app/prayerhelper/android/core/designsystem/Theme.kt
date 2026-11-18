@@ -1,6 +1,7 @@
 package app.prayerhelper.android.core.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -52,7 +53,7 @@ object PrayerHelperTheme {
 
 /**
  * The app theme. Dynamic (wallpaper) colour is deliberately not used so the
- * sky identity stays consistent on every phone.
+ * sky identity stays consistent on every phone. Typography is Poppins only (R21).
  */
 @Composable
 fun PrayerHelperTheme(
@@ -63,7 +64,10 @@ fun PrayerHelperTheme(
         MaterialTheme(
             colorScheme = if (darkTheme) NightColors else DayColors,
             typography = PrayerHelperTypography,
-            content = content,
-        )
+        ) {
+            // Material sets LocalTextStyle to bodyLarge (Poppins). Providing it again
+            // here makes the Poppins default explicit for any bare Text() call.
+            CompositionLocalProvider(LocalTextStyle provides PrayerHelperTypography.bodyLarge, content = content)
+        }
     }
 }

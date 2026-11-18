@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PrayerHelper" parent="android:Theme.Material.NoActionBar">
+        <!-- Poppins only (rule R21), also for any text drawn by Android views. -->
+        <item name="android:fontFamily">@font/poppins</item>
         <item name="android:windowBackground">@color/night_deep</item>
     </style>
 </resources>

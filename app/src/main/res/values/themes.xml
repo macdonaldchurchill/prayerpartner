@@ -3,6 +3,8 @@
     <!-- Window theme. Compose draws the actual UI; this only sets the background
          shown before the first frame. -->
     <style name="Theme.PrayerHelper" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Poppins only (rule R21), also for any text drawn by Android views. -->
+        <item name="android:fontFamily">@font/poppins</item>
         <item name="android:windowBackground">@color/sky_mist</item>
     </style>
 

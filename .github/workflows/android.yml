@@ -39,7 +39,10 @@ jobs:
       - name: Check the APK does not request internet access
         run: scripts/check-apk-permissions.sh app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Run unit tests (domain rules + all five tabs on Android 8.0 and 16)
+      - name: Check Poppins is the only typeface
+        run: scripts/check-typography.sh
+
+      - name: Run unit tests (cloud and prayer-day rules, Poppins typography, all five tabs on Android 8.0 and 16)
         run: ./gradlew --stacktrace :core:domain:test testDebugUnitTest
 
       - name: Run lint

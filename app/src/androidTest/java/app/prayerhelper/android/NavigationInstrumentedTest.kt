@@ -1,6 +1,10 @@
 package app.prayerhelper.android
 
 import android.content.pm.PackageManager
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -13,10 +17,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.prayerhelper.android.core.designsystem.PoppinsFontFamily
 import app.prayerhelper.android.navigation.TopLevelDestination
 import app.prayerhelper.android.ui.AppTestTags
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,6 +96,31 @@ class NavigationInstrumentedTest {
         composeRule.onNodeWithText(
             text(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun every_text_on_every_tab_is_drawn_in_poppins() {
+        TopLevelDestination.entries.forEach { destination ->
+            composeRule.onNodeWithTag(AppTestTags.tab(destination)).performClick()
+            composeRule.waitForIdle()
+            val textNodes = composeRule
+                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+            // Screen title, body, milestone note and all five tab labels at least.
+            assertTrue("too few text nodes on ${destination.route}", textNodes.size >= 8)
+            textNodes.forEach { node ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                assertTrue("no text layout for ${node.config.getOrNull(SemanticsProperties.Text)}", layouts.isNotEmpty())
+                layouts.forEach { layout ->
+                    assertSame(
+                        "Text '${layout.layoutInput.text}' on ${destination.route} is not Poppins",
+                        PoppinsFontFamily,
+                        layout.layoutInput.style.fontFamily,
+                    )
+                }
+            }
+        }
     }
 
     @Test

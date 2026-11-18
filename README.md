@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 0, the project foundation. The app opens to five placeholder tabs. No prayer features yet.
+**Status:** Milestone 1 complete: the product rules engine (cloud filling and draining, prayer days, session availability, the 6-stage session rules, schedule changes and time zones), tested against the 40 approved cases. The Poppins-only typography system is in place. The visible app is still the five-tab shell; screens arrive from Milestone 3.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)
@@ -22,6 +22,8 @@ Newer test builds install over older ones without uninstalling.
 
 ## What each build checks automatically
 - The debug APK builds.
+- Poppins is the only typeface (`scripts/check-typography.sh`), and every text style and every on-screen text uses it.
+- All 40 approved cloud and schedule test cases (CE-01 to CE-40) pass, including a 10,000-sequence random test.
 - Unit tests pass, including all five tabs on Android 8.0 and Android 16 (Robolectric).
 - The app installs on Android 8.0 and Android 14 emulators, and all five tabs are tested there.
 - Lint reports no errors.
@@ -32,5 +34,6 @@ Newer test builds install over older ones without uninstalling.
 - Build: `./gradlew assembleDebug`
 - Tests: `./gradlew :core:domain:test testDebugUnitTest`
 - Lint: `./gradlew lintDebug :core:domain:lint`
-- Modules: `app` (shell, navigation), `core:domain` (pure Kotlin product rules), `core:designsystem` (theme).
+- Modules: `app` (shell, navigation), `core:domain` (pure Kotlin product rules: `PrayerTracker`, `CloudEngine`, `PrayerCalendar`, `PrayerSchedule`), `core:designsystem` (theme and Poppins typography).
+- Typography: Poppins only (rule R21). Use `MaterialTheme.typography` styles, and never set another font family.
 - `app/debug.keystore` is a shared **debug-only** key, so test builds can update each other. Release keys must never be committed.

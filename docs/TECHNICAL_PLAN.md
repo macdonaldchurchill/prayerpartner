@@ -41,6 +41,7 @@ The first release targets **Nigeria**, and the app is available **internationall
 | R18 | No streaks, points, badges or leaderboards. Journey milestones (Days 7, 30, 60, 100) bring a gentle message only. |
 | R19 | Generated text is always labelled as a prayer. Scripture text comes only from the bundled Bible database. No verse or reference is ever fabricated. |
 | R20 | No account is required. Phase 1 has no AI, no Firebase, no Supabase and no network access. |
+| R21 | **Poppins is the only typeface**, permanently. Every app-controlled text element (headings, body, buttons, navigation, labels, captions, numbers and percentages, forms, settings, dialogues and all future components) uses Poppins. No system fonts, no Roboto, no other typeface. Light, Regular, Medium, SemiBold and Bold are bundled in the app, so they work offline. Poppins is applied centrally through the design system, so every screen inherits it automatically, and CI blocks any other typeface (section 8.3). |
 
 ---
 
@@ -393,7 +394,18 @@ The domain layer has no Android code. The cloud maths, day reset and session rul
 | Hilt | Standard; less wiring code | Slight build-time cost |
 | Few Gradle modules | Domain isolated and easy to test | Slightly more build configuration |
 
-### 8.3 Core data model (Room)
+### 8.3 Typography: Poppins only (rule R21)
+- **Fonts:** the five Poppins weights live in `core/designsystem/src/main/res/font/` and are bundled in the APK. Licence (SIL OFL 1.1) and checksums: `docs/LICENSES.md`.
+- **Compose:** `PoppinsFontFamily` and `PrayerHelperTypography` (all 15 Material 3 text styles set to Poppins) are provided by `PrayerHelperTheme`, which also sets the default text style. Any `Text` or Material component inside the theme uses Poppins automatically.
+  - Weights: display Light, headlines Medium, title-large SemiBold, other titles Medium, body Regular, labels Medium, and Bold for emphasis.
+- **Android views:** the window theme sets `android:fontFamily="@font/poppins"`, so any text Android draws inside the app's windows also uses Poppins.
+- **Enforcement:**
+  - `scripts/check-typography.sh` (run in CI) fails the build if code or XML references any other typeface, or if any font file other than the five Poppins weights is added.
+  - Unit tests check that all 15 styles use Poppins with bundled weights.
+  - UI tests check that every piece of text on every tab is actually laid out in Poppins.
+- **Limits outside the app's control:** the app name under the launcher icon, Android's own permission dialogs, the system notification shade and the system status bar are drawn by Android itself in the phone's font. App-controlled notification content will be reviewed in Milestone 7 to use Poppins wherever Android allows.
+
+### 8.4 Core data model (Room)
 - **`prayer_point`:** id, text, theme, createdAt, status (ACTIVE / ANSWERED / CLOSED), answeredAt, closedAt, closingNote. A partial unique index allows at most one ACTIVE row.
 - **`session_record`:** id, prayerPointId, prayerDay, type (MORNING / AFTERNOON / EVENING), status (IN_PROGRESS / COMPLETED), currentStage, startedAt, completedAt, contentRef, stillnessSeconds, personalPrayerSeconds. At most one COMPLETED row per (prayerPointId, prayerDay, type).
 - **`missed_session`:** prayerPointId, prayerDay, type. Written when a day is closed, so history never depends on later setting changes (R16).
@@ -454,8 +466,8 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 
 **M0 — Project foundation and first installable APK** *(scope in section 14)*
 
-**M1 — Domain core**
-- **Build:** Cloud Engine, Prayer Day calculator, availability, completion rules and schedule-change rules, as pure Kotlin.
+**M1 — Domain core, plus Poppins typography (R21)**
+- **Build:** Cloud Engine, Prayer Day calculator, availability, completion rules and schedule-change rules, as pure Kotlin. The Poppins-only typography system is also built in this milestone.
 - **Acceptance:** test cases CE-01 to CE-40 implemented and passing (including the P1 grace period in CE-20).
 - **You test:** read the CI test report, where each test is named as an English sentence.
 
