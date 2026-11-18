@@ -109,7 +109,9 @@ STATUS=$(backup_status)
 [ -n "$STATUS" ] || { echo "FAIL: no backup ran with encryption reported"; exit 1; }
 if [ "$SDK" -ge 28 ]; then
   case "$STATUS" in *includedPrayerData=true*) ;; *) echo "FAIL: encrypted backup on API $SDK left prayer data out"; exit 1 ;; esac
-  case "$STATUS" in *reason=INCLUDED_TEST_ENCRYPTION*) ;; *) echo "FAIL: unexpected reason"; exit 1 ;; esac
+  # Newer Android reports the real encryption flag (is_encrypted=true); older
+  # versions only the test-only flag, which debug builds accept.
+  case "$STATUS" in *reason=INCLUDED_ENCRYPTED*|*reason=INCLUDED_TEST_ENCRYPTION*) ;; *) echo "FAIL: unexpected reason"; exit 1 ;; esac
   case "$STATUS" in *prayerhelper.db*) ;; *) echo "FAIL: the database file was not written"; exit 1 ;; esac
   EXPECT=true
 else
