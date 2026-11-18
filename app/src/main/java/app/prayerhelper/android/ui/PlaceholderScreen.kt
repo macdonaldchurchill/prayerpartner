@@ -27,8 +27,7 @@ import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.navigation.TopLevelDestination
 
 /**
- * Milestone 0 placeholder for a tab. Each one says what the screen will hold
- * and which milestone delivers it.
+ * A tab whose screen is still being built: it says what the screen will hold.
  */
 @Composable
 fun PlaceholderScreen(destination: TopLevelDestination) {
@@ -66,20 +65,11 @@ fun PlaceholderScreen(destination: TopLevelDestination) {
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = stringResource(R.string.coming_in_milestone, destination.milestone),
+                    text = stringResource(R.string.coming_soon),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-        }
-
-        if (destination == TopLevelDestination.HOME) {
-            Text(
-                text = stringResource(R.string.theme_reference),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
         }
 
         if (destination == TopLevelDestination.SETTINGS) {

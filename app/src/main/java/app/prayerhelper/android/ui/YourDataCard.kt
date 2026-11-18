@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Where prayer data lives and what the last device backup really contained
- * (plan section 6.3). The full Privacy & Backup screen arrives in Milestone 11.
+ * (plan section 6.3). The full Privacy & Backup screen comes later.
  */
 @Composable
 fun YourDataCard(modifier: Modifier = Modifier) {

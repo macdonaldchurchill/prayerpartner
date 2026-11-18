@@ -1,8 +1,5 @@
 package app.prayerhelper.android.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -11,12 +8,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -24,8 +22,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.navigation.TopLevelDestination
+import app.prayerhelper.android.ui.common.SkyBackground
+import app.prayerhelper.android.ui.home.HomeRoute
+import app.prayerhelper.android.ui.onboarding.OnboardingRoute
+import app.prayerhelper.android.ui.prayerpoint.PrayerPointEditorRoute
 
 /** Test tags used by the automated navigation tests. */
 object AppTestTags {
@@ -33,34 +34,53 @@ object AppTestTags {
     fun screen(destination: TopLevelDestination) = "screen_${destination.route}"
 }
 
-/**
- * The app shell: a calm sky background, the five-tab bottom bar and the
- * screen for the selected tab.
- */
+private const val EDIT_REQUEST_ROUTE = "prayer_point/edit"
+
+/** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
-fun PrayerHelperApp(navController: NavHostController = rememberNavController()) {
-    val sky = PrayerHelperTheme.skyGradient
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(sky.top, sky.bottom))),
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            bottomBar = { PrayerHelperBottomBar(navController) },
-        ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = TopLevelDestination.START.route,
-                modifier = Modifier.padding(innerPadding),
-            ) {
-                TopLevelDestination.entries.forEach { destination ->
-                    composable(destination.route) {
-                        PlaceholderScreen(destination)
-                    }
-                }
-            }
+fun PrayerHelperApp(startViewModel: AppStartViewModel = hiltViewModel()) {
+    val start by startViewModel.start.collectAsState()
+    SkyBackground {
+        when (start) {
+            AppStart.LOADING -> Unit
+            AppStart.ONBOARDING -> OnboardingRoute()
+            AppStart.MAIN -> MainShell()
         }
+    }
+}
+
+@Composable
+fun MainShell(navController: NavHostController = rememberNavController()) {
+    Scaffold(
+        containerColor = Color.Transparent,
+        bottomBar = { PrayerHelperBottomBar(navController) },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = TopLevelDestination.START.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable(TopLevelDestination.HOME.route) {
+                HomeRoute(
+                    onBeginPrayer = { navController.navigateToTab(TopLevelDestination.PRAYER) },
+                    onEditRequest = { navController.navigate(EDIT_REQUEST_ROUTE) },
+                    onCreateRequest = { navController.navigate(EDIT_REQUEST_ROUTE) },
+                )
+            }
+            TopLevelDestination.entries.filter { it != TopLevelDestination.HOME }.forEach { destination ->
+                composable(destination.route) { PlaceholderScreen(destination) }
+            }
+            composable(EDIT_REQUEST_ROUTE) { PrayerPointEditorRoute(onDone = { navController.popBackStack() }) }
+        }
+    }
+}
+
+private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        // Keep one copy of each tab: back always returns to Home, then exits.
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
@@ -74,14 +94,7 @@ private fun PrayerHelperBottomBar(navController: NavHostController) {
             val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
             NavigationBarItem(
                 selected = selected,
-                onClick = {
-                    navController.navigate(destination.route) {
-                        // Keep one copy of each tab: back always returns to Home, then exits.
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onClick = { navController.navigateToTab(destination) },
                 icon = { Icon(destination.icon, contentDescription = null) },
                 label = { Text(stringResource(destination.labelRes)) },
                 modifier = Modifier.testTag(AppTestTags.tab(destination)),

@@ -14,7 +14,11 @@ import app.prayerhelper.android.core.data.backup.BackupStatus
 import app.prayerhelper.android.core.data.backup.BackupStatusStore
 import app.prayerhelper.android.core.data.settings.SETTINGS_STORE_NAME
 import app.prayerhelper.android.core.data.settings.SettingsRepository
-import app.prayerhelper.android.core.data.settings.settingsDataStore
+import app.prayerhelper.android.core.data.settings.createSettingsDataStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import app.prayerhelper.android.core.database.PrayerHelperDatabase
 import java.io.File
 import java.time.Instant
@@ -42,9 +46,16 @@ class PrayerBackupAgent : BackupAgent() {
         // Android 9 (API 28) is the first version that says whether a backup is encrypted.
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) data.transportFlags else null
         // If the setting cannot be read for any reason, assume "no" (the safe answer).
-        val userAllows = runCatching {
-            runBlocking { SettingsRepository(applicationContext.settingsDataStore).current().includePrayerDataInBackup }
-        }.getOrDefault(false)
+        val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val userAllows = try {
+            runBlocking {
+                SettingsRepository(createSettingsDataStore(applicationContext, settingsScope)).current().includePrayerDataInBackup
+            }
+        } catch (_: Exception) {
+            false
+        } finally {
+            settingsScope.cancel()
+        }
         // Release builds accept only Android's real encryption signal.
         val decision = BackupPolicy.decide(sdk, flags, userAllows, acceptTestEncryption = BuildConfig.DEBUG)
 

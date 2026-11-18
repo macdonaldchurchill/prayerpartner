@@ -42,6 +42,9 @@ The first release targets **Nigeria**, and the app is available **internationall
 | R19 | Generated text is always labelled as a prayer. Scripture text comes only from the bundled Bible database. No verse or reference is ever fabricated. |
 | R20 | No account is required. Phase 1 has no AI, no Firebase, no Supabase and no network access. |
 | R21 | **Poppins is the only typeface**, permanently. Every app-controlled text element (headings, body, buttons, navigation, labels, captions, numbers and percentages, forms, settings, dialogues and all future components) uses Poppins. No system fonts, no Roboto, no other typeface. Light, Regular, Medium, SemiBold and Bold are bundled in the app, so they work offline. Poppins is applied centrally through the design system, so every screen inherits it automatically, and CI blocks any other typeface (section 8.3). |
+| R22 | **YouTube channel promotion** (permanent). A built-in "Join Us for Live Prayer" section promotes https://www.youtube.com/@prayer.partner?sub_confirmation=1: morning live prayer, daily prayer sessions, live prayer broadcasts, daily devotionals and Christian teachings. It is stored in the app and shows offline. Tapping opens the YouTube app, or the browser as a fallback. No embedded video, no internet permission, Poppins only. |
+| R23 | **Monetisation** (permanent). The app is free; the core prayer experience is never paid. Future Google AdMob **banner ads only**, in non-prayer areas. Never: pop-ups or full-screen ads; ads during any session stage (Scripture, stillness, personal prayer included); ads over the cloud, journal entries or testimonies; ads that obstruct navigation or controls. Prayer requests, journal, testimonies, themes and prayer activity are **never** used for ad targeting; ads are contextual or non-personalised and follow Google's sensitive-category policies. *Not implemented yet: no ad SDK or internet permission until that milestone is approved.* Adding ads will need the INTERNET permission, an update to the "no internet" CI check and the Data safety answers, and a legal/privacy review. Prayer data stays on the device regardless. |
+| R24 | **Offline-first** (permanent). Prayer requests, all sessions and stages, the cloud, bundled Bible text, journal, history, settings and reminders all work with no connection. Prayer data stays on the device; future ads must not require moving it to any cloud service. |
 
 ---
 
@@ -503,7 +506,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Build:** Room schema, repositories, DataStore, the single-active constraint, the `BackupAgent` with section 6 rules, migration tests.
 - **Acceptance:** DB tests pass; a second active prayer point is rejected; backup rules verified with `bmgr` on API 26, 27, 28 and 34 emulators (26 added as the minimum supported version).
 
-**M3 — Onboarding, prayer point, basic Home**
+**M3 — Onboarding, prayer point, basic Home** *(done: also the R22 YouTube section; the "Coming soon" labels replace milestone numbers in the UI)*
 - **Build:** screens 1–5 with a simple cloud placeholder.
 - **Acceptance:** fresh install → onboarding → Home shows the request and 0%. Data survives force-closing the app.
 

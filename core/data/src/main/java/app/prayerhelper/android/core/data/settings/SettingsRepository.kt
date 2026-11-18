@@ -12,7 +12,11 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.preferencesDataStoreFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import app.prayerhelper.android.core.domain.PrayerSchedule
 import app.prayerhelper.android.core.domain.SessionTimerSettings
 import app.prayerhelper.android.core.domain.SessionType
@@ -28,13 +32,18 @@ import kotlinx.coroutines.flow.map
 const val SETTINGS_STORE_NAME = "settings"
 
 /**
- * The one settings store per process (a second instance on the same file is an
- * error). The backup agent uses this same accessor. A damaged settings file is
- * replaced with defaults: settings are not precious, prayer data is not in here.
+ * Opens the settings store (files/datastore/settings.preferences_pb). Create ONE
+ * per process: the app graph holds a singleton, and the backup agent (which runs
+ * in its own restricted process) creates its own. A damaged settings file is
+ * replaced with defaults: settings are not precious, and prayer data is not in here.
  */
-val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = SETTINGS_STORE_NAME,
+fun createSettingsDataStore(
+    context: Context,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+): DataStore<Preferences> = PreferenceDataStoreFactory.create(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+    scope = scope,
+    produceFile = { context.applicationContext.preferencesDataStoreFile(SETTINGS_STORE_NAME) },
 )
 
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {

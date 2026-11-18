@@ -10,7 +10,7 @@ import app.prayerhelper.android.core.data.SystemTimeSource
 import app.prayerhelper.android.core.data.TimeSource
 import app.prayerhelper.android.core.data.backup.BackupStatusStore
 import app.prayerhelper.android.core.data.settings.SettingsRepository
-import app.prayerhelper.android.core.data.settings.settingsDataStore
+import app.prayerhelper.android.core.data.settings.createSettingsDataStore
 import app.prayerhelper.android.core.database.PrayerHelperDatabase
 import dagger.Module
 import dagger.Provides
@@ -31,7 +31,7 @@ object DataModule {
     fun timeSource(): TimeSource = SystemTimeSource
 
     @Provides @Singleton
-    fun settings(@ApplicationContext context: Context): SettingsRepository = SettingsRepository(context.settingsDataStore)
+    fun settings(@ApplicationContext context: Context): SettingsRepository = SettingsRepository(createSettingsDataStore(context))
 
     @Provides @Singleton
     fun prayerDays(database: PrayerHelperDatabase, settings: SettingsRepository, time: TimeSource) =

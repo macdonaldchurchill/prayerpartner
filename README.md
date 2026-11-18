@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 2 complete: the on-device data layer (prayer requests, journeys, testimonies, journal, sessions, cloud fills, schedule, settings) with the encrypted-only backup rules. The visible app is still the five-tab shell plus a "Your data" card on Settings; screens arrive from Milestone 3.
+**Status:** Milestone 3 complete: onboarding, the first prayer request with its theme, preferences (name, translation, prayer times), a basic Home screen (cloud with water level, request, today's sessions, next session) and the "Join Us for Live Prayer" YouTube section. Guided sessions arrive later.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)

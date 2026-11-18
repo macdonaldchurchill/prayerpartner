@@ -9,7 +9,7 @@
     <string name="tab_history">History</string>
     <string name="tab_settings">Settings</string>
 
-    <!-- Placeholder screens (Milestone 0) -->
+    <!-- Screens that are still being built -->
     <string name="home_title">Your prayer cloud</string>
     <string name="home_body">Your prayer request, today\'s sessions and the cloud that fills with rain will appear here.</string>
     <string name="prayer_title">Today\'s prayer</string>
@@ -21,7 +21,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_body">Prayer times, reminders, timers, Bible translation, motion and privacy settings will be here.</string>
 
-    <string name="coming_in_milestone">Coming in Milestone %1$d</string>
+    <string name="coming_soon">Coming soon</string>
     <string name="version_label">Version %1$s · build %2$d</string>
     <!-- Reference only: Scripture text will come from the verified Bible database (Milestone 5). -->
     <string name="theme_reference">Inspired by Ecclesiastes 11:3</string>
@@ -36,4 +36,89 @@
     <string name="backup_excluded_old_android">Last device backup (%1$s): prayer data not included. This version of Android cannot confirm the backup is encrypted. Only settings were backed up.</string>
     <string name="backup_excluded_not_encrypted">Last device backup (%1$s): prayer data not included because the backup is not end-to-end encrypted. Setting a screen lock usually enables encryption. Only settings were backed up.</string>
     <string name="backup_excluded_switched_off">Last device backup (%1$s): prayer data not included because you switched it off. Only settings were backed up.</string>
+
+    <!-- Common -->
+    <string name="action_continue">Continue</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Welcome to Prayer Helper</string>
+    <string name="onboarding_welcome_body">Inspired by Ecclesiastes 11:3. Just as clouds fill with rain, your cloud fills as you spend time with God each day.</string>
+    <string name="onboarding_one_request_title">One prayer request</string>
+    <string name="onboarding_one_request_body">Sometimes, we have so many things on our minds that we struggle to focus. This is your opportunity to bring one matter before God and remain consistent in prayer.</string>
+    <string name="onboarding_sessions_title">Three times a day</string>
+    <string name="onboarding_sessions_body">Morning prayer fills your cloud to 60%, afternoon prayer to 85% and evening prayer to 100%. The cloud shows your daily prayer routine. It never measures your faith or God\'s attention.</string>
+    <string name="onboarding_privacy_title">Private to you</string>
+    <string name="onboarding_privacy_body">Your prayer request, journal and testimonies stay on this phone. Prayer Helper has no internet access. Phone backups include your prayer data only when the backup is end-to-end encrypted.</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+
+    <!-- Prayer request -->
+    <string name="request_title">Your prayer request</string>
+    <string name="request_edit_title">Edit your prayer request</string>
+    <string name="request_guidance">Write one clear, specific request you will bring before God each day.</string>
+    <string name="request_example">For example: \"I am praying for a new employment opportunity and God\'s direction concerning my career.\"</string>
+    <string name="request_field_label">Prayer request</string>
+    <string name="request_counter">%1$d / %2$d</string>
+    <string name="request_error_empty">Please write your prayer request.</string>
+    <string name="request_error_too_long">Please keep your request to %1$d characters.</string>
+    <string name="theme_title">What is it about?</string>
+    <string name="theme_error">Please choose the theme closest to your request.</string>
+    <string name="theme_provision_and_work">Provision &amp; work</string>
+    <string name="theme_healing_and_health">Healing &amp; health</string>
+    <string name="theme_family_and_relationships">Family &amp; relationships</string>
+    <string name="theme_guidance_and_decisions">Guidance &amp; decisions</string>
+    <string name="theme_peace_and_anxiety">Peace &amp; anxiety</string>
+    <string name="theme_salvation_of_a_loved_one">Salvation of a loved one</string>
+    <string name="theme_breakthrough_and_waiting">Breakthrough &amp; waiting</string>
+    <string name="theme_other">Other</string>
+
+    <!-- Preferences -->
+    <string name="preferences_title">A few preferences</string>
+    <string name="name_label">Your first name (optional)</string>
+    <string name="translation_title">Bible translation</string>
+    <string name="translation_web">World English Bible</string>
+    <string name="translation_bsb">Berean Standard Bible</string>
+    <string name="translation_error">Please choose a Bible translation.</string>
+    <string name="times_title">Prayer times</string>
+    <string name="times_explanation">Reminders arrive at these times. Each session opens at the time shown and stays open until 3:00 the next morning.</string>
+    <string name="session_morning">Morning prayer</string>
+    <string name="session_afternoon">Afternoon prayer</string>
+    <string name="session_evening">Evening prayer</string>
+    <string name="time_row">Reminder %1$s · opens %2$s</string>
+    <string name="times_error">Please keep morning, afternoon and evening in order within the day.</string>
+    <string name="start_journey">Begin my prayer journey</string>
+    <string name="save_error">Something went wrong while saving. Please try again.</string>
+
+    <!-- Home -->
+    <string name="home_journey_day">Your prayer journey · Day %1$d</string>
+    <string name="home_cloud_description">Your cloud is %1$d percent full</string>
+    <string name="home_cloud_caption">Today\'s prayer: %1$d%%</string>
+    <string name="home_request_hint">Tap to edit</string>
+    <string name="home_begin_prayer">Begin prayer</string>
+    <string name="home_no_request_title">Begin a new prayer journey</string>
+    <string name="home_no_request_body">Choose one request to bring before God each day.</string>
+    <string name="home_create_request">Write my prayer request</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_open">Open now</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_upcoming">Opens %1$s</string>
+    <string name="status_missed">Not prayed</string>
+    <string name="next_open_now">%1$s is open now.</string>
+    <string name="next_opens_at">Next: %1$s opens at %2$s.</string>
+    <string name="next_tomorrow">Today\'s prayers are done. Tomorrow\'s morning prayer opens at %1$s.</string>
+
+    <!-- YouTube channel (permanent requirement R22) -->
+    <string name="youtube_title">Join Us for Live Prayer</string>
+    <string name="youtube_body">Pray with our community on YouTube:</string>
+    <string name="youtube_point_morning">Morning live prayer sessions</string>
+    <string name="youtube_point_daily">Daily prayer sessions</string>
+    <string name="youtube_point_live">Live prayer broadcasts</string>
+    <string name="youtube_point_devotionals">Daily devotionals and Christian teachings</string>
+    <string name="youtube_channel_name">YouTube · @prayer.partner</string>
+    <string name="youtube_button">Open our YouTube channel</string>
+    <string name="youtube_note">Opens the YouTube app or your browser. Watching needs an internet connection; Prayer Helper itself works offline.</string>
+    <string name="youtube_unavailable">No app is available to open YouTube on this phone.</string>
 </resources>
