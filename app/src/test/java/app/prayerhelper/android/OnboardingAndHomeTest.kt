@@ -6,6 +6,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import app.prayerhelper.android.navigation.TopLevelDestination
+import app.prayerhelper.android.ui.AppTestTags
+import app.prayerhelper.android.ui.CLOUD_PREVIEW_BUTTON_TAG
+import app.prayerhelper.android.ui.cloud.PREVIEW_CLOUD_TAG
+import app.prayerhelper.android.ui.cloud.PREVIEW_SLIDER_TAG
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
@@ -178,6 +186,29 @@ class OnboardingAndHomeTest {
         composeRule.onNodeWithTag("editor_save").performScrollTo().performClick()
         waitForText("“Healing for my mother”")
         composeRule.onNodeWithText("“Healing for my mother”").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun home_cloud_describes_its_level_for_talkback() {
+        seedHome()
+        launch()
+        waitForTag(CLOUD_TAG)
+        composeRule.onNodeWithContentDescription(text(R.string.home_cloud_description, 0)).assertExists()
+    }
+
+    @Test
+    fun the_cloud_preview_shows_every_level_in_test_builds() {
+        seedHome()
+        launch()
+        waitForTag(REQUEST_CARD_TAG)
+        composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.SETTINGS)).performClick()
+        composeRule.onNodeWithTag(CLOUD_PREVIEW_BUTTON_TAG).performScrollTo().performClick()
+        composeRule.onNodeWithTag(PREVIEW_CLOUD_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 60)).assertIsDisplayed()
+        composeRule.onNodeWithTag(PREVIEW_SLIDER_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
+        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 100)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.cloud_preview_state, "FULL")).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.home_cloud_description, 100)).assertExists()
     }
 
     private fun seedHome(): Long = runBlocking {

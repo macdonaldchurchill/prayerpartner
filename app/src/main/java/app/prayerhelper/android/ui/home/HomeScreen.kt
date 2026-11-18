@@ -34,6 +34,11 @@ import app.prayerhelper.android.core.domain.SessionStatus
 import app.prayerhelper.android.core.domain.SessionType
 import app.prayerhelper.android.navigation.TopLevelDestination
 import app.prayerhelper.android.ui.AppTestTags
+import app.prayerhelper.android.ui.cloud.CloudScenes
+import app.prayerhelper.android.ui.cloud.PrayerCloud
+import app.prayerhelper.android.ui.cloud.cloudDescription
+import app.prayerhelper.android.ui.cloud.isLowRamDevice
+import app.prayerhelper.android.ui.cloud.motionReducedBySystem
 import app.prayerhelper.android.ui.common.display
 import app.prayerhelper.android.ui.common.labelRes
 import app.prayerhelper.android.ui.youtube.JoinLivePrayerCard
@@ -73,9 +78,14 @@ fun HomeScreen(
                 Text(stringResource(R.string.home_journey_day, it), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
             val percent = CloudEngine.displayPercent(summary.waterPercent)
-            SimpleCloud(
-                waterPercent = summary.waterPercent,
-                description = stringResource(R.string.home_cloud_description, percent),
+            PrayerCloud(
+                scene = CloudScenes.of(
+                    waterPercent = summary.waterPercent,
+                    releasingRain = summary.isReleasingRain,
+                    reducedMotion = state.reducedMotion || motionReducedBySystem(),
+                    lowRamDevice = isLowRamDevice(),
+                ),
+                description = cloudDescription(percent, summary.isReleasingRain),
                 modifier = Modifier.testTag(CLOUD_TAG),
             )
             Text(

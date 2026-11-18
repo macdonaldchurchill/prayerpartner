@@ -22,7 +22,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.prayerhelper.android.BuildConfig
 import app.prayerhelper.android.navigation.TopLevelDestination
+import app.prayerhelper.android.ui.cloud.CloudPreviewScreen
 import app.prayerhelper.android.ui.common.SkyBackground
 import app.prayerhelper.android.ui.home.HomeRoute
 import app.prayerhelper.android.ui.onboarding.OnboardingRoute
@@ -35,6 +37,7 @@ object AppTestTags {
 }
 
 private const val EDIT_REQUEST_ROUTE = "prayer_point/edit"
+private const val CLOUD_PREVIEW_ROUTE = "debug/cloud"
 
 /** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
@@ -68,8 +71,11 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                 )
             }
             TopLevelDestination.entries.filter { it != TopLevelDestination.HOME }.forEach { destination ->
-                composable(destination.route) { PlaceholderScreen(destination) }
+                composable(destination.route) {
+                    PlaceholderScreen(destination, onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
+                }
             }
+            if (BuildConfig.DEBUG) composable(CLOUD_PREVIEW_ROUTE) { CloudPreviewScreen() }
             composable(EDIT_REQUEST_ROUTE) { PrayerPointEditorRoute(onDone = { navController.popBackStack() }) }
         }
     }

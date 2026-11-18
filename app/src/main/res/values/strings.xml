@@ -95,6 +95,7 @@
     <!-- Home -->
     <string name="home_journey_day">Your prayer journey · Day %1$d</string>
     <string name="home_cloud_description">Your cloud is %1$d percent full</string>
+    <string name="cloud_description_raining">Your cloud is %1$d percent full and gently releasing its rain</string>
     <string name="home_cloud_caption">Today\'s prayer: %1$d%%</string>
     <string name="home_request_hint">Tap to edit</string>
     <string name="home_begin_prayer">Begin prayer</string>
@@ -121,4 +122,13 @@
     <string name="youtube_button">Open our YouTube channel</string>
     <string name="youtube_note">Opens the YouTube app or your browser. Watching needs an internet connection; Prayer Helper itself works offline.</string>
     <string name="youtube_unavailable">No app is available to open YouTube on this phone.</string>
+
+    <!-- Cloud preview (test builds only, Milestone 4 design review) -->
+    <string name="cloud_preview_open">Cloud preview (test builds only)</string>
+    <string name="cloud_preview_title">Cloud preview</string>
+    <string name="cloud_preview_level">Water level: %1$d%%</string>
+    <string name="cloud_preview_rain">Rain (after a fully prayed day)</string>
+    <string name="cloud_preview_reduced_motion">Reduced motion</string>
+    <string name="cloud_preview_low_ram">Entry-level phone mode</string>
+    <string name="cloud_preview_state">State: %1$s</string>
 </resources>

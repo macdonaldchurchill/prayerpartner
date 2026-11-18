@@ -510,7 +510,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Build:** screens 1–5 with a simple cloud placeholder.
 - **Acceptance:** fresh install → onboarding → Home shows the request and 0%. Data survives force-closing the app.
 
-**M4 — Cloud renderer**
+**M4 — Cloud renderer** *(done: Canvas sky with drifting clouds, main cloud with water and wave, four states, rain, reduced motion including the phone's "remove animations", low-RAM mode, TalkBack description, test-build preview slider, placeholder figure (D22). Frame timing not yet measured on a device; awaiting design review.)*
 - **Build:** the Canvas cloud, all four visual states, rain, reduced motion, low-RAM mode, TalkBack description, and a debug slider for previewing levels.
 - **Acceptance:** smooth on a mid-range emulator and acceptable on a low-end profile. **Design review with you.**
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
+import app.prayerhelper.android.core.data.settings.SettingsRepository
 import app.prayerhelper.android.core.domain.PrayerDaySummary
 import app.prayerhelper.android.core.domain.PrayerPoint
 import app.prayerhelper.android.core.domain.PrayerSchedule
@@ -35,6 +36,8 @@ data class HomeState(
     val summary: PrayerDaySummary? = null,
     val schedule: PrayerSchedule = PrayerSchedule(),
     val next: NextSession? = null,
+    /** The user's reduced-motion setting (the phone's own setting is checked on screen). */
+    val reducedMotion: Boolean = false,
 )
 
 /**
@@ -46,6 +49,7 @@ data class HomeState(
 class HomeViewModel @Inject constructor(
     private val prayerPoints: PrayerPointRepository,
     private val prayerDays: PrayerDayRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -82,6 +86,7 @@ class HomeViewModel @Inject constructor(
                 summary = summary,
                 schedule = schedule,
                 next = nextSession(summary, schedule),
+                reducedMotion = settings.current().reducedMotion,
             )
         }
     }

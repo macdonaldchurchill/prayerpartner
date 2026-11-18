@@ -30,7 +30,7 @@ import app.prayerhelper.android.navigation.TopLevelDestination
  * A tab whose screen is still being built: it says what the screen will hold.
  */
 @Composable
-fun PlaceholderScreen(destination: TopLevelDestination) {
+fun PlaceholderScreen(destination: TopLevelDestination, onOpenCloudPreview: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,6 +74,12 @@ fun PlaceholderScreen(destination: TopLevelDestination) {
 
         if (destination == TopLevelDestination.SETTINGS) {
             YourDataCard()
+            if (BuildConfig.DEBUG) {
+                androidx.compose.material3.TextButton(
+                    onClick = onOpenCloudPreview,
+                    modifier = Modifier.testTag(CLOUD_PREVIEW_BUTTON_TAG),
+                ) { Text(stringResource(R.string.cloud_preview_open)) }
+            }
             // Lets you confirm on your phone exactly which test build is installed.
             Text(
                 text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
@@ -89,3 +95,5 @@ fun PlaceholderScreen(destination: TopLevelDestination) {
 private fun PlaceholderScreenPreview() {
     PrayerHelperTheme { PlaceholderScreen(TopLevelDestination.HOME) }
 }
+
+const val CLOUD_PREVIEW_BUTTON_TAG = "open_cloud_preview"
