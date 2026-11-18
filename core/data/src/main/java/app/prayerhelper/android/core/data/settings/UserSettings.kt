@@ -1,0 +1,43 @@
+package app.prayerhelper.android.core.data.settings
+
+import app.prayerhelper.android.core.domain.PrayerSchedule
+import app.prayerhelper.android.core.domain.SessionTimerSettings
+
+/** Reminder styles (decision D15). The full-screen alarm is deferred. */
+enum class ReminderStyle { GENTLE, PERSISTENT }
+
+/** Public-domain translations planned for Milestone 5 (decision D10). */
+enum class BibleTranslation { WEB, BSB }
+
+/**
+ * Group B settings (plan section 6.2): nothing personal, so they are always
+ * included in device backup. The first name and all prayer data live in the
+ * database (Group A) instead.
+ */
+data class UserSettings(
+    /** Persistent becomes the default when it ships in Milestone 9 (D15). */
+    val reminderStyle: ReminderStyle = ReminderStyle.GENTLE,
+    val snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
+    val timers: SessionTimerSettings = SessionTimerSettings(),
+    /** Null until chosen in onboarding (D23). */
+    val translation: BibleTranslation? = null,
+    val motionEffectsEnabled: Boolean = true,
+    val reducedMotion: Boolean = false,
+    val textScale: Float = 1.0f,
+    /** Plan section 6.3: only takes effect when backup is encrypted or a direct transfer. */
+    val includePrayerDataInBackup: Boolean = true,
+    val onboardingComplete: Boolean = false,
+    /**
+     * A copy of the current schedule. The database holds the authoritative
+     * schedule history; this copy is backed up with the other preferences so the
+     * user's times survive even a backup that had to leave prayer data out.
+     */
+    val scheduleBackupCopy: PrayerSchedule = PrayerSchedule(),
+) {
+    companion object {
+        const val DEFAULT_SNOOZE_MINUTES = 10
+        val ALLOWED_SNOOZE_MINUTES = setOf(10, 15, 30)
+        const val MIN_TEXT_SCALE = 0.85f
+        const val MAX_TEXT_SCALE = 1.5f
+    }
+}

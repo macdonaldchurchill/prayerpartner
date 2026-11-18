@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.prayerhelper.android.core.designsystem.PoppinsFontFamily
@@ -96,7 +97,16 @@ class NavigationTest {
         composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.SETTINGS)).performClick()
         composeRule.onNodeWithText(
             text(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-        ).assertIsDisplayed()
+        ).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun settings_explains_that_prayer_data_stays_on_the_phone_and_shows_the_backup_status() {
+        composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.SETTINGS)).performClick()
+        composeRule.onNodeWithText(text(R.string.data_stored_on_phone)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(app.prayerhelper.android.ui.BACKUP_LINE_TAG).performScrollTo().assertIsDisplayed()
+        // A fresh install has never been backed up.
+        composeRule.onNodeWithText(text(R.string.backup_none_yet)).assertIsDisplayed()
     }
 
     @Test

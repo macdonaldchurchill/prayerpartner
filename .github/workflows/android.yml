@@ -42,7 +42,7 @@ jobs:
       - name: Check Poppins is the only typeface
         run: scripts/check-typography.sh
 
-      - name: Run unit tests (cloud and prayer-day rules, Poppins typography, all five tabs on Android 8.0 and 16)
+      - name: Run unit tests (rules, data layer, backup policy, Poppins, all five tabs on Android 8.0 and 16)
         run: ./gradlew --stacktrace :core:domain:test testDebugUnitTest
 
       - name: Run lint
@@ -73,13 +73,19 @@ jobs:
   emulator:
     name: Emulator tests (Android ${{ matrix.android }})
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # 8.0 and 8.1: backups can never include prayer data (no encryption signal).
+        # 9: the first version that reports encrypted backups. 14: current rules.
         include:
           - api-level: 26
             android: "8.0"
+          - api-level: 27
+            android: "8.1"
+          - api-level: 28
+            android: "9"
           - api-level: 34
             android: "14"
     steps:
@@ -101,15 +107,18 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install the app on an emulator and test all five tabs
+      - name: Install the app on an emulator, test the tabs, storage, restart, backup and restore
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: default
           disable-animations: true
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew --stacktrace connectedDebugAndroidTest
+          script: |
+            ./gradlew --stacktrace connectedDebugAndroidTest
+            bash scripts/device-data-checks.sh
 
       - name: Upload emulator test reports
         if: always()

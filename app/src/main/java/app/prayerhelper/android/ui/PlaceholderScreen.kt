@@ -83,6 +83,7 @@ fun PlaceholderScreen(destination: TopLevelDestination) {
         }
 
         if (destination == TopLevelDestination.SETTINGS) {
+            YourDataCard()
             // Lets you confirm on your phone exactly which test build is installed.
             Text(
                 text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),

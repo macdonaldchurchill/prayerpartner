@@ -25,4 +25,14 @@
     <string name="version_label">Version %1$s · build %2$d</string>
     <!-- Reference only: Scripture text will come from the verified Bible database (Milestone 5). -->
     <string name="theme_reference">Inspired by Ecclesiastes 11:3</string>
+
+    <!-- Settings: your data (Milestone 2) -->
+    <string name="data_card_title">Your data</string>
+    <string name="data_stored_on_phone">Your prayer requests, journal and testimonies are stored only on this phone. Prayer Helper has no internet access.</string>
+    <string name="backup_none_yet">No device backup has run yet.</string>
+    <string name="backup_included_encrypted">Last device backup (%1$s): prayer data included, end-to-end encrypted.</string>
+    <string name="backup_included_transfer">Last transfer to a new phone (%1$s): prayer data included.</string>
+    <string name="backup_excluded_old_android">Last device backup (%1$s): prayer data not included. This version of Android cannot confirm the backup is encrypted. Only settings were backed up.</string>
+    <string name="backup_excluded_not_encrypted">Last device backup (%1$s): prayer data not included because the backup is not end-to-end encrypted. Setting a screen lock usually enables encryption. Only settings were backed up.</string>
+    <string name="backup_excluded_switched_off">Last device backup (%1$s): prayer data not included because you switched it off. Only settings were backed up.</string>
 </resources>

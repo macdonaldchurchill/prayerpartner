@@ -1,0 +1,68 @@
+package app.prayerhelper.android.di
+
+import android.content.Context
+import app.prayerhelper.android.core.data.DatabaseHealth
+import app.prayerhelper.android.core.data.JournalRepository
+import app.prayerhelper.android.core.data.PrayerDayRepository
+import app.prayerhelper.android.core.data.PrayerPointRepository
+import app.prayerhelper.android.core.data.ProfileRepository
+import app.prayerhelper.android.core.data.SystemTimeSource
+import app.prayerhelper.android.core.data.TimeSource
+import app.prayerhelper.android.core.data.backup.BackupStatusStore
+import app.prayerhelper.android.core.data.settings.SettingsRepository
+import app.prayerhelper.android.core.data.settings.settingsDataStore
+import app.prayerhelper.android.core.database.PrayerHelperDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/** One instance of each store and repository for the whole app. */
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides @Singleton
+    fun database(@ApplicationContext context: Context): PrayerHelperDatabase = PrayerHelperDatabase.open(context)
+
+    @Provides @Singleton
+    fun timeSource(): TimeSource = SystemTimeSource
+
+    @Provides @Singleton
+    fun settings(@ApplicationContext context: Context): SettingsRepository = SettingsRepository(context.settingsDataStore)
+
+    @Provides @Singleton
+    fun prayerDays(database: PrayerHelperDatabase, settings: SettingsRepository, time: TimeSource) =
+        PrayerDayRepository(database, settings, time)
+
+    @Provides @Singleton
+    fun prayerPoints(database: PrayerHelperDatabase, prayerDays: PrayerDayRepository, time: TimeSource) =
+        PrayerPointRepository(database, prayerDays, time)
+
+    @Provides @Singleton
+    fun journal(database: PrayerHelperDatabase, time: TimeSource) = JournalRepository(database, time)
+
+    @Provides @Singleton
+    fun profile(database: PrayerHelperDatabase, time: TimeSource) = ProfileRepository(database, time)
+
+    @Provides @Singleton
+    fun health(database: PrayerHelperDatabase) = DatabaseHealth(database)
+
+    @Provides @Singleton
+    fun backupStatus(@ApplicationContext context: Context) = BackupStatusStore(context.noBackupFilesDir)
+}
+
+/** Access to the data layer from places Hilt cannot inject into (and from tests). */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface DataEntryPoint {
+    fun prayerDays(): PrayerDayRepository
+    fun prayerPoints(): PrayerPointRepository
+    fun journal(): JournalRepository
+    fun profile(): ProfileRepository
+    fun settings(): SettingsRepository
+    fun health(): DatabaseHealth
+    fun backupStatus(): BackupStatusStore
+}

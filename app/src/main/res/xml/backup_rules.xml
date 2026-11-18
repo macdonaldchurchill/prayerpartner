@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 8 to 11. These are the ONLY files that may be backed up or restored.
+    Whether the prayer database is actually written is decided by
+    PrayerBackupAgent (encrypted-only rule, plan section 6.3).
+-->
+<full-backup-content>
+    <include domain="database" path="prayerhelper.db" />
+    <include domain="database" path="prayerhelper.db-wal" />
+    <include domain="file" path="datastore/settings.preferences_pb" />
+</full-backup-content>

@@ -15,15 +15,19 @@
         tools:node="remove" />
 
     <!--
-        Backup is fully disabled until the encrypted-only backup agent arrives in
-        Milestone 2 (plan section 6). allowBackup=false stops cloud backup; on
-        Android 12+ the data extraction rules also exclude device-to-device transfer.
+        Encrypted-only backup (decision D18, plan section 6). PrayerBackupAgent decides
+        at backup time: settings are always included; the prayer database only when
+        the backup is end-to-end encrypted or a direct transfer to the user's new
+        phone, and only if the user allows it. The XML rules list the files that may
+        be restored and, on Android 12+, disable cloud backup without encryption.
     -->
     <application
         android:name=".PrayerHelperApplication"
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:backupAgent=".backup.PrayerBackupAgent"
+        android:fullBackupOnly="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="false"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

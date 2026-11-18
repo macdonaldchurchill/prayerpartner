@@ -25,3 +25,5 @@ rootProject.name = "PrayerHelper"
 include(":app")
 include(":core:domain")
 include(":core:designsystem")
+include(":core:database")
+include(":core:data")

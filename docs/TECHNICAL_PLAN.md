@@ -305,6 +305,21 @@ Prayer data leaves the phone through Android backup **only when that backup is e
 
 **Verification:** these rules depend on platform behaviour. They will be tested on emulators running Android 8, 9, 12 and 14+, using the `bmgr` backup tool and a device-transfer simulation, in Milestones 2 and 11. Until Milestone 2 ships the agent, the app opts out of backup entirely.
 
+### 6.3a As built in Milestone 2
+- **`PrayerBackupAgent`** (app module) decides at backup time, using the pure, unit-tested `BackupPolicy`:
+  - The settings file (Group B) is always written.
+  - The database file (Group A) is written only if the user's switch is on AND the transport reports end-to-end encryption or a device-to-device transfer. On Android 8.0 and 8.1 it is never written.
+  - If the settings cannot be read, the agent treats the switch as off.
+  - Before copying, the database's write-ahead log is checkpointed. If that fails, the log file is copied too, so the backup is always complete and consistent.
+- **Allowed files:** `backup_rules.xml` (Android 8–11) and `data_extraction_rules.xml` (12+) list the only three files that may ever be backed up or restored. On 12+, cloud backup is disabled without encryption.
+- **Backup record:** each backup writes what it actually contained to `no_backup/backup/last-backup.properties` (Group C, never backed up), and Settings shows it. A restore leaves a marker, so start-up checks run on the next launch.
+- **Schedule:** the authoritative schedule history lives in the database (needed for rule 4). A copy of the current schedule is kept in settings (Group B), so the user's times come back even from a backup that had to leave prayer data out.
+- **Verified on emulators (CI, every build):** Android 8.0, 8.1, 9 and 14, using `scripts/device-data-checks.sh`:
+  - a device restart;
+  - an unencrypted backup followed by a restore (no prayer data comes back);
+  - an encrypted backup followed by a restore (prayer data comes back on 9+, never on 8.x);
+  - the user's switch turned off.
+
 ### 6.4 Manual encrypted export (Phase 2, Milestone 11)
 - **Contents:** Groups A and B, as versioned JSON inside an encrypted file (`.prayerhelper`).
 - **Encryption:** AES-256-GCM with a key derived from a user-chosen passphrase by a memory-hard key-derivation function (Argon2id from a vetted library; PBKDF2-HMAC-SHA256 with a high iteration count as the fallback). A random salt and nonce are used each time.
@@ -405,22 +420,31 @@ The domain layer has no Android code. The cloud maths, day reset and session rul
   - UI tests check that every piece of text on every tab is actually laid out in Poppins.
 - **Limits outside the app's control:** the app name under the launcher icon, Android's own permission dialogs, the system notification shade and the system status bar are drawn by Android itself in the phone's font. App-controlled notification content will be reviewed in Milestone 7 to use Poppins wherever Android allows.
 
-### 8.4 Core data model (Room)
-- **`prayer_point`:** id, text, theme, createdAt, status (ACTIVE / ANSWERED / CLOSED), answeredAt, closedAt, closingNote. A partial unique index allows at most one ACTIVE row.
-- **`session_record`:** id, prayerPointId, prayerDay, type (MORNING / AFTERNOON / EVENING), status (IN_PROGRESS / COMPLETED), currentStage, startedAt, completedAt, contentRef, stillnessSeconds, personalPrayerSeconds. At most one COMPLETED row per (prayerPointId, prayerDay, type).
-- **`missed_session`:** prayerPointId, prayerDay, type. Written when a day is closed, so history never depends on later setting changes (R16).
-- **`fill_event`:** instant, level, emptyAt, prayerDay. This is the only input to the water calculation.
-- **`journal_entry`:** id, sessionId (optional), prayerPointId, createdAt, text.
-- **`testimony`:** prayerPointId, whatPrayedFor, whatHappened, answeredOn, remembrance.
-- **`content_history`:** prayerDay, sessionType, itemIds (used to avoid repeats).
-- **DataStore:**
-  - Opening and reminder times (stored as local times).
-  - Day boundary.
-  - Reminder style, snooze length, timer defaults.
-  - Translation.
-  - Motion and reduced-motion settings, text size.
-  - Backup inclusion switch and last backup status.
-  - (Phase 3) AI consent level.
+### 8.4 Core data model (Room, as built in Milestone 2)
+Database `prayerhelper.db`, schema version 1, exported to `core/database/schemas/` and checked by a migration test.
+
+| Table | Holds | Integrity rules |
+|---|---|---|
+| `prayer_point` | Request, theme, journey start day, status (ACTIVE/ANSWERED/CLOSED), answered/closed times, closing note | `active_slot` is 1 only for the active row, with a UNIQUE index, so the database itself refuses a second active prayer point (R1) |
+| `testimony` | What was prayed for, what happened, date answered, remembrance | One per prayer point; deleted with it |
+| `journal_entry` | Reflection text, optional session it belongs to | Must reference a real prayer point; deleted with it |
+| `completed_session` | Prayer day, session type, started/completed times, prayer point | UNIQUE (prayer day, session): never credited twice (R11). Kept if a journey is deleted (no personal text) |
+| `session_progress` | Unfinished session: stage reached, stillness time, repeat flag | One per (prayer day, session); saved after every stage |
+| `fill_event` | Cloud fills (time, level, empty time, prayer day, completion) | The only source of the water level |
+| `schedule_version` | Reminder times and day start, with the time each took effect | Append-only history (rule 4) |
+| `missed_session` | "Not prayed" records, written once each prayer day has fully ended (after the 04:00 grace) | One per (prayer day, session) |
+| `user_profile` | Optional first name | Single row |
+| `app_meta` | Internal bookkeeping (last closed prayer day) | — |
+
+- **Storage formats:** instants are stored as UTC milliseconds, prayer days as ISO dates, local times as ISO times.
+- **The cloud is daily engagement:** completions and fills belong to the user's prayer days, not to one journey (rule R5). Each completion still records which journey was active.
+- **Repositories** (`core:data`): `PrayerDayRepository`, `PrayerPointRepository`, `JournalRepository`, `ProfileRepository`, `SettingsRepository` (DataStore), `DatabaseHealth`, `BackupStatusStore`.
+- **Atomicity:** every rules operation runs as one database transaction behind a lock: load records, apply `PrayerTracker`, save only the changes.
+- **Integrity safeguards:**
+  - No destructive migration fallback. A database written by a newer app version is refused, never wiped.
+  - A corrupted file is copied to `no_backup/database-recovery/` before Android replaces it.
+  - Start-up runs `PRAGMA quick_check`, a foreign-key check and the one-active check.
+- **Settings (DataStore, Group B):** reminder style, snooze, timers, translation, motion, reduced motion, text size, the backup switch, onboarding state, and the schedule copy. A damaged settings file falls back to defaults.
 
 ---
 
@@ -473,7 +497,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 
 **M2 — Data layer**
 - **Build:** Room schema, repositories, DataStore, the single-active constraint, the `BackupAgent` with section 6 rules, migration tests.
-- **Acceptance:** DB tests pass; a second active prayer point is rejected; backup rules verified with `bmgr` on API 27, 28 and 34 emulators.
+- **Acceptance:** DB tests pass; a second active prayer point is rejected; backup rules verified with `bmgr` on API 26, 27, 28 and 34 emulators (26 added as the minimum supported version).
 
 **M3 — Onboarding, prayer point, basic Home**
 - **Build:** screens 1–5 with a simple cloud placeholder.
