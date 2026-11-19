@@ -1,0 +1,1963 @@
+{
+ "version": 1,
+ "passages": [
+  {
+   "id": "p001",
+   "ref": "MAT 6:25-34",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus teaches His followers not to be consumed by worry about food and clothing, but to seek God's kingdom first."
+  },
+  {
+   "id": "p002",
+   "ref": "PHP 4:10-19",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul thanks the church in Philippi for their gift and shares the secret of contentment he learned in plenty and in need."
+  },
+  {
+   "id": "p003",
+   "ref": "DEU 8:11-18",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "Before Israel enters the promised land, Moses reminds the people to remember the LORD as the giver of every good thing."
+  },
+  {
+   "id": "p004",
+   "ref": "PSA 37:3-6",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "David encourages God's people to trust, delight in the LORD and commit their way to Him."
+  },
+  {
+   "id": "p005",
+   "ref": "PRO 16:3",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "A proverb about entrusting our plans and work to the LORD."
+  },
+  {
+   "id": "p006",
+   "ref": "COL 3:23-24",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "Paul encourages believers to do their daily work wholeheartedly, as service to the Lord."
+  },
+  {
+   "id": "p007",
+   "ref": "MRK 5:25-34",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "A woman who had suffered for twelve years reaches out in faith to touch Jesus' clothes."
+  },
+  {
+   "id": "p008",
+   "ref": "PSA 103:1-5",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "David calls his whole being to bless the LORD and remember all His benefits."
+  },
+  {
+   "id": "p009",
+   "ref": "LUK 17:11-19",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "Ten men with leprosy cry out to Jesus for mercy, and one returns to give thanks."
+  },
+  {
+   "id": "p010",
+   "ref": "JAS 5:14-16",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "James encourages the sick to call for the elders of the church to pray over them."
+  },
+  {
+   "id": "p011",
+   "ref": "PSA 41:1-3",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "A psalm of David about the LORD's care for His people in times of weakness and illness."
+  },
+  {
+   "id": "p012",
+   "ref": "JER 17:14",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "The prophet Jeremiah turns to the LORD as the one who heals and saves."
+  },
+  {
+   "id": "p013",
+   "ref": "1CO 13:4-8",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul describes the patient, kind and enduring love that God gives His people."
+  },
+  {
+   "id": "p014",
+   "ref": "COL 3:12-17",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul describes how God's chosen people are to clothe themselves with compassion, forgiveness and love."
+  },
+  {
+   "id": "p015",
+   "ref": "PSA 127:1-5",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "A song of ascents reminding us that a household is built and kept by the LORD."
+  },
+  {
+   "id": "p016",
+   "ref": "EPH 4:31-32",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "Paul urges believers to put away bitterness and to be kind and forgiving, as God in Christ forgave them."
+  },
+  {
+   "id": "p017",
+   "ref": "JOS 24:15",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "Near the end of his life, Joshua declares how he and his household will live."
+  },
+  {
+   "id": "p018",
+   "ref": "ROM 12:10",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "Paul encourages believers to love one another deeply and honour one another."
+  },
+  {
+   "id": "p019",
+   "ref": "PRO 3:1-8",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "A father urges his child to hold on to God's teaching and to trust the LORD with all their heart."
+  },
+  {
+   "id": "p020",
+   "ref": "PSA 25:4-10",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "David asks the LORD to show him His ways and lead him in His truth."
+  },
+  {
+   "id": "p021",
+   "ref": "PSA 32:6-11",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "David encourages the faithful to pray, and records the LORD's promise to instruct and guide."
+  },
+  {
+   "id": "p022",
+   "ref": "PRO 3:5-6",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "A well-loved proverb about trusting the LORD rather than our own understanding."
+  },
+  {
+   "id": "p023",
+   "ref": "JAS 1:5",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "James encourages anyone who lacks wisdom to ask God, who gives generously."
+  },
+  {
+   "id": "p024",
+   "ref": "ISA 30:21",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "Isaiah speaks of God's people hearing His direction as they walk."
+  },
+  {
+   "id": "p025",
+   "ref": "PHP 4:4-9",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul, writing from imprisonment, invites believers to rejoice, pray about everything and receive God's peace."
+  },
+  {
+   "id": "p026",
+   "ref": "PSA 46:1-11",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "A psalm declaring that God is our refuge and strength, ending with the call to be still."
+  },
+  {
+   "id": "p027",
+   "ref": "PSA 23:1-6",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "David's psalm of the LORD as the shepherd who leads, restores and stays with His sheep."
+  },
+  {
+   "id": "p028",
+   "ref": "1PE 5:6-7",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "Peter invites believers to humble themselves before God and cast all their anxieties on Him."
+  },
+  {
+   "id": "p029",
+   "ref": "JHN 14:27",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "On the night before His death, Jesus gives His disciples His peace."
+  },
+  {
+   "id": "p030",
+   "ref": "ISA 26:3-4",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "Isaiah describes the peace of those whose minds are fixed on the LORD."
+  },
+  {
+   "id": "p031",
+   "ref": "LUK 15:1-7",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus tells the parable of a shepherd who leaves ninety-nine sheep to search for the one that is lost."
+  },
+  {
+   "id": "p032",
+   "ref": "LUK 15:17-24",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "In the parable of the lost son, a father runs to welcome his returning child."
+  },
+  {
+   "id": "p033",
+   "ref": "JHN 3:16-21",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus explains to Nicodemus that God sent His Son into the world to save it."
+  },
+  {
+   "id": "p034",
+   "ref": "2PE 3:9",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "Peter explains that the Lord is patient, not wanting anyone to perish."
+  },
+  {
+   "id": "p035",
+   "ref": "1TI 2:3-4",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "Paul writes that God desires all people to be saved and to come to the knowledge of the truth."
+  },
+  {
+   "id": "p036",
+   "ref": "ACT 16:30-31",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "A jailer in Philippi asks Paul and Silas what he must do to be saved."
+  },
+  {
+   "id": "p037",
+   "ref": "ISA 40:27-31",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "Isaiah answers the weary who feel unseen: the LORD does not grow tired, and He renews those who wait for Him."
+  },
+  {
+   "id": "p038",
+   "ref": "LAM 3:19-26",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "In a time of deep sorrow, the writer of Lamentations remembers the LORD's faithfulness and mercies."
+  },
+  {
+   "id": "p039",
+   "ref": "LUK 18:1-8",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus tells a parable about a persistent widow to show that we should always pray and not lose heart."
+  },
+  {
+   "id": "p040",
+   "ref": "PSA 27:13-14",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "David ends his psalm with confidence and a call to wait for the LORD."
+  },
+  {
+   "id": "p041",
+   "ref": "HAB 2:3",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "The LORD answers the prophet Habakkuk about waiting for what He has revealed."
+  },
+  {
+   "id": "p042",
+   "ref": "GAL 6:9",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "Paul encourages believers not to grow weary in doing good."
+  },
+  {
+   "id": "p043",
+   "ref": "EPH 3:14-21",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul kneels in prayer for the church, asking that they would know the depth of Christ's love."
+  },
+  {
+   "id": "p044",
+   "ref": "MAT 7:7-11",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus teaches His followers to ask, seek and knock, trusting the goodness of their Father."
+  },
+  {
+   "id": "p045",
+   "ref": "PSA 121:1-8",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "A song of ascents for travellers, looking to the LORD who keeps and watches over His people."
+  },
+  {
+   "id": "p046",
+   "ref": "1TH 5:16-18",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "Paul gives short instructions about joy, prayer and thanksgiving."
+  },
+  {
+   "id": "p047",
+   "ref": "ROM 12:12",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "Paul encourages believers to be joyful in hope, patient in trouble and faithful in prayer."
+  },
+  {
+   "id": "p048",
+   "ref": "PSA 55:22",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "David encourages God's people to cast their burdens on the LORD."
+  },
+  {
+   "id": "p049",
+   "ref": "1KI 17:8-16",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "During a famine, the LORD sends Elijah to a widow whose small supply of flour and oil does not run out."
+  },
+  {
+   "id": "p050",
+   "ref": "2CO 9:6-11",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul writes that God is able to make all grace abound, so His people have what they need for every good work."
+  },
+  {
+   "id": "p051",
+   "ref": "PSA 104:10-15",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "MEDIUM",
+   "intro": "A psalm describing how God waters the earth and gives food to every living thing."
+  },
+  {
+   "id": "p052",
+   "ref": "GEN 22:13-14",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "Abraham names the place where God provided: 'The LORD will provide.'"
+  },
+  {
+   "id": "p053",
+   "ref": "PSA 145:15-16",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "David writes that the eyes of all look to the LORD, who opens His hand and satisfies them."
+  },
+  {
+   "id": "p054",
+   "ref": "PSA 90:17",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "length": "SHORT",
+   "intro": "Moses prays that the favour of the Lord would rest on God's people and establish the work of their hands."
+  },
+  {
+   "id": "p055",
+   "ref": "MRK 10:46-52",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "Blind Bartimaeus calls out to Jesus by the roadside and will not be silenced."
+  },
+  {
+   "id": "p056",
+   "ref": "JHN 5:5-9",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "By the pool of Bethesda, Jesus meets a man who had been ill for thirty-eight years."
+  },
+  {
+   "id": "p057",
+   "ref": "LUK 5:12-16",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "MEDIUM",
+   "intro": "A man covered with leprosy asks Jesus to make him clean, and Jesus reaches out and touches him."
+  },
+  {
+   "id": "p058",
+   "ref": "ISA 53:4-5",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "Isaiah describes the suffering servant who bore our griefs and by whose wounds we are healed."
+  },
+  {
+   "id": "p059",
+   "ref": "EXO 15:26",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "After the people are given sweet water in the wilderness, the LORD reveals Himself as the LORD who heals."
+  },
+  {
+   "id": "p060",
+   "ref": "MAT 8:16-17",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "length": "SHORT",
+   "intro": "Matthew records Jesus healing all who were sick, fulfilling Isaiah's words."
+  },
+  {
+   "id": "p061",
+   "ref": "GEN 50:15-21",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "After their father's death, Joseph reassures the brothers who had wronged him and promises to care for them."
+  },
+  {
+   "id": "p062",
+   "ref": "RUT 1:14-18",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "Ruth chooses to stay with her mother-in-law Naomi and to make Naomi's people and God her own."
+  },
+  {
+   "id": "p063",
+   "ref": "1PE 3:8-12",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "MEDIUM",
+   "intro": "Peter urges believers to be like-minded, compassionate and humble, and to bless rather than repay evil."
+  },
+  {
+   "id": "p064",
+   "ref": "PSA 133:1-3",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "A song of ascents about how good it is when God's people live together in unity."
+  },
+  {
+   "id": "p065",
+   "ref": "PRO 15:1",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "A proverb about the power of a gentle answer."
+  },
+  {
+   "id": "p066",
+   "ref": "EPH 6:1-4",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "length": "SHORT",
+   "intro": "Paul gives instructions to children and to fathers about honour and gentle teaching."
+  },
+  {
+   "id": "p067",
+   "ref": "1KI 3:5-12",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "When the LORD invites young King Solomon to ask for anything, Solomon asks for a discerning heart."
+  },
+  {
+   "id": "p068",
+   "ref": "PSA 119:105-111",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "The psalmist calls God's word a lamp to his feet and a light to his path."
+  },
+  {
+   "id": "p069",
+   "ref": "ACT 16:6-10",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul and his companions are redirected by the Spirit and called to Macedonia in a vision."
+  },
+  {
+   "id": "p070",
+   "ref": "PSA 32:8",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "The LORD's promise to instruct and teach in the way we should go."
+  },
+  {
+   "id": "p071",
+   "ref": "PRO 16:9",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "A proverb about our plans and the LORD who directs our steps."
+  },
+  {
+   "id": "p072",
+   "ref": "PSA 37:23-24",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "length": "SHORT",
+   "intro": "David writes that the LORD establishes the steps of those who delight in Him."
+  },
+  {
+   "id": "p073",
+   "ref": "MRK 4:35-41",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus calms a furious storm on the lake and asks His frightened disciples about their faith."
+  },
+  {
+   "id": "p074",
+   "ref": "PSA 4:1-8",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "David's evening psalm, ending with lying down in peace because the LORD keeps him safe."
+  },
+  {
+   "id": "p075",
+   "ref": "PSA 56:3-11",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "MEDIUM",
+   "intro": "David writes about trusting God when he is afraid."
+  },
+  {
+   "id": "p076",
+   "ref": "PSA 131:1-3",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "A short song of ascents about a calmed and quieted soul."
+  },
+  {
+   "id": "p077",
+   "ref": "2TH 3:16",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "Paul's blessing that the Lord of peace would give peace at all times and in every way."
+  },
+  {
+   "id": "p078",
+   "ref": "PSA 4:8",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "length": "SHORT",
+   "intro": "David's words about lying down and sleeping in peace."
+  },
+  {
+   "id": "p079",
+   "ref": "LUK 19:1-10",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "Jesus calls Zacchaeus down from a tree and goes to his house, saying He came to seek and save the lost."
+  },
+  {
+   "id": "p080",
+   "ref": "ROM 10:9-15",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul explains that everyone who calls on the name of the Lord will be saved."
+  },
+  {
+   "id": "p081",
+   "ref": "EZK 34:11-16",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "MEDIUM",
+   "intro": "Through Ezekiel, the LORD promises to search for His scattered sheep and bring them home."
+  },
+  {
+   "id": "p082",
+   "ref": "LUK 15:8-10",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "Jesus tells of a woman who searches carefully for a lost coin, and the joy in heaven over one who repents."
+  },
+  {
+   "id": "p083",
+   "ref": "ROM 10:1",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "Paul shares his heart's desire and prayer for his people to be saved."
+  },
+  {
+   "id": "p084",
+   "ref": "1TI 1:15",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "length": "SHORT",
+   "intro": "Paul writes that Christ Jesus came into the world to save sinners."
+  },
+  {
+   "id": "p085",
+   "ref": "GEN 21:1-7",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "After many years of waiting, the LORD keeps His promise to Sarah and Abraham."
+  },
+  {
+   "id": "p086",
+   "ref": "1SA 1:9-18",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "Hannah pours out her heart to the LORD in the temple while she waits for a child."
+  },
+  {
+   "id": "p087",
+   "ref": "ROM 5:1-5",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul writes that suffering produces perseverance, character and a hope that does not disappoint."
+  },
+  {
+   "id": "p088",
+   "ref": "MIC 7:7",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "The prophet Micah declares that he will watch and wait for the God of his salvation."
+  },
+  {
+   "id": "p089",
+   "ref": "PSA 37:7",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "David encourages God's people to rest in the LORD and wait patiently for Him."
+  },
+  {
+   "id": "p090",
+   "ref": "HEB 10:35-36",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "length": "SHORT",
+   "intro": "The letter to the Hebrews encourages believers not to throw away their confidence, but to endure."
+  },
+  {
+   "id": "p091",
+   "ref": "JHN 17:20-26",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "On the night before His death, Jesus prays for all who will believe in Him."
+  },
+  {
+   "id": "p092",
+   "ref": "2TH 3:1-5",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "Paul asks for prayer and expresses confidence that the Lord is faithful."
+  },
+  {
+   "id": "p093",
+   "ref": "PSA 145:14-21",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "MEDIUM",
+   "intro": "David praises the LORD who upholds those who fall and is near to all who call on Him."
+  },
+  {
+   "id": "p094",
+   "ref": "COL 4:2",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "Paul encourages believers to devote themselves to prayer with thankfulness."
+  },
+  {
+   "id": "p095",
+   "ref": "JER 32:17",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "Jeremiah prays to the Lord GOD, for whom nothing is too hard."
+  },
+  {
+   "id": "p096",
+   "ref": "PSA 3:3",
+   "themes": [
+    "OTHER"
+   ],
+   "length": "SHORT",
+   "intro": "David calls the LORD his shield, his glory and the one who lifts up his head."
+  },
+  {
+   "id": "p097",
+   "ref": "PSA 91:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "A psalm about the security of those who dwell in the shelter of the Most High."
+  },
+  {
+   "id": "p098",
+   "ref": "PSA 139:1-10",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David marvels that the LORD knows him completely and is present wherever he goes."
+  },
+  {
+   "id": "p099",
+   "ref": "PSA 34:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David praises the LORD who answered him and invites others to taste and see His goodness."
+  },
+  {
+   "id": "p100",
+   "ref": "PSA 62:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David waits quietly for God alone and encourages the people to pour out their hearts to Him."
+  },
+  {
+   "id": "p101",
+   "ref": "PSA 63:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Written in the wilderness of Judah, David's psalm of longing for God."
+  },
+  {
+   "id": "p102",
+   "ref": "PSA 16:5-11",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David rejoices in the LORD as his portion and the one who shows him the path of life."
+  },
+  {
+   "id": "p103",
+   "ref": "PSA 86:1-7",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David asks the LORD to hear his prayer in a day of trouble."
+  },
+  {
+   "id": "p104",
+   "ref": "ISA 41:8-13",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Through Isaiah, the LORD reassures His servant Israel that He is with them and will help them."
+  },
+  {
+   "id": "p105",
+   "ref": "ISA 43:1-5",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "The LORD speaks to His people, whom He created and redeemed, through waters and fire."
+  },
+  {
+   "id": "p106",
+   "ref": "ISA 55:6-11",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Isaiah invites people to seek the LORD and describes how His word, like rain, accomplishes His purpose."
+  },
+  {
+   "id": "p107",
+   "ref": "JER 29:10-14",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Jeremiah writes to the exiles in Babylon about the LORD's plans and His invitation to seek Him."
+  },
+  {
+   "id": "p108",
+   "ref": "ROM 8:31-39",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Paul declares that nothing in all creation can separate believers from the love of God in Christ."
+  },
+  {
+   "id": "p109",
+   "ref": "ROM 8:24-28",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Paul writes about hope, and the Spirit who helps us in our weakness when we pray."
+  },
+  {
+   "id": "p110",
+   "ref": "HEB 11:1-6",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "The letter to the Hebrews describes faith and those who drew near to God by it."
+  },
+  {
+   "id": "p111",
+   "ref": "HEB 10:19-25",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Believers are invited to draw near to God with confidence and to hold fast to their hope."
+  },
+  {
+   "id": "p112",
+   "ref": "JHN 15:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Jesus describes Himself as the vine and His disciples as branches who remain in Him."
+  },
+  {
+   "id": "p113",
+   "ref": "JHN 10:11-16",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Jesus calls Himself the good shepherd who knows His sheep and lays down His life for them."
+  },
+  {
+   "id": "p114",
+   "ref": "MAT 6:5-13",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "In the Sermon on the Mount, Jesus teaches His disciples how to pray."
+  },
+  {
+   "id": "p115",
+   "ref": "LUK 11:5-13",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Jesus teaches about bold, persistent prayer and the Father's good gifts."
+  },
+  {
+   "id": "p116",
+   "ref": "1JN 4:7-12",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "John writes that love comes from God, and that God's love is made complete in us."
+  },
+  {
+   "id": "p117",
+   "ref": "EPH 6:10-18",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Paul describes the armour of God and urges believers to pray at all times in the Spirit."
+  },
+  {
+   "id": "p118",
+   "ref": "2CO 4:7-18",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Paul describes treasure in jars of clay and fixing our eyes on what is unseen and eternal."
+  },
+  {
+   "id": "p119",
+   "ref": "PSA 40:1-5",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "David remembers waiting patiently for the LORD, who heard his cry."
+  },
+  {
+   "id": "p120",
+   "ref": "PSA 42:1-5",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "The psalmist longs for God like a deer for streams of water and speaks hope to his own soul."
+  },
+  {
+   "id": "p121",
+   "ref": "PSA 73:23-28",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "Asaph finds that nearness to God is his good, even when his strength fails."
+  },
+  {
+   "id": "p122",
+   "ref": "PSA 130:1-8",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "A song of ascents crying out from the depths and waiting for the LORD more than watchmen wait for the morning."
+  },
+  {
+   "id": "p123",
+   "ref": "NUM 6:22-27",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "The LORD gives Aaron and his sons the words with which to bless the people."
+  },
+  {
+   "id": "p124",
+   "ref": "JOS 1:5-9",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "The LORD encourages Joshua to be strong and courageous as he leads the people."
+  },
+  {
+   "id": "p125",
+   "ref": "1KI 18:41-45",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "After a long drought, Elijah prays persistently until a small cloud rises from the sea and rain comes."
+  },
+  {
+   "id": "p126",
+   "ref": "JAS 5:13-18",
+   "themes": [],
+   "length": "MEDIUM",
+   "intro": "James encourages prayer in every situation and points to Elijah, who prayed for rain."
+  },
+  {
+   "id": "p127",
+   "ref": "PSA 46:10",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "God's call to His people to be still and know that He is God."
+  },
+  {
+   "id": "p128",
+   "ref": "ECC 11:3",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "The Teacher observes that when clouds are full of rain, they empty themselves on the earth."
+  },
+  {
+   "id": "p129",
+   "ref": "PHP 4:6-7",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Paul invites believers to bring every concern to God in prayer with thanksgiving."
+  },
+  {
+   "id": "p130",
+   "ref": "ROM 15:13",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Paul prays that the God of hope will fill believers with joy and peace."
+  },
+  {
+   "id": "p131",
+   "ref": "ZEP 3:17",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "The prophet Zephaniah describes the LORD rejoicing over His people."
+  },
+  {
+   "id": "p132",
+   "ref": "PSA 118:24",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "A line from a psalm of thanksgiving celebrating the day the LORD has made."
+  },
+  {
+   "id": "p133",
+   "ref": "MAT 11:28-30",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Jesus invites the weary and burdened to come to Him for rest."
+  },
+  {
+   "id": "p134",
+   "ref": "DEU 31:8",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Moses encourages Joshua that the LORD goes before him and will not leave him."
+  },
+  {
+   "id": "p135",
+   "ref": "JER 33:3",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "The LORD invites Jeremiah, while he is confined, to call to Him."
+  },
+  {
+   "id": "p136",
+   "ref": "HEB 4:16",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Believers are invited to approach God's throne of grace with confidence."
+  },
+  {
+   "id": "p137",
+   "ref": "1JN 5:14-15",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "John writes about the confidence we have when we pray according to God's will."
+  },
+  {
+   "id": "p138",
+   "ref": "PSA 5:3",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "David describes bringing his requests to the LORD in the morning and waiting expectantly."
+  },
+  {
+   "id": "p139",
+   "ref": "MRK 11:24",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "Jesus teaches His disciples about believing prayer."
+  },
+  {
+   "id": "p140",
+   "ref": "LAM 3:22-23",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "The writer of Lamentations remembers that the LORD's mercies are new every morning."
+  },
+  {
+   "id": "p141",
+   "ref": "2CO 12:9",
+   "themes": [],
+   "length": "SHORT",
+   "intro": "The Lord answers Paul that His grace is sufficient and His power is made perfect in weakness."
+  }
+ ],
+ "praise": [
+  {
+   "id": "pr01",
+   "ref": "PSA 8",
+   "shortRef": "PSA 8:1-4"
+  },
+  {
+   "id": "pr02",
+   "ref": "PSA 19:1-6",
+   "shortRef": "PSA 19:1-2"
+  },
+  {
+   "id": "pr03",
+   "ref": "PSA 135:1-7",
+   "shortRef": "PSA 135:1-3"
+  },
+  {
+   "id": "pr04",
+   "ref": "PSA 29",
+   "shortRef": "PSA 29:1-2"
+  },
+  {
+   "id": "pr05",
+   "ref": "PSA 33:1-9",
+   "shortRef": "PSA 33:1-4"
+  },
+  {
+   "id": "pr06",
+   "ref": "PSA 36:5-10",
+   "shortRef": "PSA 36:5-7"
+  },
+  {
+   "id": "pr07",
+   "ref": "PSA 47",
+   "shortRef": "PSA 47:1-2"
+  },
+  {
+   "id": "pr08",
+   "ref": "PSA 66:1-9",
+   "shortRef": "PSA 66:1-4"
+  },
+  {
+   "id": "pr09",
+   "ref": "PSA 84",
+   "shortRef": "PSA 84:1-2"
+  },
+  {
+   "id": "pr10",
+   "ref": "PSA 92:1-8",
+   "shortRef": "PSA 92:1-4"
+  },
+  {
+   "id": "pr11",
+   "ref": "PSA 93",
+   "shortRef": "PSA 93:1-2"
+  },
+  {
+   "id": "pr12",
+   "ref": "PSA 95:1-6",
+   "shortRef": "PSA 95:1-3"
+  },
+  {
+   "id": "pr13",
+   "ref": "PSA 96",
+   "shortRef": "PSA 96:1-3"
+  },
+  {
+   "id": "pr14",
+   "ref": "PSA 98",
+   "shortRef": "PSA 98:1-3"
+  },
+  {
+   "id": "pr15",
+   "ref": "PSA 99",
+   "shortRef": "PSA 99:1-3"
+  },
+  {
+   "id": "pr16",
+   "ref": "PSA 100",
+   "shortRef": "PSA 100:1-3"
+  },
+  {
+   "id": "pr17",
+   "ref": "PSA 134",
+   "shortRef": "PSA 134:1-2"
+  },
+  {
+   "id": "pr18",
+   "ref": "PSA 104:24-35",
+   "shortRef": "PSA 104:33-34"
+  },
+  {
+   "id": "pr19",
+   "ref": "PSA 113",
+   "shortRef": "PSA 113:1-3"
+  },
+  {
+   "id": "pr20",
+   "ref": "PSA 117",
+   "shortRef": "PSA 117"
+  },
+  {
+   "id": "pr21",
+   "ref": "PSA 145:1-13",
+   "shortRef": "PSA 145:1-3"
+  },
+  {
+   "id": "pr22",
+   "ref": "PSA 146",
+   "shortRef": "PSA 146:1-2"
+  },
+  {
+   "id": "pr23",
+   "ref": "PSA 147:1-11",
+   "shortRef": "PSA 147:1-3"
+  },
+  {
+   "id": "pr24",
+   "ref": "PSA 148",
+   "shortRef": "PSA 148:1-4"
+  },
+  {
+   "id": "pr25",
+   "ref": "PSA 150",
+   "shortRef": "PSA 150:1-2"
+  }
+ ],
+ "thanksgiving": [
+  {
+   "id": "th01",
+   "ref": "PSA 9:1-10",
+   "shortRef": "PSA 9:1-2"
+  },
+  {
+   "id": "th02",
+   "ref": "PSA 30",
+   "shortRef": "PSA 30:11-12"
+  },
+  {
+   "id": "th03",
+   "ref": "PSA 65:9-13",
+   "shortRef": "PSA 65:9-10"
+  },
+  {
+   "id": "th04",
+   "ref": "PSA 107:1-9",
+   "shortRef": "PSA 107:1-3"
+  },
+  {
+   "id": "th05",
+   "ref": "PSA 116:1-9",
+   "shortRef": "PSA 116:1-2"
+  },
+  {
+   "id": "th06",
+   "ref": "PSA 118:21-29",
+   "shortRef": "PSA 118:28-29"
+  },
+  {
+   "id": "th07",
+   "ref": "PSA 136:1-9",
+   "shortRef": "PSA 136:1-3"
+  },
+  {
+   "id": "th08",
+   "ref": "PSA 138",
+   "shortRef": "PSA 138:1-3"
+  },
+  {
+   "id": "th09",
+   "ref": "PSA 111",
+   "shortRef": "PSA 111:1-4"
+  },
+  {
+   "id": "th10",
+   "ref": "PSA 105:1-4",
+   "shortRef": "PSA 105:1-3"
+  },
+  {
+   "id": "th11",
+   "ref": "PSA 126",
+   "shortRef": "PSA 126:1-3"
+  },
+  {
+   "id": "th12",
+   "ref": "1CH 16:8-14",
+   "shortRef": "1CH 16:8-9"
+  }
+ ],
+ "openingPrayers": [
+  {
+   "id": "o01",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "sessions": [],
+   "text": "Faithful Father, You know every need before I speak it. As I come to You about my work and provision, quiet my worry and teach me to trust Your care. Lead me through this time of prayer."
+  },
+  {
+   "id": "o02",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "sessions": [],
+   "text": "Lord, You are the giver of every good thing. I bring my livelihood and my labour before You again today. Help me to seek You first, and to rest in Your provision as I pray."
+  },
+  {
+   "id": "o03",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "sessions": [],
+   "text": "Compassionate Lord, You see every weakness and every pain. I come to You with this need for healing. Draw near to me now, and fill this time of prayer with Your comfort and strength."
+  },
+  {
+   "id": "o04",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "sessions": [],
+   "text": "Gracious God, my body and my life are in Your hands. As I bring this request for healing before You, steady my heart and help me to rest in Your care."
+  },
+  {
+   "id": "o05",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "sessions": [],
+   "text": "Loving Father, You set us in families and friendships. I bring the people I love before You today. Soften every heart, beginning with my own, and guide me as I pray."
+  },
+  {
+   "id": "o06",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "sessions": [],
+   "text": "Lord of peace, You know the joys and the hurts in my relationships. I come to You for love, patience and wisdom. Meet me in this time of prayer."
+  },
+  {
+   "id": "o07",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "sessions": [],
+   "text": "Wise and faithful God, I come to You with a decision I cannot see clearly. Quiet the many voices around me so that I may listen for You as I pray."
+  },
+  {
+   "id": "o08",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "sessions": [],
+   "text": "Lord, You know the way ahead of me. I lay my plans before You today. Give me a teachable heart and the patience to follow where You lead."
+  },
+  {
+   "id": "o09",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "sessions": [],
+   "text": "Prince of Peace, my mind has been restless and my heart heavy. I come to You now. Slow my breathing, settle my thoughts and let me rest in Your presence."
+  },
+  {
+   "id": "o10",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "sessions": [],
+   "text": "Lord, You hold all things together. I bring my fears and worries to You and set them down before You. Fill this moment with Your peace as I pray."
+  },
+  {
+   "id": "o11",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "sessions": [],
+   "text": "Merciful Father, You love the one I am praying for more than I ever could. I bring them before You again today. Hear my prayer and draw them near to You."
+  },
+  {
+   "id": "o12",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "sessions": [],
+   "text": "Good Shepherd, You seek those who are far away. I lift up my loved one to You. Give me patience, love and faith as I keep praying for them."
+  },
+  {
+   "id": "o13",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "sessions": [],
+   "text": "Faithful God, I have been waiting and praying for a long time. Renew my strength today. Help me to keep bringing this request to You with hope."
+  },
+  {
+   "id": "o14",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "sessions": [],
+   "text": "Lord, You are never late and never weary. As I wait for You, steady my heart and keep me faithful in prayer."
+  },
+  {
+   "id": "o15",
+   "themes": [
+    "OTHER"
+   ],
+   "sessions": [],
+   "text": "Heavenly Father, I come to You with the request You have placed on my heart. Thank You that I can speak with You. Lead me in this time of prayer."
+  },
+  {
+   "id": "o16",
+   "themes": [
+    "OTHER"
+   ],
+   "sessions": [],
+   "text": "Lord, here I am again, bringing this matter before You. Teach me to pray, and help me to listen as well as to speak."
+  },
+  {
+   "id": "o17",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Father, thank You for the gift of this new morning. Before the day begins, I come to be with You. Prepare my heart to read Your word, to praise You and to pray."
+  },
+  {
+   "id": "o18",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Lord, at the start of this day I turn my thoughts to You. Let this first hour belong to You, and let Your presence go with me into everything that follows."
+  },
+  {
+   "id": "o19",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Good morning, Lord. I come with a quiet heart and an open hand. Speak to me through Your word and keep me close to You today."
+  },
+  {
+   "id": "o20",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Lord, in the middle of this busy day I pause to be with You again. Gather my scattered thoughts and bring me back to the request I am trusting You with."
+  },
+  {
+   "id": "o21",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Father, thank You for carrying me through the morning. As I stop for these few minutes, renew my focus and my faith."
+  },
+  {
+   "id": "o22",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Lord, I step aside from my work to come before You. Quiet my mind for these moments and let me rest in You."
+  },
+  {
+   "id": "o23",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Father, as this day draws to a close, I come to rest in Your presence. Thank You for being with me today. Hear my prayer tonight."
+  },
+  {
+   "id": "o24",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Lord, I bring the whole of this day to You: what went well, what was hard and what is still unfinished. Settle my heart as I pray."
+  },
+  {
+   "id": "o25",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Faithful God, before I sleep I come to You again. Let me end this day trusting You with everything I cannot carry."
+  }
+ ],
+ "closingPrayers": [
+  {
+   "id": "c01",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Thank You, Lord, for meeting me this morning. Go before me today. Help me to trust You in every task and every conversation, and to remember that this request is in Your hands. Amen."
+  },
+  {
+   "id": "c02",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Father, I carry Your word with me into this day. Keep my heart thankful and my mind at peace. Your will be done. Amen."
+  },
+  {
+   "id": "c03",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Lord, thank You for Your faithfulness. As I go into the day, let my trust in You be steady, whatever I face. Amen."
+  },
+  {
+   "id": "c04",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Thank You, Lord, for this pause with You. Strengthen me for the rest of the day, and keep my heart turned towards You. Amen."
+  },
+  {
+   "id": "c05",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Father, I leave this request with You again. Give me patience and peace for the hours ahead. Amen."
+  },
+  {
+   "id": "c06",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Lord, thank You that You are with me in the ordinary moments of this day. Keep me close to You. Amen."
+  },
+  {
+   "id": "c07",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Thank You, Father, for Your care today. I rest in You tonight and leave my request in Your hands. Grant me peaceful sleep. Amen."
+  },
+  {
+   "id": "c08",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Lord, forgive what I got wrong today and thank You for every good gift. I lie down trusting You. Amen."
+  },
+  {
+   "id": "c09",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Faithful God, as the day ends, I give You thanks. Keep watch over me and those I love tonight. Amen."
+  }
+ ],
+ "stillnessIntros": [
+  {
+   "id": "s01",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Be still, and know that I am God. Sit comfortably and let your breathing slow. Think about the passage you have just read. When your mind wanders, gently bring it back to God's presence."
+  },
+  {
+   "id": "s02",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "These minutes are for listening rather than speaking. Rest before God. Let one word or phrase from today's Scripture stay with you."
+  },
+  {
+   "id": "s03",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Set aside the plans for the day. You do not need to do anything now except be still before God."
+  },
+  {
+   "id": "s04",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Take a short pause from everything around you. Breathe slowly and remember that God is with you here."
+  },
+  {
+   "id": "s05",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "For these few minutes, let the busyness of the day wait. Be still and rest in God's presence."
+  },
+  {
+   "id": "s06",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Close your eyes if you wish. Let the words you have read settle in your heart."
+  },
+  {
+   "id": "s07",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "The day is nearly over. Sit quietly before God and let the noise of the day fade."
+  },
+  {
+   "id": "s08",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Be still and remember that God has been with you all day. Rest in His presence."
+  },
+  {
+   "id": "s09",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Let go of what you cannot finish tonight. Be still and know that He is God."
+  }
+ ],
+ "personalPrompts": [
+  {
+   "id": "q01",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Now speak to your Father. Tell Him what is in your heart. You do not need perfect words. Bring your request before Him and tell Him what you are trusting Him for today."
+  },
+  {
+   "id": "q02",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Talk to God about your request as you would to a loving father. Share your hopes, your fears and what you need from Him today."
+  },
+  {
+   "id": "q03",
+   "themes": [],
+   "sessions": [
+    "MORNING"
+   ],
+   "text": "Bring your request to God once more. Tell Him honestly how you feel about it this morning, and ask Him for what you need to keep trusting."
+  },
+  {
+   "id": "q04",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Take a few minutes to speak to God about your request. Tell Him how the day is going and what is on your mind."
+  },
+  {
+   "id": "q05",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Bring your request before God again. Short, honest words are enough."
+  },
+  {
+   "id": "q06",
+   "themes": [],
+   "sessions": [
+    "AFTERNOON"
+   ],
+   "text": "Speak to your Father about what you are trusting Him for. Tell Him where you need His help this afternoon."
+  },
+  {
+   "id": "q07",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Tell God about your day, the good and the difficult. Then bring your request to Him again before you rest."
+  },
+  {
+   "id": "q08",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Speak to your Father freely. Share your gratitude, your concerns and your hope for the request you carry."
+  },
+  {
+   "id": "q09",
+   "themes": [],
+   "sessions": [
+    "EVENING"
+   ],
+   "text": "Before you sleep, place your request in God's hands once more. Tell Him what is in your heart tonight."
+  }
+ ],
+ "meditationPrompts": [
+  {
+   "id": "m01",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "sessions": [],
+   "text": "What does this passage show you about how God cares for your daily needs?"
+  },
+  {
+   "id": "m02",
+   "themes": [
+    "PROVISION_AND_WORK"
+   ],
+   "sessions": [],
+   "text": "Where is God inviting you to trust Him instead of worrying about provision?"
+  },
+  {
+   "id": "m03",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "sessions": [],
+   "text": "What does this passage reveal about God's compassion towards those who suffer?"
+  },
+  {
+   "id": "m04",
+   "themes": [
+    "HEALING_AND_HEALTH"
+   ],
+   "sessions": [],
+   "text": "How can you bring your weakness to God today, as the people in this passage did?"
+  },
+  {
+   "id": "m05",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "sessions": [],
+   "text": "Which words in this passage could shape how you speak to the people you love today?"
+  },
+  {
+   "id": "m06",
+   "themes": [
+    "FAMILY_AND_RELATIONSHIPS"
+   ],
+   "sessions": [],
+   "text": "Where might God be inviting you to forgive, to be patient or to show kindness?"
+  },
+  {
+   "id": "m07",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "sessions": [],
+   "text": "What does this passage teach about listening to God before you decide?"
+  },
+  {
+   "id": "m08",
+   "themes": [
+    "GUIDANCE_AND_DECISIONS"
+   ],
+   "sessions": [],
+   "text": "Which part of your decision do you most need to entrust to God?"
+  },
+  {
+   "id": "m09",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "sessions": [],
+   "text": "Which phrase from this passage can you hold on to when worry returns?"
+  },
+  {
+   "id": "m10",
+   "themes": [
+    "PEACE_AND_ANXIETY"
+   ],
+   "sessions": [],
+   "text": "What would it look like to hand your anxieties to God today?"
+  },
+  {
+   "id": "m11",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "sessions": [],
+   "text": "What does this passage show you about God's heart for those who are far from Him?"
+  },
+  {
+   "id": "m12",
+   "themes": [
+    "SALVATION_OF_A_LOVED_ONE"
+   ],
+   "sessions": [],
+   "text": "How does God's patience in this passage encourage you to keep praying?"
+  },
+  {
+   "id": "m13",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "sessions": [],
+   "text": "What does this passage say to you about waiting and not giving up?"
+  },
+  {
+   "id": "m14",
+   "themes": [
+    "BREAKTHROUGH_AND_WAITING"
+   ],
+   "sessions": [],
+   "text": "How might God be strengthening you while you wait?"
+  },
+  {
+   "id": "m15",
+   "themes": [
+    "OTHER"
+   ],
+   "sessions": [],
+   "text": "What is God saying to you through this passage today?"
+  },
+  {
+   "id": "m16",
+   "themes": [
+    "OTHER"
+   ],
+   "sessions": [],
+   "text": "Which word or phrase stands out to you, and why?"
+  },
+  {
+   "id": "m17",
+   "themes": [],
+   "sessions": [],
+   "text": "Read the passage again slowly. Which word or phrase stays with you?"
+  },
+  {
+   "id": "m18",
+   "themes": [],
+   "sessions": [],
+   "text": "What does this passage teach you about who God is?"
+  },
+  {
+   "id": "m19",
+   "themes": [],
+   "sessions": [],
+   "text": "How does this passage speak to the request you are bringing to God?"
+  },
+  {
+   "id": "m20",
+   "themes": [],
+   "sessions": [],
+   "text": "Is there a promise, a warning or an invitation here for you today?"
+  },
+  {
+   "id": "m21",
+   "themes": [],
+   "sessions": [],
+   "text": "How might this passage change the way you pray today?"
+  },
+  {
+   "id": "m22",
+   "themes": [],
+   "sessions": [],
+   "text": "What would it look like to live out this passage today?"
+  }
+ ]
+}

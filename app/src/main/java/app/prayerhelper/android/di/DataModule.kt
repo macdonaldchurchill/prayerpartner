@@ -1,6 +1,9 @@
 package app.prayerhelper.android.di
 
 import android.content.Context
+import app.prayerhelper.android.core.content.BibleDatabase
+import app.prayerhelper.android.core.content.ContentLibrary
+import app.prayerhelper.android.core.content.ContentSelector
 import app.prayerhelper.android.core.data.DatabaseHealth
 import app.prayerhelper.android.core.data.JournalRepository
 import app.prayerhelper.android.core.data.PrayerDayRepository
@@ -52,6 +55,16 @@ object DataModule {
 
     @Provides @Singleton
     fun backupStatus(@ApplicationContext context: Context) = BackupStatusStore(context.noBackupFilesDir)
+
+    /** Opened on first use (first launch copies it to the no-backup folder). */
+    @Provides @Singleton
+    fun bible(@ApplicationContext context: Context): BibleDatabase = BibleDatabase.open(context)
+
+    @Provides @Singleton
+    fun contentLibrary(@ApplicationContext context: Context): ContentLibrary = ContentLibrary.load(context)
+
+    @Provides @Singleton
+    fun contentSelector(library: ContentLibrary) = ContentSelector(library)
 }
 
 /** Access to the data layer from places Hilt cannot inject into (and from tests). */
