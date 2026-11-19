@@ -23,5 +23,12 @@ This register records every piece of third-party content bundled in Prayer Helpe
 ## Bible translations
 None bundled yet. WEB and BSB will be added and recorded here in Milestone 5.
 
-## Hymns, audio and artwork
+## Artwork
+
+### Jesus carrying a sheep (`app/src/main/res/drawable-nodpi/jesus_good_shepherd.webp`)
+- **Source:** supplied by the product owner on 19 November 2026 for the Home cloud (decision D22), replacing the geometric placeholder.
+- **Changes:** cropped to the figure, with a soft oval and side fade so it blends into the sky; converted to WebP.
+- **Rights:** the owner supplied it for use in the app. **Before public release, confirm and record who created it and the licence that allows commercial use in an app.**
+
+## Hymns and audio
 None bundled yet.

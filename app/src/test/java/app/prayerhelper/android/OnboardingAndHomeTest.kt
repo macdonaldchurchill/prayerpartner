@@ -204,10 +204,10 @@ class OnboardingAndHomeTest {
         composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.SETTINGS)).performClick()
         composeRule.onNodeWithTag(CLOUD_PREVIEW_BUTTON_TAG).performScrollTo().performClick()
         composeRule.onNodeWithTag(PREVIEW_CLOUD_TAG).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 60)).assertIsDisplayed()
-        composeRule.onNodeWithTag(PREVIEW_SLIDER_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
-        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 100)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.cloud_preview_state, "FULL")).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 60)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(PREVIEW_SLIDER_TAG).performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
+        composeRule.onNodeWithText(text(R.string.cloud_preview_level, 100)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.cloud_preview_state, "FULL")).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithContentDescription(text(R.string.home_cloud_description, 100)).assertExists()
     }
 

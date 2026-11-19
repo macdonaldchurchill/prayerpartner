@@ -9,39 +9,50 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import app.prayerhelper.android.R
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The prayer cloud (PRD section 5, Milestone 4): a sky with drifting background
- * clouds, the main cloud with water rising and falling inside its own shape, a
- * gentle wave on the surface, rain while a fully prayed day's water is released,
- * and a placeholder figure (decision D22) until the commissioned artwork arrives.
+ * The prayer cloud (PRD section 5, Milestone 4): a soft sky with drifting
+ * background clouds, Jesus carrying a sheep standing on the main cloud, and the
+ * cloud itself as a white vessel whose water rises from the bottom with a gentle
+ * wave. Subtle rain falls while a fully prayed day's water is released.
  *
- * Performance: shapes are built once per size (no allocation per frame); motion
- * stops entirely in reduced-motion and low-RAM modes, and Compose stops drawing
- * when the app is in the background.
+ * The cloud keeps a white rim around the water at every level, so the cloud and
+ * the water inside it always read as two different things.
+ *
+ * Performance: shapes, colours and brushes are built once per size; nothing is
+ * allocated per frame. Motion stops in reduced-motion and low-RAM modes, and
+ * Compose stops drawing when the app is in the background.
  */
 @Composable
 fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Modifier) {
@@ -61,52 +72,100 @@ fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Mod
         remember { StaticTime }
     }
     val rain = remember(scene.rainDrops) { RainLayout(scene.rainDrops) }
-
+    val figure = ImageBitmap.imageResource(R.drawable.jesus_good_shepherd)
     val cloudColor = lerp(LightCloud, HeavyCloud, scene.heaviness)
+
     Spacer(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(1.25f)
+            .aspectRatio(ASPECT_RATIO)
             .semantics { contentDescription = description }
             .drawWithCache {
                 // Built once per size, reused on every frame.
-                val cloud = mainCloud(size.width, size.height)
-                val wave = Path() // reused every frame (reset, never reallocated)
+                val geometry = CloudGeometry(size.width, size.height)
+                val waterBrush = Brush.verticalGradient(
+                    listOf(WaterSurface, WaterDeep),
+                    startY = geometry.waterBounds.top,
+                    endY = geometry.waterBounds.bottom,
+                )
+                val waterBody = Path()
+                val waterSurface = Path()
+                val surfaceStroke = Stroke(width = size.height * 0.008f, cap = StrokeCap.Round)
+                val figureSize = IntSize(
+                    (geometry.figureHeight * figure.width / figure.height).roundToInt(),
+                    geometry.figureHeight.roundToInt(),
+                )
+                val figureOffset = IntOffset(
+                    (size.width / 2f - figureSize.width / 2f).roundToInt(),
+                    (geometry.figureBottom - figureSize.height).roundToInt(),
+                )
                 onDrawBehind {
                     val t = time.value // read here so only drawing repeats, not layout
                     drawBackgroundClouds(scene.backgroundClouds, t)
-                    drawPath(cloud.path, cloudColor)
-                    clipPath(cloud.path) { drawWater(wave, cloud.bounds, animatedWater.value, t) }
-                    drawFigure(cloud.bounds)
-                    if (scene.rainDrops > 0) drawRain(rain, cloud.bounds, t)
+                    // The figure stands on the cloud: drawn first, so the cloud hides the feet.
+                    drawImage(figure, dstOffset = figureOffset, dstSize = figureSize, filterQuality = FilterQuality.Medium)
+                    drawPath(geometry.outer, cloudColor)
+                    drawPath(geometry.outer, CloudEdge, style = Stroke(width = size.height * 0.004f))
+                    clipPath(geometry.inner) {
+                        drawWater(waterBody, waterSurface, geometry.waterBounds, animatedWater.value, t, waterBrush, surfaceStroke)
+                    }
+                    if (scene.rainDrops > 0) drawRain(rain, geometry.outerBounds, t)
                 }
             },
     )
 }
 
+private const val ASPECT_RATIO = 0.9f
 private const val LOOP_MILLIS = 24_000
 private val StaticTime = object : State<Float> { override val value = 0.25f }
 
 private val LightCloud = Color(0xFFFFFFFF)
-private val HeavyCloud = Color(0xFFD9E2EC)
-private val Water = Color(0xFF3F7FC2)
+private val HeavyCloud = Color(0xFFE3EAF2)
+private val CloudEdge = Color(0x33A9C3DD)
+private val WaterSurface = Color(0xFF8FC0EC)
+private val WaterDeep = Color(0xFF3F7FC2)
+private val SurfaceHighlight = Color(0xE6FFFFFF)
 private val Rain = Color(0xFF7FB2E5)
-private val Figure = Color(0xFFF6EBD3)
-private val FigureShade = Color(0xFFE4D2AE)
 
-private class CloudShape(val path: Path, val bounds: Rect)
+/**
+ * The cloud's outline ([outer]) and a slightly smaller copy ([inner]) that holds
+ * the water, leaving a white rim of cloud visible all round. Sizes are fractions
+ * of the drawing area so the cloud scales to any screen.
+ */
+private class CloudGeometry(w: Float, h: Float) {
+    val outer = cloudPath(w, h, inset = 0f)
+    val inner = cloudPath(w, h, inset = h * RIM)
+    val outerBounds = Rect(w * 0.06f, h * 0.48f, w * 0.94f, h * 0.84f)
+    /** Water rises from the bottom of the inner shape to the top of its highest puff. */
+    val waterBounds = Rect(w * 0.06f, h * (0.48f + RIM), w * 0.94f, h * (0.84f - RIM))
+    val figureHeight = h * 0.60f
+    /** The figure's lower edge sinks into the cloud so it stands on it naturally. */
+    val figureBottom = h * 0.70f
 
-private fun mainCloud(w: Float, h: Float): CloudShape {
-    val left = w * 0.10f
-    val right = w * 0.90f
-    val bottom = h * 0.72f
-    val path = Path().apply {
-        addRoundRect(RoundRect(Rect(left, h * 0.48f, right, bottom), CornerRadius(h * 0.13f)))
-        addOval(Rect(center = Offset(w * 0.30f, h * 0.50f), radius = h * 0.15f))
-        addOval(Rect(center = Offset(w * 0.50f, h * 0.42f), radius = h * 0.20f))
-        addOval(Rect(center = Offset(w * 0.70f, h * 0.51f), radius = h * 0.14f))
+    /** One seamless outline: the body and three puffs merged (no inner seams). */
+    private fun cloudPath(w: Float, h: Float, inset: Float): Path {
+        var outline = Path().apply {
+            addRoundRect(
+                RoundRect(
+                    Rect(w * 0.06f + inset, h * 0.64f + inset, w * 0.94f - inset, h * 0.84f - inset),
+                    CornerRadius(h * 0.10f - inset),
+                ),
+            )
+        }
+        listOf(
+            Offset(w * 0.27f, h * 0.65f) to h * 0.11f,
+            Offset(w * 0.50f, h * 0.62f) to h * 0.14f,
+            Offset(w * 0.73f, h * 0.65f) to h * 0.11f,
+        ).forEach { (center, radius) ->
+            val puff = Path().apply { addOval(Rect(center = center, radius = radius - inset)) }
+            outline = Path.combine(PathOperation.Union, outline, puff)
+        }
+        return outline
     }
-    return CloudShape(path, Rect(left, h * 0.22f, right, bottom))
+
+    private companion object {
+        const val RIM = 0.018f
+    }
 }
 
 /** Soft clouds drifting slowly across the sky, each at its own speed (parallax). */
@@ -115,9 +174,9 @@ private fun DrawScope.drawBackgroundClouds(count: Int, t: Float) {
     val h = size.height
     for (i in 0 until count) {
         val speed = 1f + i * 0.6f
-        val y = h * (0.10f + 0.12f * i)
+        val y = h * (0.08f + 0.10f * i)
         val x = ((t * speed + i * 0.37f) % 1f) * (w * 1.4f) - w * 0.2f
-        val r = h * (0.045f + 0.01f * i)
+        val r = h * (0.035f + 0.008f * i)
         val color = Color.White.copy(alpha = 0.35f - 0.07f * i)
         drawCircle(color, r, Offset(x, y))
         drawCircle(color, r * 1.3f, Offset(x + r * 1.2f, y - r * 0.3f))
@@ -125,41 +184,39 @@ private fun DrawScope.drawBackgroundClouds(count: Int, t: Float) {
     }
 }
 
-/** Water filling the cloud from the bottom, with a gentle moving wave on its surface. */
-private fun DrawScope.drawWater(wave: Path, bounds: Rect, fraction: Float, t: Float) {
-    if (fraction <= 0f) return
-    val top = bounds.bottom - bounds.height * fraction.coerceIn(0f, 1f)
-    val amplitude = if (fraction >= 0.995f) 0f else bounds.height * 0.018f
-    val phase = t * 2f * PI.toFloat() * 6f
-    val steps = 32
-    val stepWidth = size.width / steps
-    wave.reset()
-    wave.moveTo(0f, size.height)
-    for (i in 0..steps) {
-        wave.lineTo(i * stepWidth, top + amplitude * sin(phase + i * 0.4f))
-    }
-    wave.lineTo(size.width, size.height)
-    wave.close()
-    drawPath(wave, Water.copy(alpha = 0.8f))
-}
-
 /**
- * Placeholder figure (D22): a simple, reverent silhouette carrying a sheep on the
- * shoulders, standing on the cloud. Replaced by the commissioned artwork later.
+ * Water rising from the bottom of the cloud: a deepening blue body with a clear,
+ * light surface line that moves in a gentle wave. Paths are reset, not rebuilt.
  */
-private fun DrawScope.drawFigure(bounds: Rect) {
-    val cx = bounds.center.x
-    val base = bounds.top + bounds.height * 0.40f
-    val unit = bounds.height * 0.14f
-    translate(cx, base) {
-        // Robe
-        drawRoundRect(Figure, topLeft = Offset(-unit * 0.75f, -unit * 2.6f), size = Size(unit * 1.5f, unit * 2.6f), cornerRadius = CornerRadius(unit * 0.6f))
-        // Head
-        drawCircle(Figure, unit * 0.42f, Offset(0f, -unit * 3.05f))
-        // Sheep across the shoulders
-        drawOval(FigureShade, topLeft = Offset(-unit * 1.25f, -unit * 2.95f), size = Size(unit * 2.5f, unit * 0.75f))
-        drawCircle(FigureShade, unit * 0.3f, Offset(unit * 1.3f, -unit * 2.75f))
+private fun DrawScope.drawWater(
+    body: Path,
+    surface: Path,
+    bounds: Rect,
+    fraction: Float,
+    t: Float,
+    brush: Brush,
+    surfaceStroke: Stroke,
+) {
+    if (fraction <= 0f) return
+    val level = fraction.coerceIn(0f, 1f)
+    val top = bounds.bottom - bounds.height * level
+    val amplitude = bounds.height * 0.025f * (1f - level * 0.5f)
+    val phase = t * 2f * PI.toFloat() * 6f
+    val steps = 36
+    val stepWidth = size.width / steps
+    body.reset()
+    surface.reset()
+    body.moveTo(0f, size.height)
+    for (i in 0..steps) {
+        val x = i * stepWidth
+        val y = top + amplitude * sin(phase + i * 0.45f)
+        body.lineTo(x, y)
+        if (i == 0) surface.moveTo(x, y) else surface.lineTo(x, y)
     }
+    body.lineTo(size.width, size.height)
+    body.close()
+    drawPath(body, brush)
+    drawPath(surface, SurfaceHighlight, style = surfaceStroke)
 }
 
 /** Precomputed drop positions so nothing is allocated while drawing. */
@@ -170,11 +227,11 @@ private class RainLayout(count: Int) {
 
 private fun DrawScope.drawRain(rain: RainLayout, bounds: Rect, t: Float) {
     val fall = size.height - bounds.bottom
-    val drop = size.height * 0.035f
+    val drop = size.height * 0.03f
     for (i in rain.xFractions.indices) {
         val progress = (t * 18f + rain.phases[i]) % 1f
         val x = size.width * rain.xFractions[i]
         val y = bounds.bottom + fall * progress
-        drawLine(Rain.copy(alpha = 0.8f * (1f - progress)), Offset(x, y), Offset(x, y + drop), strokeWidth = 3f, cap = StrokeCap.Round)
+        drawLine(Rain.copy(alpha = 0.7f * (1f - progress)), Offset(x, y), Offset(x, y + drop), strokeWidth = 3f, cap = StrokeCap.Round)
     }
 }
