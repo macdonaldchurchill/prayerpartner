@@ -21,6 +21,12 @@
         phone, and only if the user allows it. The XML rules list the files that may
         be restored and, on Android 12+, disable cloud backup without encryption.
     -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PrayerHelperApplication"
         android:allowBackup="true"

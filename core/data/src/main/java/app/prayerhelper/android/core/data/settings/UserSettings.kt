@@ -27,6 +27,8 @@ data class UserSettings(
     /** Plan section 6.3: only takes effect when backup is encrypted or a direct transfer. */
     val includePrayerDataInBackup: Boolean = true,
     val onboardingComplete: Boolean = false,
+    /** Test builds only (the repository ignores it in release builds): five-second timers. */
+    val shortTimersForTesting: Boolean = false,
     /**
      * A copy of the current schedule. The database holds the authoritative
      * schedule history; this copy is backed up with the other preferences so the

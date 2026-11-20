@@ -1,0 +1,386 @@
+package app.prayerhelper.android.ui.session
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import app.prayerhelper.android.R
+import app.prayerhelper.android.core.content.Hymn
+import app.prayerhelper.android.core.content.Passage
+import app.prayerhelper.android.core.content.ResolvedPraise
+import app.prayerhelper.android.core.domain.CloudEngine
+import app.prayerhelper.android.core.domain.CompletionOutcome
+import app.prayerhelper.android.core.domain.SessionStage
+import app.prayerhelper.android.core.domain.StartRefusal
+import app.prayerhelper.android.ui.cloud.CloudScenes
+import app.prayerhelper.android.ui.cloud.PrayerCloud
+import app.prayerhelper.android.ui.cloud.cloudDescription
+import app.prayerhelper.android.ui.cloud.isLowRamDevice
+import app.prayerhelper.android.ui.cloud.motionReducedBySystem
+import app.prayerhelper.android.ui.common.labelRes
+import java.time.Duration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+const val SESSION_STAGE_TAG = "session_stage"
+const val SESSION_CONTINUE_TAG = "session_continue"
+const val SESSION_TIMER_TAG = "session_timer_toggle"
+const val SESSION_REFLECTION_TAG = "session_reflection"
+const val SESSION_RESULT_TAG = "session_result"
+const val SESSION_DONE_TAG = "session_done"
+const val SESSION_LEAVE_TAG = "session_leave"
+
+@Composable
+fun SessionRoute(
+    onLeave: () -> Unit,
+    onDone: () -> Unit,
+    viewModel: SessionViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    // One tick a second while a timer runs, measured against the real clock.
+    LaunchedEffect(state.timerRunning) {
+        if (!state.timerRunning) return@LaunchedEffect
+        var last = System.nanoTime()
+        while (true) {
+            delay(1000)
+            val now = System.nanoTime()
+            viewModel.tick(Duration.ofNanos(now - last))
+            last = now
+        }
+    }
+    // Leaving the screen or the app pauses the timers and saves the stillness time.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { scope.launch { viewModel.pauseAndSave() } }
+    KeepScreenOn(state.timerRunning)
+
+    SessionScreen(
+        state = state,
+        onReflection = viewModel::setReflection,
+        onToggleTimer = viewModel::toggleTimer,
+        onContinue = { scope.launch { viewModel.continueStage() } },
+        onLeave = { scope.launch { viewModel.pauseAndSave(); onLeave() } },
+        onDone = onDone,
+    )
+}
+
+@Composable
+private fun KeepScreenOn(on: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(on) {
+        view.keepScreenOn = on
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+@Composable
+fun SessionScreen(
+    state: SessionState,
+    onReflection: (String) -> Unit,
+    onToggleTimer: () -> Unit,
+    onContinue: () -> Unit,
+    onLeave: () -> Unit,
+    onDone: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        val result = state.result
+        when {
+            state.loading -> Unit
+            state.refused != null -> Refused(state.refused, onLeave)
+            result != null -> Result(state, result, onDone)
+            state.content != null && state.stage != null -> Stage(state, state.content, state.stage, onReflection, onToggleTimer, onContinue, onLeave)
+        }
+    }
+}
+
+@Composable
+private fun Refused(reason: StartRefusal, onLeave: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(if (reason == StartRefusal.NOT_YET_OPEN) R.string.session_not_open else R.string.session_clock_problem),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(20.dp),
+        )
+    }
+    OutlinedButton(onClick = onLeave, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_leave)) }
+}
+
+@Composable
+private fun Stage(
+    state: SessionState,
+    content: app.prayerhelper.android.core.content.ResolvedSession,
+    stage: SessionStage,
+    onReflection: (String) -> Unit,
+    onToggleTimer: () -> Unit,
+    onContinue: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    val speech = rememberSpeechReader()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.session_step, state.stageNumber),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        TextButton(onClick = onLeave, Modifier.testTag(SESSION_LEAVE_TAG)) { Text(stringResource(R.string.session_leave)) }
+    }
+    LinearProgressIndicator(progress = { state.stageNumber / 6f }, Modifier.fillMaxWidth())
+    Text(
+        stringResource(state.type.labelRes()),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Text(
+        stringResource(stage.titleRes()),
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.semantics { heading() }.testTag("${SESSION_STAGE_TAG}_${stage.name}"),
+    )
+    if (state.isRepeat) {
+        Text(stringResource(R.string.session_repeat_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+
+    val spoken: String? = when (stage) {
+        SessionStage.OPENING_PRAYER -> content.openingPrayer
+        SessionStage.SCRIPTURE -> content.scripture.spokenText() + " " + content.meditationPrompt
+        SessionStage.PRAISE -> when (val p = content.praise) {
+            is ResolvedPraise.PsalmText -> p.passage.spokenText()
+            is ResolvedPraise.HymnText -> p.hymn.stanzas.joinToString("\n")
+        }
+        SessionStage.STILLNESS -> null
+        SessionStage.PERSONAL_PRAYER -> content.personalPrompt
+        SessionStage.THANKSGIVING -> content.thanksgiving.spokenText() + " " + content.closingPrayer
+    }
+
+    when (stage) {
+        SessionStage.OPENING_PRAYER -> TextCard(stringResource(R.string.prayer_label), content.openingPrayer)
+        SessionStage.SCRIPTURE -> {
+            Text(content.scriptureIntro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            PassageCard(content.scripture)
+            TextCard(null, content.meditationPrompt, italic = true)
+        }
+        SessionStage.PRAISE -> when (val p = content.praise) {
+            is ResolvedPraise.PsalmText -> {
+                Text(stringResource(R.string.praise_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                PassageCard(p.passage)
+            }
+            is ResolvedPraise.HymnText -> HymnCard(p.hymn)
+        }
+        SessionStage.STILLNESS -> StillnessBody(state, content.stillnessIntro, onToggleTimer)
+        SessionStage.PERSONAL_PRAYER -> PersonalBody(state, content.personalPrompt, onReflection, onToggleTimer)
+        SessionStage.THANKSGIVING -> {
+            Text(stringResource(R.string.thanksgiving_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            PassageCard(content.thanksgiving)
+            TextCard(stringResource(R.string.prayer_label), content.closingPrayer)
+        }
+    }
+
+    if (spoken != null) {
+        TextButton(onClick = { if (speech.speaking) speech.stop() else speech.speak(spoken) }) {
+            Text(stringResource(if (speech.speaking) R.string.action_stop_reading else R.string.action_read_aloud))
+        }
+    }
+    val canContinue = !state.busy && (stage != SessionStage.STILLNESS || state.stillnessFinished)
+    Button(
+        onClick = { speech.stop(); onContinue() },
+        enabled = canContinue,
+        modifier = Modifier.fillMaxWidth().testTag(SESSION_CONTINUE_TAG),
+    ) { Text(stringResource(stage.actionRes())) }
+}
+
+private fun SessionStage.titleRes() = when (this) {
+    SessionStage.OPENING_PRAYER -> R.string.stage_opening
+    SessionStage.SCRIPTURE -> R.string.stage_scripture
+    SessionStage.PRAISE -> R.string.stage_praise
+    SessionStage.STILLNESS -> R.string.stage_stillness
+    SessionStage.PERSONAL_PRAYER -> R.string.stage_personal
+    SessionStage.THANKSGIVING -> R.string.stage_thanksgiving
+}
+
+private fun SessionStage.actionRes() = when (this) {
+    SessionStage.OPENING_PRAYER -> R.string.action_amen_continue
+    SessionStage.PERSONAL_PRAYER -> R.string.action_ready
+    SessionStage.THANKSGIVING -> R.string.action_amen
+    else -> R.string.action_continue
+}
+
+private fun Passage.spokenText(): String = displayReference + ". " + verses.joinToString(" ") { it.text }
+
+@Composable
+private fun TextCard(label: String?, text: String, italic: Boolean = false) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PassageCard(passage: Passage) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(passage.displayReference, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            passage.verses.forEach { verse ->
+                Text("${verse.number}  ${verse.text}", style = MaterialTheme.typography.bodyLarge)
+            }
+            Text(passage.translation.fullName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun HymnCard(hymn: Hymn) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(hymn.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            hymn.stanzas.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            Text(
+                stringResource(R.string.praise_hymn_by, hymn.author, hymn.year),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StillnessBody(state: SessionState, intro: String, onToggle: () -> Unit) {
+    TextCard(null, intro)
+    val remaining = (state.stillnessRequired - state.stillnessElapsed).coerceAtLeast(Duration.ZERO)
+    Text(
+        if (state.stillnessFinished) stringResource(R.string.stillness_done) else clock(remaining),
+        style = MaterialTheme.typography.displayMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag("stillness_clock"),
+    )
+    if (!state.stillnessFinished) {
+        LinearProgressIndicator(
+            progress = { (state.stillnessElapsed.toMillis().toFloat() / state.stillnessRequired.toMillis().coerceAtLeast(1)).coerceIn(0f, 1f) },
+            Modifier.fillMaxWidth(),
+        )
+        OutlinedButton(onClick = onToggle, Modifier.fillMaxWidth().testTag(SESSION_TIMER_TAG)) {
+            Text(
+                stringResource(
+                    when {
+                        state.stillnessRunning -> R.string.stillness_pause
+                        state.stillnessElapsed > Duration.ZERO -> R.string.stillness_resume
+                        else -> R.string.stillness_start
+                    },
+                ),
+            )
+        }
+        Text(stringResource(R.string.stillness_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun PersonalBody(state: SessionState, prompt: String, onReflection: (String) -> Unit, onToggle: () -> Unit) {
+    state.requestText?.let { TextCard(stringResource(R.string.your_request), "“$it”") }
+    TextCard(null, prompt)
+    val remaining = (state.personalLength - state.personalElapsed).coerceAtLeast(Duration.ZERO)
+    if (state.personalElapsed < state.personalLength) {
+        OutlinedButton(onClick = onToggle, Modifier.fillMaxWidth().testTag(SESSION_TIMER_TAG)) {
+            Text(
+                when {
+                    state.personalRunning -> stringResource(R.string.stillness_remaining, clock(remaining)) + " · " + stringResource(R.string.stillness_pause)
+                    state.personalElapsed > Duration.ZERO -> stringResource(R.string.stillness_resume) + " · " + clock(remaining)
+                    else -> stringResource(R.string.personal_timer_start) + " · " + clock(remaining)
+                },
+            )
+        }
+    }
+    OutlinedTextField(
+        value = state.reflection,
+        onValueChange = onReflection,
+        label = { Text(stringResource(R.string.reflection_label)) },
+        supportingText = { Text(stringResource(R.string.reflection_hint)) },
+        minLines = 3,
+        modifier = Modifier.fillMaxWidth().testTag(SESSION_REFLECTION_TAG),
+    )
+}
+
+private fun clock(d: Duration): String {
+    val total = d.seconds + if (d.nano > 0) 1 else 0
+    return "%d:%02d".format(total / 60, total % 60)
+}
+
+@Composable
+private fun Result(state: SessionState, result: SessionResult, onDone: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().testTag(SESSION_RESULT_TAG),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // The cloud fills from where it was to where it is now (the same cloud as Home).
+        var shown by remember { mutableStateOf(result.waterBefore) }
+        LaunchedEffect(Unit) { shown = result.waterAfter }
+        PrayerCloud(
+            scene = CloudScenes.of(
+                waterPercent = shown,
+                releasingRain = false,
+                reducedMotion = motionReducedBySystem(),
+                lowRamDevice = isLowRamDevice(),
+            ),
+            description = cloudDescription(CloudEngine.displayPercent(result.waterAfter), false),
+        )
+        val sessionName = stringResource(state.type.labelRes())
+        Text(
+            when (result.outcome) {
+                CompletionOutcome.AWARDED -> stringResource(R.string.result_title_awarded, sessionName)
+                CompletionOutcome.NOT_AWARDED_ALREADY_COMPLETED -> stringResource(R.string.result_repeat)
+                CompletionOutcome.NOT_AWARDED_GRACE_EXPIRED -> stringResource(R.string.result_late)
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        if (result.outcome == CompletionOutcome.AWARDED) {
+            Text(stringResource(R.string.result_added, result.earnedPercent), style = MaterialTheme.typography.bodyLarge)
+        }
+        Button(onClick = onDone, Modifier.fillMaxWidth().testTag(SESSION_DONE_TAG)) { Text(stringResource(R.string.result_back_home)) }
+    }
+}

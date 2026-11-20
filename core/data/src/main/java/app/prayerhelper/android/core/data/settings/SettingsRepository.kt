@@ -46,11 +46,15 @@ fun createSettingsDataStore(
     produceFile = { context.applicationContext.preferencesDataStoreFile(SETTINGS_STORE_NAME) },
 )
 
-class SettingsRepository(private val dataStore: DataStore<Preferences>) {
+class SettingsRepository(
+    private val dataStore: DataStore<Preferences>,
+    /** True only in test builds. A stored short-timers flag is ignored everywhere else. */
+    private val allowShortTimers: Boolean = false,
+) {
 
     val settings: Flow<UserSettings> = dataStore.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { it.toSettings() }
+        .map { it.toSettings(allowShortTimers) }
 
     suspend fun current(): UserSettings = settings.first()
 
@@ -82,6 +86,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setIncludePrayerDataInBackup(include: Boolean) = edit { it[Keys.INCLUDE_PRAYER_DATA_IN_BACKUP] = include }
 
+    suspend fun setShortTimersForTesting(enabled: Boolean) = edit { it[Keys.SHORT_TIMERS] = enabled }
+
     suspend fun setOnboardingComplete(complete: Boolean) = edit { it[Keys.ONBOARDING_COMPLETE] = complete }
 
     /** Called by the prayer-day repository whenever the schedule changes. */
@@ -105,6 +111,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val TEXT_SCALE = floatPreferencesKey("text_scale")
         val INCLUDE_PRAYER_DATA_IN_BACKUP = booleanPreferencesKey("include_prayer_data_in_backup")
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        val SHORT_TIMERS = booleanPreferencesKey("short_timers_for_testing")
         val MORNING_REMINDER = stringPreferencesKey("schedule_morning_reminder")
         val AFTERNOON_REMINDER = stringPreferencesKey("schedule_afternoon_reminder")
         val EVENING_REMINDER = stringPreferencesKey("schedule_evening_reminder")
@@ -114,13 +121,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     /** Any missing or invalid value falls back to its default, field by field. */
-    private fun Preferences.toSettings(): UserSettings {
+    private fun Preferences.toSettings(allowShortTimers: Boolean): UserSettings {
         val defaults = UserSettings()
+        val shortTimers = allowShortTimers && this[Keys.SHORT_TIMERS] == true
         return UserSettings(
             reminderStyle = enumOrNull<ReminderStyle>(this[Keys.REMINDER_STYLE]) ?: defaults.reminderStyle,
             snoozeMinutes = this[Keys.SNOOZE_MINUTES]?.takeIf { it in UserSettings.ALLOWED_SNOOZE_MINUTES }
                 ?: defaults.snoozeMinutes,
-            timers = runCatching {
+            timers = if (shortTimers) SessionTimerSettings.SHORT_FOR_TESTING else runCatching {
                 SessionTimerSettings(
                     stillness = SessionType.entries.associateWith { type ->
                         this[Keys.stillness(type)]?.let(Duration::ofMillis) ?: defaults.timers.stillnessFor(type)
@@ -137,6 +145,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 ?: defaults.textScale,
             includePrayerDataInBackup = this[Keys.INCLUDE_PRAYER_DATA_IN_BACKUP] ?: defaults.includePrayerDataInBackup,
             onboardingComplete = this[Keys.ONBOARDING_COMPLETE] ?: defaults.onboardingComplete,
+            shortTimersForTesting = shortTimers,
             scheduleBackupCopy = runCatching {
                 PrayerSchedule(
                     morningReminder = this[Keys.MORNING_REMINDER]?.let(LocalTime::parse) ?: defaults.scheduleBackupCopy.morningReminder,

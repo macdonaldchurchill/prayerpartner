@@ -4,6 +4,8 @@ import android.content.Context
 import app.prayerhelper.android.core.content.BibleDatabase
 import app.prayerhelper.android.core.content.ContentLibrary
 import app.prayerhelper.android.core.content.ContentSelector
+import app.prayerhelper.android.core.content.SessionContentResolver
+import app.prayerhelper.android.BuildConfig
 import app.prayerhelper.android.core.data.DatabaseHealth
 import app.prayerhelper.android.core.data.JournalRepository
 import app.prayerhelper.android.core.data.PrayerDayRepository
@@ -34,7 +36,7 @@ object DataModule {
     fun timeSource(): TimeSource = SystemTimeSource
 
     @Provides @Singleton
-    fun settings(@ApplicationContext context: Context): SettingsRepository = SettingsRepository(createSettingsDataStore(context))
+    fun settings(@ApplicationContext context: Context): SettingsRepository = SettingsRepository(createSettingsDataStore(context), allowShortTimers = BuildConfig.DEBUG)
 
     @Provides @Singleton
     fun prayerDays(database: PrayerHelperDatabase, settings: SettingsRepository, time: TimeSource) =
@@ -65,6 +67,9 @@ object DataModule {
 
     @Provides @Singleton
     fun contentSelector(library: ContentLibrary) = ContentSelector(library)
+
+    @Provides @Singleton
+    fun sessionContent(selector: ContentSelector, bible: BibleDatabase) = SessionContentResolver(selector, bible)
 }
 
 /** Access to the data layer from places Hilt cannot inject into (and from tests). */

@@ -37,6 +37,55 @@
     <string name="backup_excluded_not_encrypted">Last device backup (%1$s): prayer data not included because the backup is not end-to-end encrypted. Setting a screen lock usually enables encryption. Only settings were backed up.</string>
     <string name="backup_excluded_switched_off">Last device backup (%1$s): prayer data not included because you switched it off. Only settings were backed up.</string>
 
+    <!-- Guided session and Prayer hub (Milestone 6) -->
+    <string name="hub_title">Today\'s prayer</string>
+    <string name="hub_no_request">Add your prayer request on Home to begin praying.</string>
+    <string name="hub_begin">Begin</string>
+    <string name="hub_resume">Resume</string>
+    <string name="hub_pray_again">Pray again</string>
+    <string name="hub_pray_again_note">Praying again is for devotion. It does not change your cloud.</string>
+    <string name="hub_opens_at">Opens at %1$s</string>
+    <string name="hub_not_prayed">Not prayed</string>
+    <string name="hub_completed">Completed</string>
+    <string name="session_step">Step %1$d of 6</string>
+    <string name="session_leave">Leave session</string>
+    <string name="session_leave_note">Your place is saved. You can resume later.</string>
+    <string name="session_repeat_note">You have already prayed this session today. This time is for devotion and will not change your cloud.</string>
+    <string name="session_not_open">This session has not opened yet. It opens at the time set in your prayer schedule.</string>
+    <string name="session_clock_problem">Your phone\'s clock is earlier than your last recorded prayer, so this session cannot start. Please check your date and time settings.</string>
+    <string name="stage_opening">Opening prayer</string>
+    <string name="stage_scripture">Scripture</string>
+    <string name="stage_praise">Praise</string>
+    <string name="stage_stillness">Stillness</string>
+    <string name="stage_personal">Personal prayer</string>
+    <string name="stage_thanksgiving">Thanksgiving</string>
+    <string name="action_amen_continue">Amen, continue</string>
+    <string name="action_ready">I\'m ready to continue</string>
+    <string name="action_amen">Amen</string>
+    <string name="action_read_aloud">Read aloud</string>
+    <string name="action_stop_reading">Stop reading</string>
+    <string name="prayer_label">A prayer</string>
+    <string name="scripture_translation">%1$s</string>
+    <string name="praise_psalm">A Psalm of praise</string>
+    <string name="praise_hymn_by">%1$s, %2$d</string>
+    <string name="thanksgiving_psalm">A Psalm of thanksgiving</string>
+    <string name="your_request">Your request</string>
+    <string name="stillness_start">Start stillness</string>
+    <string name="stillness_pause">Pause</string>
+    <string name="stillness_resume">Resume</string>
+    <string name="stillness_done">Stillness complete</string>
+    <string name="stillness_remaining">%1$s remaining</string>
+    <string name="stillness_hint">The timer must finish before you continue. You can pause at any time.</string>
+    <string name="personal_timer_start">Start timer (optional)</string>
+    <string name="reflection_label">Reflection (optional, private)</string>
+    <string name="reflection_hint">Write anything you would like to remember. It stays on this phone.</string>
+    <string name="result_title_awarded">%1$s prayer complete</string>
+    <string name="result_added">Added %1$d%% to today\'s prayer.</string>
+    <string name="result_repeat">Thank you for praying again.</string>
+    <string name="result_late">This session was finished after the prayer day ended, so it does not count towards the cloud. Thank you for praying.</string>
+    <string name="result_back_home">Back to Home</string>
+    <string name="settings_short_timers">Short timers (5 seconds, test builds only)</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>

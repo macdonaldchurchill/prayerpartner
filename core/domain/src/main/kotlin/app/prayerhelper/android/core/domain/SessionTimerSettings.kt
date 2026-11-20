@@ -11,11 +11,13 @@ import java.time.Duration
 data class SessionTimerSettings(
     val stillness: Map<SessionType, Duration> = DEFAULT_STILLNESS,
     val personalPrayer: Map<SessionType, Duration> = DEFAULT_PERSONAL_PRAYER,
+    /** Test builds only: lets the timers be a few seconds so a whole session can be tried quickly. */
+    val allowShortForTesting: Boolean = false,
 ) {
     init {
         SessionType.entries.forEach { type ->
             val length = requireNotNull(stillness[type]) { "Missing stillness length for $type" }
-            require(length in MIN_STILLNESS..MAX_STILLNESS) {
+            require(allowShortForTesting || length in MIN_STILLNESS..MAX_STILLNESS) {
                 "Stillness for $type must be between 1 and 30 minutes, was $length"
             }
             val prayer = requireNotNull(personalPrayer[type]) { "Missing personal prayer length for $type" }
@@ -27,6 +29,15 @@ data class SessionTimerSettings(
     fun personalPrayerFor(type: SessionType): Duration = personalPrayer.getValue(type)
 
     companion object {
+        /** Five seconds for every timer (test builds only, see [allowShortForTesting]). */
+        val SHORT_FOR_TESTING: SessionTimerSettings = Duration.ofSeconds(5).let { short ->
+            SessionTimerSettings(
+                stillness = SessionType.entries.associateWith { short },
+                personalPrayer = SessionType.entries.associateWith { short },
+                allowShortForTesting = true,
+            )
+        }
+
         val MIN_STILLNESS: Duration = Duration.ofMinutes(1)
         val MAX_STILLNESS: Duration = Duration.ofMinutes(30)
 

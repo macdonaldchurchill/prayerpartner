@@ -29,6 +29,10 @@ import app.prayerhelper.android.ui.common.SkyBackground
 import app.prayerhelper.android.ui.home.HomeRoute
 import app.prayerhelper.android.ui.onboarding.OnboardingRoute
 import app.prayerhelper.android.ui.prayerpoint.PrayerPointEditorRoute
+import app.prayerhelper.android.ui.session.PrayerHubRoute
+import app.prayerhelper.android.ui.session.SessionRoute
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 /** Test tags used by the automated navigation tests. */
 object AppTestTags {
@@ -38,6 +42,7 @@ object AppTestTags {
 
 private const val EDIT_REQUEST_ROUTE = "prayer_point/edit"
 private const val CLOUD_PREVIEW_ROUTE = "debug/cloud"
+private const val SESSION_ROUTE = "session/{type}"
 
 /** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
@@ -56,7 +61,11 @@ fun PrayerHelperApp(startViewModel: AppStartViewModel = hiltViewModel()) {
 fun MainShell(navController: NavHostController = rememberNavController()) {
     Scaffold(
         containerColor = Color.Transparent,
-        bottomBar = { PrayerHelperBottomBar(navController) },
+        bottomBar = {
+            // A guided session fills the screen: no tabs to wander off to mid-prayer.
+            val route by navController.currentBackStackEntryAsState()
+            if (route?.destination?.route != SESSION_ROUTE) PrayerHelperBottomBar(navController)
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -70,7 +79,16 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                     onCreateRequest = { navController.navigate(EDIT_REQUEST_ROUTE) },
                 )
             }
-            TopLevelDestination.entries.filter { it != TopLevelDestination.HOME }.forEach { destination ->
+            composable(TopLevelDestination.PRAYER.route) {
+                PrayerHubRoute(onOpenSession = { navController.navigate("session/${it.name}") })
+            }
+            composable(SESSION_ROUTE, arguments = listOf(navArgument("type") { type = NavType.StringType })) {
+                SessionRoute(
+                    onLeave = { navController.popBackStack() },
+                    onDone = { navController.navigateToTab(TopLevelDestination.HOME) },
+                )
+            }
+            TopLevelDestination.entries.filter { it != TopLevelDestination.HOME && it != TopLevelDestination.PRAYER }.forEach { destination ->
                 composable(destination.route) {
                     PlaceholderScreen(destination, onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
                 }

@@ -101,7 +101,10 @@ class NavigationInstrumentedTest {
                 // Look inside the screen only: some titles (e.g. "History") match their tab label.
                 val insideScreen = hasAnyAncestor(hasTestTag(AppTestTags.screen(destination)))
                 composeRule.onNode(hasText(text(destination.titleRes)) and insideScreen).assertIsDisplayed()
-                composeRule.onNode(hasText(text(R.string.coming_soon)) and insideScreen).assertIsDisplayed()
+                // The Prayer tab is built (the session hub); the others are still placeholders.
+                if (destination != TopLevelDestination.PRAYER) {
+                    composeRule.onNode(hasText(text(R.string.coming_soon)) and insideScreen).assertIsDisplayed()
+                }
             }
             composeRule.onNodeWithTag(AppTestTags.tab(destination)).assertIsSelected()
             TopLevelDestination.entries.filter { it != destination }.forEach { other ->
