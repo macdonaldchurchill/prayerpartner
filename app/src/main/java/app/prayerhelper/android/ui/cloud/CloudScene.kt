@@ -17,6 +17,8 @@ data class CloudScene(
     /** False in reduced-motion mode: no drifting, waves or falling rain. */
     val animate: Boolean,
     val backgroundClouds: Int,
+    /** Tilt parallax: only when motion is allowed (not reduced, not a low-RAM phone) and the user has it on. */
+    val parallax: Boolean,
 )
 
 object CloudScenes {
@@ -31,7 +33,13 @@ object CloudScenes {
      * @param lowRamDevice entry-level phones (Android Go): fewer particles and clouds,
      *   and reduced motion by default (plan section 7.2).
      */
-    fun of(waterPercent: Double, releasingRain: Boolean, reducedMotion: Boolean, lowRamDevice: Boolean): CloudScene {
+    fun of(
+        waterPercent: Double,
+        releasingRain: Boolean,
+        reducedMotion: Boolean,
+        lowRamDevice: Boolean,
+        motionEffects: Boolean = true,
+    ): CloudScene {
         val water = waterPercent.coerceIn(0.0, 100.0)
         val state = CloudEngine.visualState(water)
         val animate = !reducedMotion && !lowRamDevice
@@ -50,6 +58,7 @@ object CloudScenes {
                 else -> RAIN_DROPS
             },
             animate = animate,
+            parallax = animate && motionEffects,
             backgroundClouds = if (lowRamDevice) BACKGROUND_CLOUDS_LOW_RAM else BACKGROUND_CLOUDS,
         )
     }

@@ -74,6 +74,7 @@ fun PlaceholderScreen(destination: TopLevelDestination, onOpenCloudPreview: () -
 
         if (destination == TopLevelDestination.SETTINGS) {
             app.prayerhelper.android.ui.reminders.ReminderSettingsCard()
+            app.prayerhelper.android.ui.cloud.MotionSettingsCard()
             YourDataCard()
             if (BuildConfig.DEBUG) {
                 app.prayerhelper.android.ui.session.ShortTimersToggle()

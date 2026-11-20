@@ -38,6 +38,8 @@ data class HomeState(
     val next: NextSession? = null,
     /** The user's reduced-motion setting (the phone's own setting is checked on screen). */
     val reducedMotion: Boolean = false,
+    /** The user's "motion effects" (tilt) setting. */
+    val motionEffects: Boolean = true,
 )
 
 /**
@@ -87,6 +89,7 @@ class HomeViewModel @Inject constructor(
                 schedule = schedule,
                 next = nextSession(summary, schedule),
                 reducedMotion = settings.current().reducedMotion,
+                motionEffects = settings.current().motionEffectsEnabled,
             )
         }
     }

@@ -169,6 +169,12 @@
     <string name="reschedule_confirm">Set reminder</string>
     <string name="reschedule_later_today">Please choose a time later today, before the prayer day ends.</string>
 
+    <!-- Motion (Milestone 10) -->
+    <string name="motion_title">Motion</string>
+    <string name="motion_reduce">Reduce motion: the cloud and sky stay still</string>
+    <string name="motion_effects">Tilt effect: layers shift gently as you tilt the phone</string>
+    <string name="motion_note">Prayer Helper also follows your phone\'s own setting for removing animations. The tilt effect uses the phone\'s motion sensor only while the cloud is on screen. Nothing is recorded.</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>

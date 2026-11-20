@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
@@ -55,7 +56,7 @@ import kotlin.math.sin
  * Compose stops drawing when the app is in the background.
  */
 @Composable
-fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Modifier) {
+fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Modifier, tilt: Tilt? = null) {
     val animatedWater = animateFloatAsState(
         targetValue = scene.waterFraction,
         animationSpec = if (scene.animate) tween(durationMillis = 1200) else snap(),
@@ -73,6 +74,7 @@ fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Mod
     }
     val rain = remember(scene.rainDrops) { RainLayout(scene.rainDrops) }
     val figure = ImageBitmap.imageResource(R.drawable.jesus_good_shepherd)
+    val artLayers = CloudArt.layers.map { LoadedArt(it, ImageBitmap.imageResource(it.drawable)) }
     val cloudColor = lerp(LightCloud, HeavyCloud, scene.heaviness)
 
     Spacer(
@@ -101,21 +103,42 @@ fun PrayerCloud(scene: CloudScene, description: String, modifier: Modifier = Mod
                 )
                 onDrawBehind {
                     val t = time.value // read here so only drawing repeats, not layout
-                    drawBackgroundClouds(scene.backgroundClouds, t)
-                    // The figure stands on the cloud: drawn first, so the cloud hides the feet.
-                    drawImage(figure, dstOffset = figureOffset, dstSize = figureSize, filterQuality = FilterQuality.Medium)
-                    drawPath(geometry.outer, cloudColor)
-                    drawPath(geometry.outer, CloudEdge, style = Stroke(width = size.height * 0.004f))
-                    clipPath(geometry.inner) {
-                        drawWater(waterBody, waterSurface, geometry.waterBounds, animatedWater.value, t, waterBrush, surfaceStroke)
+                    val lean = if (scene.parallax) tilt?.current() ?: Offset.Zero else Offset.Zero
+                    // Parallax: each layer moves against the tilt by its depth (far = less). Reduced motion
+                    // and low-RAM phones never get here (scene.parallax is false and the cloud stays still).
+                    fun DrawScope.atDepth(depth: Float, draw: DrawScope.() -> Unit) = translate(
+                        left = ParallaxMath.layerShift(lean.x, depth, size.width),
+                        top = ParallaxMath.layerShift(lean.y, depth, size.width) * VERTICAL_SHARE,
+                    ) { draw() }
+                    atDepth(SKY_DEPTH) { drawBackgroundClouds(scene.backgroundClouds, t) }
+                    artLayers.filter { !it.layer.inFront }.forEach { art -> atDepth(art.layer.depth) { drawArt(art) } }
+                    atDepth(CLOUD_DEPTH) {
+                        // The figure stands on the cloud: drawn first, so the cloud hides the feet.
+                        drawImage(figure, dstOffset = figureOffset, dstSize = figureSize, filterQuality = FilterQuality.Medium)
+                        drawPath(geometry.outer, cloudColor)
+                        drawPath(geometry.outer, CloudEdge, style = Stroke(width = size.height * 0.004f))
+                        clipPath(geometry.inner) {
+                            drawWater(waterBody, waterSurface, geometry.waterBounds, animatedWater.value, t, waterBrush, surfaceStroke)
+                        }
+                        if (scene.rainDrops > 0) drawRain(rain, geometry.outerBounds, t)
                     }
-                    if (scene.rainDrops > 0) drawRain(rain, geometry.outerBounds, t)
+                    artLayers.filter { it.layer.inFront }.forEach { art -> atDepth(art.layer.depth) { drawArt(art) } }
                 }
             },
     )
 }
 
 private const val ASPECT_RATIO = 0.9f
+private const val SKY_DEPTH = 0.25f
+private const val CLOUD_DEPTH = 0.6f
+private const val VERTICAL_SHARE = 0.6f
+
+private class LoadedArt(val layer: ArtLayer, val image: ImageBitmap)
+
+/** Commissioned artwork fills the cloud's area, slightly larger so edges never show while it moves. */
+private fun DrawScope.drawArt(art: LoadedArt) {
+    drawImage(art.image, dstOffset = IntOffset(0, 0), dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium)
+}
 private const val LOOP_MILLIS = 24_000
 private val StaticTime = object : State<Float> { override val value = 0.25f }
 
