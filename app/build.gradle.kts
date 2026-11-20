@@ -12,6 +12,11 @@ plugins {
 // version code and a visible build number. Local builds use 1.
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
+// The optional AI edition (Milestone 12). A normal build has no AI and, as before, no INTERNET
+// permission. An AI build is made only by passing the address of the AI proxy (a web address, never a
+// key): ./gradlew assembleDebug -PaiProxyUrl=https://example.org/ai
+val aiProxyUrl: String? = (project.findProperty("aiProxyUrl") as String?)?.takeIf { it.startsWith("https://") }
+
 android {
     // Permanent application ID (decision P5). It can never change once published.
     namespace = "app.prayerhelper.android"
@@ -22,8 +27,13 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber
-        versionName = "0.12.0-m11"
+        versionName = "0.13.0-m12"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "AI_BUILD", (aiProxyUrl != null).toString())
+        buildConfigField("String", "AI_PROXY_URL", "\"${aiProxyUrl.orEmpty()}\"")
+        // Without an AI proxy address the app has no network permission, as in every earlier milestone.
+        manifestPlaceholders["networkPermission"] =
+            if (aiProxyUrl != null) "android.permission.INTERNET" else "android.permission.POST_NOTIFICATIONS"
     }
 
     signingConfigs {

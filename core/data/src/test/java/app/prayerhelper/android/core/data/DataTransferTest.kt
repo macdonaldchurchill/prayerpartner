@@ -137,6 +137,21 @@ class DataTransferTest {
         assertTrue(transfer(newApp()).import(file, pass) is ImportResult.Unsupported)
     }
 
+    @Test fun ai_consent_is_never_exported_or_restored() = runBlocking<Unit> {
+        val phone1 = newApp()
+        phone1.prayerPoints.create("A request.", PrayerTheme.OTHER)
+        phone1.settings.setAiMode(app.prayerhelper.android.core.domain.AiMode.REQUEST_TEXT)
+        val installId = phone1.settings.aiInstallId()
+        val file = transfer(phone1).export(pass)
+        // The file holds no AI setting or install number, so it cannot carry consent to another phone.
+        val plain = String(ExportCodec.decrypt(file, pass), Charsets.UTF_8)
+        assertFalse(plain.contains("REQUEST_TEXT") || plain.contains(installId) || plain.contains("aiMode"))
+        val phone2 = newApp()
+        transfer(phone2).import(file, pass)
+        assertEquals(app.prayerhelper.android.core.domain.AiMode.OFF, phone2.settings.current().aiMode)
+        assertNull(phone2.settings.current().aiInstallId)
+    }
+
     // ---- Erase ----
 
     @Test fun delete_all_my_data_removes_every_record_and_setting() = runBlocking<Unit> {

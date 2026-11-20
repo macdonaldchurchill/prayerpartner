@@ -3,13 +3,17 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        Approved rule R20: Phase 1 has no network access at all.
+        Approved rule R20: Phase 1 has no network access at all. Only the optional AI edition
+        (Milestone 12, built with -PaiProxyUrl) keeps the INTERNET permission; every other build removes it.
         These lines remove the permissions even if a library tries to add them.
         CI also inspects the built APK and fails if either appears.
     -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <!--
+        A normal build: this line repeats the notification permission declared below, so the
+        app has no network permission (CI checks the built APK for this). The AI edition
+        replaces it with INTERNET.
+    -->
+    <uses-permission android:name="${networkPermission}" />
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />

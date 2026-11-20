@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.prayerhelper.android.ai.AiSessionService
 import app.prayerhelper.android.notifications.ReminderScheduler
 import app.prayerhelper.android.core.content.BibleDatabase
 import app.prayerhelper.android.core.content.ContentLibrary
@@ -105,7 +106,7 @@ class SessionFlowTest {
     }
 
     private fun viewModel(type: SessionType = SessionType.MORNING) =
-        SessionViewModel(SavedStateHandle(mapOf(SessionViewModel.ARG_TYPE to type.name)), days, points, journal, settings, resolver, ReminderScheduler(context, days, points, settings, clock))
+        SessionViewModel(SavedStateHandle(mapOf(SessionViewModel.ARG_TYPE to type.name)), days, points, journal, settings, resolver, ReminderScheduler(context, days, points, settings, clock), AiSessionService(settings, resolver, null, File(folder, "ai.json"), "test"))
 
     private suspend fun SessionViewModel.until(stage: SessionStage) {
         while (state.value.stage != stage) step()

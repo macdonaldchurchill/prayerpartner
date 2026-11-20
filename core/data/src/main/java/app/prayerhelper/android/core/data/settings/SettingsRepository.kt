@@ -17,6 +17,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import app.prayerhelper.android.core.domain.AiMode
 import app.prayerhelper.android.core.domain.PrayerSchedule
 import app.prayerhelper.android.core.domain.SessionTimerSettings
 import app.prayerhelper.android.core.domain.SessionType
@@ -90,6 +91,16 @@ class SettingsRepository(
 
     suspend fun setShortTimersForTesting(enabled: Boolean) = edit { it[Keys.SHORT_TIMERS] = enabled }
 
+    suspend fun setAiMode(mode: AiMode) = edit { it[Keys.AI_MODE] = mode.name }
+
+    /** The random install number for the AI proxy, created the first time it is needed. */
+    suspend fun aiInstallId(): String {
+        current().aiInstallId?.let { return it }
+        val id = java.util.UUID.randomUUID().toString()
+        edit { it[Keys.AI_INSTALL_ID] = id }
+        return id
+    }
+
     suspend fun setAppLockEnabled(enabled: Boolean) = edit { it[Keys.APP_LOCK] = enabled }
 
     suspend fun setDndDuringSessions(enabled: Boolean) = edit { it[Keys.DND] = enabled }
@@ -128,6 +139,8 @@ class SettingsRepository(
         val TEXT_SCALE = floatPreferencesKey("text_scale")
         val INCLUDE_PRAYER_DATA_IN_BACKUP = booleanPreferencesKey("include_prayer_data_in_backup")
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        val AI_MODE = stringPreferencesKey("ai_mode")
+        val AI_INSTALL_ID = stringPreferencesKey("ai_install_id")
         val APP_LOCK = booleanPreferencesKey("app_lock_enabled")
         val DND = booleanPreferencesKey("dnd_during_sessions")
         val AMBIENT = booleanPreferencesKey("ambient_sound_enabled")
@@ -167,6 +180,8 @@ class SettingsRepository(
                 ?: defaults.textScale,
             includePrayerDataInBackup = this[Keys.INCLUDE_PRAYER_DATA_IN_BACKUP] ?: defaults.includePrayerDataInBackup,
             onboardingComplete = this[Keys.ONBOARDING_COMPLETE] ?: defaults.onboardingComplete,
+            aiMode = enumOrNull<AiMode>(this[Keys.AI_MODE]) ?: defaults.aiMode,
+            aiInstallId = this[Keys.AI_INSTALL_ID],
             appLockEnabled = this[Keys.APP_LOCK] ?: defaults.appLockEnabled,
             dndDuringSessions = this[Keys.DND] ?: defaults.dndDuringSessions,
             ambientSoundEnabled = this[Keys.AMBIENT] ?: defaults.ambientSoundEnabled,

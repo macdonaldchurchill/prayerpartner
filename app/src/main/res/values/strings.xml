@@ -258,6 +258,24 @@
     <string name="journal_entry_line">%1$s · %2$s</string>
     <string name="journal_entry_plain">%1$s</string>
 
+    <!-- Optional AI features (Milestone 12) -->
+    <string name="ai_prayer_label">AI-generated prayer</string>
+    <string name="ai_question_label">AI-generated question</string>
+    <string name="ai_scripture_note">This passage was chosen by AI from Prayer Helper\'s approved list. The words are from the Bible, never written by AI.</string>
+    <string name="ai_disclaimer">Parts of this session were written by AI and may not be perfect. Pray as you feel led.</string>
+    <string name="ai_title">AI prayers (optional)</string>
+    <string name="ai_unavailable">AI features are not part of this version of Prayer Helper. Everything else works fully without them.</string>
+    <string name="ai_intro">AI can write an opening prayer and a reflection question for each session, and choose your Scripture from Prayer Helper\'s approved list. It is off unless you turn it on. Prayer Helper works fully without it, and offline.</string>
+    <string name="ai_mode_off">Off: nothing is ever sent</string>
+    <string name="ai_mode_theme">Theme only: send the theme of my request and the session type</string>
+    <string name="ai_mode_request">Theme and request: also send the words of my prayer request</string>
+    <string name="ai_never_sent">Your journal, testimonies, reflections and name are never sent.</string>
+    <string name="ai_consent_title">Allow AI prayers?</string>
+    <string name="ai_consent_theme">To write a prayer, Prayer Helper will send the theme of your request (for example Healing and health) and which session you are in to an AI service through Prayer Helper\'s own server. The AI service processes it to write the text.</string>
+    <string name="ai_consent_request">To write a prayer, Prayer Helper will send the words of your current prayer request, its theme and which session you are in to an AI service through Prayer Helper\'s own server. The AI service processes it to write the text. Your request may be personal, so only choose this if you are comfortable with that.</string>
+    <string name="ai_consent_never">Your journal, testimonies, reflections and name are never sent. AI never writes or changes Bible text. You can turn this off at any time, and the prayers it writes are always labelled.</string>
+    <string name="ai_consent_allow">Allow</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>

@@ -1,5 +1,6 @@
 package app.prayerhelper.android.core.data.settings
 
+import app.prayerhelper.android.core.domain.AiMode
 import app.prayerhelper.android.core.domain.PrayerSchedule
 import app.prayerhelper.android.core.domain.SessionTimerSettings
 
@@ -29,6 +30,10 @@ data class UserSettings(
     /** Plan section 6.3: only takes effect when backup is encrypted or a direct transfer. */
     val includePrayerDataInBackup: Boolean = true,
     val onboardingComplete: Boolean = false,
+    /** The optional AI features (decision D13): off until the user turns them on. Never exported or backed up with consent. */
+    val aiMode: AiMode = AiMode.OFF,
+    /** A random number that lets the AI proxy limit requests per install. It identifies no person. */
+    val aiInstallId: String? = null,
     /** Ask for the phone's screen lock when the app is opened again after being away (Milestone 11). */
     val appLockEnabled: Boolean = false,
     /** Turn on Do Not Disturb while a session is on screen (decision D16, needs the user's permission). */

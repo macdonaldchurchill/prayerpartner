@@ -60,6 +60,17 @@ object DataModule {
     fun backupStatus(@ApplicationContext context: Context) = BackupStatusStore(context.noBackupFilesDir)
 
     /** Opened on first use (first launch copies it to the no-backup folder). */
+    /** The AI client exists only in an AI build (one made with an AI proxy address); otherwise there is none. */
+    @Provides @Singleton
+    fun aiSessions(@ApplicationContext context: Context, settings: SettingsRepository, resolver: SessionContentResolver) =
+        app.prayerhelper.android.ai.AiSessionService(
+            settings = settings,
+            resolver = resolver,
+            client = if (BuildConfig.AI_BUILD) app.prayerhelper.android.core.ai.AiClient(BuildConfig.AI_PROXY_URL) else null,
+            cacheFile = java.io.File(context.noBackupFilesDir, "ai/cache.json"),
+            appVersion = BuildConfig.VERSION_NAME,
+        )
+
     @Provides @Singleton
     fun dataTransfer(database: PrayerHelperDatabase, settings: SettingsRepository, time: TimeSource) =
         app.prayerhelper.android.core.data.export.DataTransfer(database, settings, time)

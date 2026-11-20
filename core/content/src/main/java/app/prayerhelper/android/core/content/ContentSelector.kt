@@ -69,6 +69,22 @@ class ContentSelector(private val library: ContentLibrary) {
         )
     }
 
+    /**
+     * The passages the AI may choose from for [session] on [day] (rule R19: Scripture only from the
+     * approved library). The curated pick for the day comes first, then the rest of the theme's pool.
+     */
+    fun candidates(day: LocalDate, theme: PrayerTheme, session: SessionType, limit: Int = 12): List<ScripturePassage> {
+        val d = day.toEpochDay()
+        val pool = if (session == SessionType.AFTERNOON) shortPools.getValue(theme) else mediumPools.getValue(theme)
+        val start = when (session) {
+            SessionType.EVENING -> d + pool.size / 2
+            else -> d
+        }
+        return (0 until minOf(limit, pool.size)).map { pool.at(start + it) }
+    }
+
+    fun passageById(id: String): ScripturePassage? = library.passages.firstOrNull { it.id == id }
+
     private fun pool(theme: PrayerTheme, length: PassageLength): List<ScripturePassage> {
         val items = library.passages
             .filter { it.length == length && (it.themes.isEmpty() || theme in it.themes) }

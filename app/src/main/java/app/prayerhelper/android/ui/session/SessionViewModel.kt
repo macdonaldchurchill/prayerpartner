@@ -40,6 +40,9 @@ data class SessionResult(
     val waterAfter: Double,
 )
 
+/** Which parts of the session were written or chosen by AI (they are labelled as such on screen). */
+enum class AiPart { PRAYER, SCRIPTURE, QUESTION }
+
 data class SessionState(
     val type: SessionType,
     val loading: Boolean = true,
@@ -59,6 +62,7 @@ data class SessionState(
     /** Set when the stillness timer had not finished (should not happen: the button is disabled). */
     val rejection: StageRejection? = null,
     val result: SessionResult? = null,
+    val aiParts: Set<AiPart> = emptySet(),
 ) {
     val stageNumber: Int get() = (stage?.ordinal ?: SessionStage.entries.size - 1) + 1
     val stillnessFinished: Boolean get() = stillnessElapsed >= stillnessRequired
@@ -80,6 +84,7 @@ class SessionViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val resolver: SessionContentResolver,
     private val reminders: ReminderScheduler,
+    private val ai: app.prayerhelper.android.ai.AiSessionService,
 ) : ViewModel() {
 
     private val type = SessionType.valueOf(requireNotNull(savedState.get<String>(ARG_TYPE)) { "Missing session type" })
@@ -124,6 +129,46 @@ class SessionViewModel @Inject constructor(
             stillnessElapsed = started.stillnessElapsed,
             personalLength = current.timers.personalPrayerFor(type),
         )
+    }
+
+    private var aiRequested = false
+
+    /**
+     * Asks for the optional AI prayer and question (only if the user allowed it). The session never waits
+     * for this: it is already showing curated content, and AI content replaces a part only if that part
+     * has not been shown yet. Failure or a rejected answer changes nothing.
+     */
+    suspend fun loadAi() {
+        val s = _state.value
+        val p = progress ?: return
+        val content = s.content ?: return
+        if (aiRequested || s.stage == null) return
+        aiRequested = true
+        val point = prayerPoints.active()
+        val result = ai.fetch(p.prayerDay, point?.theme ?: PrayerTheme.OTHER, type, point?.text)
+        val aiContent = (result as? app.prayerhelper.android.core.ai.AiResult.Success)?.content ?: return
+        val translation = settings.current().translation?.let { ScriptureTranslation.valueOf(it.name) } ?: ScriptureTranslation.WEB
+        val chosen = withContext(Dispatchers.IO) { resolver.passageById(aiContent.scriptureId, translation) } ?: return
+        lock.withLock {
+            val now = _state.value
+            val base = now.content ?: return@withLock
+            when (now.stage) {
+                SessionStage.OPENING_PRAYER -> _state.value = now.copy(
+                    content = base.copy(
+                        openingPrayer = aiContent.openingPrayer,
+                        scriptureIntro = chosen.first.intro,
+                        scripture = chosen.second,
+                        meditationPrompt = aiContent.reflectionPrompt,
+                    ),
+                    aiParts = setOf(AiPart.PRAYER, AiPart.SCRIPTURE, AiPart.QUESTION),
+                )
+                SessionStage.SCRIPTURE -> _state.value = now.copy(
+                    content = base.copy(scriptureIntro = chosen.first.intro, scripture = chosen.second, meditationPrompt = aiContent.reflectionPrompt),
+                    aiParts = setOf(AiPart.SCRIPTURE, AiPart.QUESTION),
+                )
+                else -> Unit
+            }
+        }
     }
 
     fun setReflection(text: String) {

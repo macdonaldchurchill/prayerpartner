@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 11 complete: the full Settings screen, the Journal, encrypted export and import, delete-all-data, an optional app lock using the phone's screen lock, optional Do Not Disturb during sessions, optional ambient sound, and a text size setting.
+**Status:** Milestone 12 built: the optional AI features (off by default, explicit consent, labelled, never sees your journal) with a reference proxy and safety checks. They are not switched on or deployed, and a normal build still has no network access. See `docs/AI_PROXY.md` and `docs/LEGAL_REVIEW_AI.md`.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)

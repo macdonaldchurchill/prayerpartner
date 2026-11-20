@@ -45,6 +45,7 @@ fun SettingsScreen(onOpenCloudPreview: () -> Unit) {
         TimersCard()
         TranslationCard()
         AudioCard()
+        AiCard()
         MotionSettingsCard()
         TextSizeCard()
         PrivacyCard()

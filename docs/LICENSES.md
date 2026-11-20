@@ -46,6 +46,9 @@ Both texts are bundled in one read-only SQLite file, `core/content/src/main/asse
 - **Changes:** cropped to the figure, with a soft oval and side fade so it blends into the sky; converted to WebP.
 - **Rights:** the owner supplied it for use in the app. **Before public release, confirm and record who created it and the licence that allows commercial use in an app.**
 
+## AI-written text
+AI-written prayers and questions (only in the optional AI edition, when the user opts in) are generated for each person, are always labelled "AI-generated", and are never Scripture. They are not part of the app's bundled content and need no licence entry; the provider's terms are covered in `docs/LEGAL_REVIEW_AI.md`.
+
 ## Ambient sound
 - `app/src/main/res/raw/ambient_loop.ogg`: a 24-second soft loop **made for Prayer Helper** by `tools/audio/make_ambient.py` from generated sine tones and filtered noise. It contains no third-party recording, so no third-party licence applies. It plays only if the user switches it on, during stillness and personal prayer.
 

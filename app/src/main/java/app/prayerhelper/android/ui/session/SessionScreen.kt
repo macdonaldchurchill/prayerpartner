@@ -73,7 +73,10 @@ fun SessionRoute(
 ) {
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(Unit) {
+        viewModel.load()
+        viewModel.loadAi() // optional; the session is already showing and never waits for it
+    }
     SessionAtmosphere(state)
 
     // One tick a second while a timer runs, measured against the real clock.
@@ -197,11 +200,12 @@ private fun Stage(
     }
 
     when (stage) {
-        SessionStage.OPENING_PRAYER -> TextCard(stringResource(R.string.prayer_label), content.openingPrayer)
+        SessionStage.OPENING_PRAYER -> TextCard(stringResource(if (AiPart.PRAYER in state.aiParts) R.string.ai_prayer_label else R.string.prayer_label), content.openingPrayer)
         SessionStage.SCRIPTURE -> {
             Text(content.scriptureIntro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
             PassageCard(content.scripture)
-            TextCard(null, content.meditationPrompt, italic = true)
+            if (AiPart.SCRIPTURE in state.aiParts) Text(stringResource(R.string.ai_scripture_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            TextCard(if (AiPart.QUESTION in state.aiParts) stringResource(R.string.ai_question_label) else null, content.meditationPrompt, italic = true)
         }
         SessionStage.PRAISE -> when (val p = content.praise) {
             is ResolvedPraise.PsalmText -> {
@@ -223,6 +227,9 @@ private fun Stage(
         TextButton(onClick = { if (speech.speaking) speech.stop() else speech.speak(spoken) }) {
             Text(stringResource(if (speech.speaking) R.string.action_stop_reading else R.string.action_read_aloud))
         }
+    }
+    if (state.aiParts.isNotEmpty()) {
+        Text(stringResource(R.string.ai_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
     }
     val canContinue = !state.busy && (stage != SessionStage.STILLNESS || state.stillnessFinished)
     Button(

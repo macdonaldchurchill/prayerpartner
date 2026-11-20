@@ -42,6 +42,19 @@ jobs:
       - name: Check Poppins is the only typeface
         run: scripts/check-typography.sh
 
+      - name: Check no API key or secret is in the APK or the source
+        run: scripts/check-no-secrets.py app/build/outputs/apk/debug/app-debug.apk .
+
+      - name: Check the AI proxy (reference server) tests
+        run: node --test server/ai-proxy/handler.test.js
+
+      - name: Check the optional AI edition adds only the INTERNET permission
+        run: |
+          ./gradlew --stacktrace :app:processDebugMainManifest -PaiProxyUrl=https://ai.example.org/ai
+          scripts/check-ai-manifest.sh app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml ai
+          ./gradlew --stacktrace :app:processDebugMainManifest
+          scripts/check-ai-manifest.sh app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml standard
+
       - name: Run unit tests (rules, data layer, backup policy, Poppins, all five tabs on Android 8.0 and 16)
         run: ./gradlew --stacktrace :core:domain:test testDebugUnitTest
 
