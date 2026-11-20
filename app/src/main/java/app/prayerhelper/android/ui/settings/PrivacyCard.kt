@@ -8,7 +8,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
+import app.prayerhelper.android.core.designsystem.PhAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -163,7 +163,7 @@ fun PrivacyCard() {
     val tooShort = stringResource(R.string.transfer_passphrase_short)
     when (step) {
         Step.NONE -> Unit
-        Step.EXPORT_PASSPHRASE -> AlertDialog(
+        Step.EXPORT_PASSPHRASE -> PhAlertDialog(
             onDismissRequest = ::close,
             title = { Text(stringResource(R.string.transfer_export)) },
             text = {
@@ -189,7 +189,7 @@ fun PrivacyCard() {
             dismissButton = { PhTextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
         )
         Step.IMPORT_PASSPHRASE -> {
-            AlertDialog(
+            PhAlertDialog(
                 onDismissRequest = ::close,
                 title = { Text(stringResource(R.string.transfer_import)) },
                 text = {
@@ -218,7 +218,7 @@ fun PrivacyCard() {
                 dismissButton = { PhTextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
             )
         }
-        Step.ERASE -> AlertDialog(
+        Step.ERASE -> PhAlertDialog(
             onDismissRequest = ::close,
             title = { Text(stringResource(R.string.erase_title)) },
             text = { Text(stringResource(R.string.erase_body)) },

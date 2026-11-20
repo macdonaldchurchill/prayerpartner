@@ -45,7 +45,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import app.prayerhelper.android.core.designsystem.PhAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -290,7 +290,7 @@ private fun Preferences(
 private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: (LocalTime) -> Unit) {
     val context = LocalContext.current
     val picker = rememberTimePickerState(initial.hour, initial.minute, DateFormat.is24HourFormat(context))
-    AlertDialog(
+    PhAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             PhTextButton(onClick = { onConfirm(LocalTime.of(picker.hour, picker.minute)) }) { Text(stringResource(R.string.action_ok)) }

@@ -45,7 +45,7 @@ fun ThemeChips(selected: PrayerTheme?, onSelect: (PrayerTheme) -> Unit, modifier
                 },
                 shape = androidx.compose.foundation.shape.CircleShape,
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
                     labelColor = MaterialTheme.colorScheme.onSurface,
                     selectedContainerColor = x.blueTint,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,

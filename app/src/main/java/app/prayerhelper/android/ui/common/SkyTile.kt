@@ -19,7 +19,7 @@ fun SkyTile(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
     val x = PrayerHelperTheme.extras
     PhCard(modifier) {
         Column(
-            Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(x.skyTop, x.skyBottom))).padding(horizontal = 16.dp, vertical = 20.dp),
+            Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(x.skyTop.copy(alpha = 0.92f), x.skyBottom.copy(alpha = 0.85f)))).padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = content,
         )

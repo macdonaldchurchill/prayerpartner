@@ -38,7 +38,13 @@ class MainActivity : ComponentActivity() {
             val textScale = userSettings.textScale
             val reduceMotion = userSettings.reducedMotion || app.prayerhelper.android.ui.cloud.motionReducedBySystem() || app.prayerhelper.android.ui.cloud.isLowRamDevice()
             val lock by AppLock.state.collectAsState()
+            // Android has no "reduce transparency" switch; the phone's High contrast text setting is the closest cue,
+            // and it turns every glass surface solid.
+            val solidGlass = androidx.compose.runtime.remember {
+                runCatching { android.provider.Settings.Secure.getInt(contentResolver, "high_text_contrast_enabled", 0) == 1 }.getOrDefault(false)
+            }
             PrayerHelperTheme(reducedMotion = reduceMotion) {
+              CompositionLocalProvider(app.prayerhelper.android.core.designsystem.LocalGlassOpaque provides solidGlass) {
                 // The user's own text size is applied on top of the phone's font size.
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
@@ -48,6 +54,7 @@ class MainActivity : ComponentActivity() {
                         AppLock.State.OPEN -> PrayerHelperApp()
                     }
                 }
+              }
             }
         }
     }

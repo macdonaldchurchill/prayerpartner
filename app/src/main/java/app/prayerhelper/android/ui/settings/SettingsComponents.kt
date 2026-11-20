@@ -12,6 +12,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import app.prayerhelper.android.core.designsystem.PhSwitch
+import app.prayerhelper.android.core.designsystem.PhGlass
+import app.prayerhelper.android.core.designsystem.phGlass
 import androidx.compose.ui.graphics.Color
 import app.prayerhelper.android.core.designsystem.LocalReducedMotion
 import app.prayerhelper.android.core.designsystem.PhIcons
@@ -24,7 +28,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
+import app.prayerhelper.android.core.designsystem.PhAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -61,31 +65,16 @@ fun SettingsSection(title: String, content: @Composable () -> Unit) {
  */
 @Composable
 fun SettingSwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-            .toggleable(value = checked, onValueChange = onChange, role = Role.Switch)
+            .toggleable(value = checked, onValueChange = { haptic.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff); onChange(it) }, role = Role.Switch)
             .testTag(tag),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            // A check in the thumb says "on" without relying on colour alone.
-            thumbContent = if (checked) {
-                { Icon(PhIcons.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
-            } else null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedThumbColor = MaterialTheme.colorScheme.surface,
-                checkedIconColor = MaterialTheme.colorScheme.primary,
-                checkedBorderColor = Color.Transparent,
-                uncheckedTrackColor = PrayerHelperTheme.extras.switchOff,
-                uncheckedThumbColor = MaterialTheme.colorScheme.surface,
-                uncheckedBorderColor = Color.Transparent,
-            ),
-        )
+        PhSwitch(checked)
     }
 }
 
@@ -99,7 +88,7 @@ fun TimePickerDialog(title: String, initial: LocalTime, error: String?, onDismis
         initialMinute = initial.minute,
         is24Hour = android.text.format.DateFormat.is24HourFormat(context),
     )
-    AlertDialog(
+    PhAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -121,13 +110,13 @@ fun TimePickerDialog(title: String, initial: LocalTime, error: String?, onDismis
 fun SelectableRow(label: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
     val reduced = LocalReducedMotion.current
     val x = PrayerHelperTheme.extras
-    val container by animateColorAsState(if (selected) x.blueTint else MaterialTheme.colorScheme.surface, phTween(PhMotion.Standard, reduced = reduced), label = "row")
-    val border by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else x.hairline, phTween(PhMotion.Standard, reduced = reduced), label = "rowBorder")
+    val tint by animateColorAsState(if (selected) x.blueTint else MaterialTheme.colorScheme.surface, phTween(PhMotion.Standard, reduced = reduced), label = "row")
+    val rim by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else x.silver, phTween(PhMotion.Standard, reduced = reduced), label = "rowBorder")
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = container,
-        border = BorderStroke(1.dp, border),
-        modifier = Modifier.fillMaxWidth().selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth().phGlass(radius = 20.dp, level = PhGlass.Content, tint = tint, rim = rim)
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
     ) {
         Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = selected, onClick = null)

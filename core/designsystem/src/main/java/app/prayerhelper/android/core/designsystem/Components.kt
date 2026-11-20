@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -82,36 +88,39 @@ fun Modifier.phPress(source: MutableInteractionSource, pressedScale: Float = 0.9
 }
 
 /**
- * The basic container: white, 24dp corners, a one-pixel silver border and no shadow. With [onClick] it
- * is one tappable control that settles slightly when pressed.
+ * The basic container: frosted glass (see [phGlass]) with 24dp corners, a luminous rim and a soft floating
+ * shadow. [glass] picks how see-through it is; use [PhGlass.Scripture] for anything long to read. A [containerColor]
+ * tints the glass (answered prayers use gold); [border] colours its edge. With [onClick] it is one tappable
+ * control that settles slightly when pressed.
  */
 @Composable
 fun PhCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    border: Color = PrayerHelperTheme.extras.hairline,
+    containerColor: Color = Color.Unspecified,
+    border: Color = Color.Unspecified,
+    glass: PhGlass = PhGlass.Content,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
+    val glassModifier = Modifier.phGlass(radius = 24.dp, level = glass, tint = containerColor, rim = border)
     if (onClick == null) {
-        Surface(modifier, shape = shape, color = containerColor, border = BorderStroke(1.dp, border)) {
+        Surface(modifier.then(glassModifier), shape = shape, color = Color.Transparent) {
             Column(content = content)
         }
     } else {
         val source = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            modifier = modifier.phPress(source, 0.98f),
+            modifier = modifier.phPress(source, 0.98f).then(glassModifier),
             shape = shape,
-            color = containerColor,
-            border = BorderStroke(1.dp, border),
+            color = Color.Transparent,
             interactionSource = source,
         ) { Column(content = content) }
     }
 }
 
-/** The main action: a solid blue pill, at least 52dp tall. */
+/** The main action: a glossy blue pill, at least 52dp tall. Disabled, it becomes quiet silver glass. */
 @Composable
 fun PhButton(
     onClick: () -> Unit,
@@ -120,15 +129,16 @@ fun PhButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
+    val glossy = if (enabled) Modifier.phGloss(source) else Modifier.phGlass(radius = null, level = PhGlass.Floating)
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp).phPress(source),
+        modifier = modifier.heightIn(min = 52.dp).phPress(source).then(glossy),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = PrayerHelperTheme.extras.silverSurface,
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
@@ -137,7 +147,7 @@ fun PhButton(
     )
 }
 
-/** A quieter action: a silver pill with dark text. */
+/** A quieter action: a frosted glass pill with dark text. */
 @Composable
 fun PhSecondaryButton(
     onClick: () -> Unit,
@@ -148,13 +158,13 @@ fun PhSecondaryButton(
     val source = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp).phPress(source),
+        modifier = modifier.heightIn(min = 52.dp).phPress(source).phGlass(radius = null, level = PhGlass.Floating),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = PrayerHelperTheme.extras.silverSurface,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = PrayerHelperTheme.extras.silverSurface,
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
@@ -193,7 +203,7 @@ fun PhBadge(text: String, tone: PhTone = PhTone.Silver, modifier: Modifier = Mod
         PhTone.Gold -> x.goldTint to x.goldText
         PhTone.Silver -> x.silverSurface to MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Box(modifier.clip(CircleShape).background(bg).padding(horizontal = 12.dp, vertical = 4.dp)) {
+    Box(modifier.clip(CircleShape).background(bg).border(1.dp, fg.copy(alpha = 0.14f), CircleShape).padding(horizontal = 12.dp, vertical = 4.dp)) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = fg)
     }
 }
@@ -211,9 +221,11 @@ fun PhSegmented(
     tags: List<String> = emptyList(),
 ) {
     val reduced = LocalReducedMotion.current
+    val haptic = LocalHapticFeedback.current
     val x = PrayerHelperTheme.extras
     BoxWithConstraints(
-        modifier.fillMaxWidth().clip(CircleShape).background(x.silverSurface).padding(4.dp),
+        modifier.fillMaxWidth().clip(CircleShape).background(x.silverSurface.copy(alpha = 0.85f))
+            .border(1.dp, x.hairline, CircleShape).padding(4.dp),
     ) {
         val segment = maxWidth / options.size
         val thumbOffset by animateDpAsState(
@@ -223,7 +235,7 @@ fun PhSegmented(
         )
         Box(
             Modifier.offset(x = thumbOffset).width(segment).height(44.dp)
-                .clip(CircleShape).background(MaterialTheme.colorScheme.surface),
+                .phGlass(radius = null, level = PhGlass.Floating),
         )
         Row(Modifier.selectableGroup()) {
             options.forEachIndexed { index, label ->
@@ -235,7 +247,7 @@ fun PhSegmented(
                 )
                 Box(
                     Modifier.width(segment).height(44.dp)
-                        .selectable(selected = selected, onClick = { onSelect(index) }, role = Role.RadioButton)
+                        .selectable(selected = selected, onClick = { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); onSelect(index) }, role = Role.RadioButton)
                         .then(tags.getOrNull(index)?.let { Modifier.testTag(it) } ?: Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -247,53 +259,90 @@ fun PhSegmented(
 }
 
 /**
- * A circular progress ring that sweeps smoothly to its value, with [content] in the middle.
- * It is decoration for a value the screen also states in words ([description] is read by TalkBack).
+ * A glass progress ring: a frosted track, a blue arc that sweeps smoothly with a soft glow and a bright
+ * head, and (with [complete]) a gold finish. It decorates a value the screen also states in words
+ * ([description] is read by TalkBack). Still when reduced motion is on.
  */
 @Composable
 fun PhProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
     size: Dp = 220.dp,
-    stroke: Dp = 10.dp,
+    stroke: Dp = 12.dp,
     description: String = "",
+    complete: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
     val reduced = LocalReducedMotion.current
+    val x = PrayerHelperTheme.extras
     val animated by animateFloatAsState(
         progress.coerceIn(0f, 1f),
         phTween(PhMotion.Slow, reduced = reduced),
         label = "ring",
     )
-    val track = PrayerHelperTheme.extras.silverSurface
-    val color = MaterialTheme.colorScheme.primary
+    val finish by animateFloatAsState(if (complete) 1f else 0f, phTween(PhMotion.Slow, reduced = reduced), label = "ringGold")
+    val track = x.silverSurface
+    val rim = x.hairline
+    val blue = MaterialTheme.colorScheme.primary
+    val blueLight = lerp(blue, Color.White, 0.35f)
+    val gold = x.gold
+    val goldLight = lerp(x.gold, Color.White, 0.45f)
     val width = with(LocalDensity.current) { stroke.toPx() }
     Box(
         modifier.size(size).semantics { if (description.isNotEmpty()) contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(size)) {
-            val inset = width / 2
-            val arc = Size(this.size.width - width, this.size.height - width)
-            drawArc(track, 0f, 360f, false, Offset(inset, inset), arc, style = Stroke(width, cap = StrokeCap.Round))
-            if (animated > 0f) drawArc(color, -90f, 360f * animated, false, Offset(inset, inset), arc, style = Stroke(width, cap = StrokeCap.Round))
+            val inset = width * 0.9f
+            val arc = Size(this.size.width - 2 * inset, this.size.height - 2 * inset)
+            val tl = Offset(inset, inset)
+            // The frosted track, with a pale edge so it reads as a groove of glass.
+            drawArc(rim, 0f, 360f, false, tl, arc, style = Stroke(width + 2f, cap = StrokeCap.Round))
+            drawArc(track, 0f, 360f, false, tl, arc, style = Stroke(width, cap = StrokeCap.Round))
+            drawArc(Color.White.copy(alpha = 0.55f), 200f, 110f, false, Offset(tl.x + 1.5f, tl.y + 1.5f), Size(arc.width - 3f, arc.height - 3f), style = Stroke(2f, cap = StrokeCap.Round))
+            if (animated > 0f) {
+                val sweep = 360f * animated
+                val c = lerp(blue, gold, finish)
+                val cl = lerp(blueLight, goldLight, finish)
+                // Glow, then the arc itself with a lit leading edge.
+                drawArc(c.copy(alpha = 0.16f), -90f, sweep, false, Offset(tl.x - width * 0.5f, tl.y - width * 0.5f), Size(arc.width + width, arc.height + width), style = Stroke(width * 2f, cap = StrokeCap.Round))
+                drawArc(c, -90f, sweep, false, tl, arc, style = Stroke(width, cap = StrokeCap.Round))
+                drawArc(cl.copy(alpha = 0.55f), -90f, sweep, false, Offset(tl.x, tl.y - width * 0.18f), Size(arc.width, arc.height), style = Stroke(width * 0.28f, cap = StrokeCap.Round))
+                val angle = Math.toRadians((-90f + sweep).toDouble())
+                val r = arc.width / 2f
+                val head = Offset(center.x + (r * Math.cos(angle)).toFloat(), center.y + (r * Math.sin(angle)).toFloat())
+                drawCircle(Color.White.copy(alpha = 0.9f), width * 0.22f, head)
+            }
         }
         content()
     }
 }
 
-/** While something loads: a soft silver card that gently breathes (still when reduced motion is on). */
+/** While something loads: a frosted placeholder with a slow sheen passing over it (still when reduced motion is on). */
 @Composable
 fun PhSkeleton(modifier: Modifier = Modifier, height: Dp = 96.dp) {
     val reduced = LocalReducedMotion.current
-    val alpha = if (reduced) 1f else {
+    val sweep = if (reduced) 0.5f else {
         val t = rememberInfiniteTransition(label = "skeleton")
-        val a by t.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1100, easing = PhMotion.Settle), RepeatMode.Reverse), label = "alpha")
+        val a by t.animateFloat(-0.3f, 1.3f, infiniteRepeatable(tween(1600, easing = PhMotion.Settle), RepeatMode.Restart), label = "sheen")
         a
     }
     Box(
-        modifier.fillMaxWidth().height(height).graphicsLayer { this.alpha = alpha }
-            .clip(MaterialTheme.shapes.large).background(PrayerHelperTheme.extras.silverSurface),
+        modifier.fillMaxWidth().height(height)
+            .clip(MaterialTheme.shapes.large)
+            .background(PrayerHelperTheme.extras.silverSurface)
+            .drawBehind {
+                if (!reduced) {
+                    val w = size.width
+                    drawRect(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
+                            startX = w * (sweep - 0.25f), endX = w * (sweep + 0.25f),
+                        ),
+                    )
+                }
+            }
+            .border(1.dp, PrayerHelperTheme.extras.hairline, MaterialTheme.shapes.large),
     )
 }
 
@@ -313,7 +362,7 @@ fun PhEmptyState(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(64.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint),
+                Modifier.size(64.dp).phGlass(radius = null, level = PhGlass.Floating, tint = PrayerHelperTheme.extras.blueTint),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) }
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -323,7 +372,7 @@ fun PhEmptyState(
     }
 }
 
-/** A round icon-style button for steppers (plus and minus): 48dp, silver, settles when pressed. */
+/** A round floating glass button for steppers (plus and minus): 48dp, settles when pressed. */
 @Composable
 fun PhRoundButton(
     onClick: () -> Unit,
@@ -335,11 +384,13 @@ fun PhRoundButton(
     val source = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.size(48.dp).phPress(source, 0.92f).semantics { this.contentDescription = contentDescription },
+        modifier = modifier.size(48.dp).phPress(source, 0.92f).phGlass(radius = null, level = PhGlass.Floating)
+            .semantics { this.contentDescription = contentDescription },
         enabled = enabled,
         shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
-        border = BorderStroke(1.dp, PrayerHelperTheme.extras.silver),
+        border = null,
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.Transparent),
         interactionSource = source,
     ) { content() }
 }

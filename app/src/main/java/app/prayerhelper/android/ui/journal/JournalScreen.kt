@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import app.prayerhelper.android.core.designsystem.PhAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -125,7 +125,7 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
         PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
     }
     editing?.let { entry ->
-        AlertDialog(
+        PhAlertDialog(
             onDismissRequest = { editing = null },
             title = { Text(stringResource(R.string.journal_edit)) },
             text = {
@@ -148,7 +148,7 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
         )
     }
     deleting?.let { entry ->
-        AlertDialog(
+        PhAlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.journal_delete_title)) },
             text = { Text(stringResource(R.string.journal_delete_body)) },
