@@ -92,7 +92,7 @@ fun SessionRoute(
     SessionScreen(
         state = state,
         onReflection = viewModel::setReflection,
-        onToggleTimer = viewModel::toggleTimer,
+        onToggleTimer = { scope.launch { viewModel.toggleTimer() } },
         onContinue = { scope.launch { viewModel.continueStage() } },
         onLeave = { scope.launch { viewModel.pauseAndSave(); onLeave() } },
         onDone = onDone,

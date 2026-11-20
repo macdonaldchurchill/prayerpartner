@@ -2,7 +2,6 @@ package app.prayerhelper.android.ui.session
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.core.content.ResolvedSession
 import app.prayerhelper.android.core.content.ScriptureTranslation
 import app.prayerhelper.android.core.content.SessionContentResolver
@@ -27,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -130,13 +128,13 @@ class SessionViewModel @Inject constructor(
     }
 
     /** Start or pause the timer of the current stage (stillness, or the optional personal-prayer timer). */
-    fun toggleTimer() {
+    suspend fun toggleTimer() {
         val s = _state.value
         when (s.stage) {
             SessionStage.STILLNESS -> {
                 if (s.stillnessFinished) return
                 _state.value = s.copy(stillnessRunning = !s.stillnessRunning)
-                if (s.stillnessRunning) viewModelScope.launch { saveStillness() }
+                if (s.stillnessRunning) saveStillness() // paused: keep the time
             }
             SessionStage.PERSONAL_PRAYER -> {
                 if (s.personalElapsed >= s.personalLength) return
