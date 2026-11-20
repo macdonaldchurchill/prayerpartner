@@ -525,7 +525,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Acceptance:** every reference resolves in both translations; repeat avoidance verified in a simulated 90-day run.
 - **You review:** a content review document.
 
-**M6 — Guided session**
+**M6 — Guided session** *(done: Prayer tab hub, six-stage session, required stillness timer with pause, optional personal-prayer timer, reflection saved to the journal, saved progress and resume, award at thanksgiving with the cloud filling, read aloud with the phone's voice, test-build "Short timers" switch in Settings. CE-21 to CE-23 run in the app code with real stored data. Not yet tried on a phone.)*
 - **Build:** six stages, the required stillness timer, resuming after the app is killed, the reflection box, awarding at thanksgiving, completion animation, TTS.
 - **Acceptance:** CE-21 to CE-23 work in the real app; a debug "short timers" toggle makes quick testing possible.
 

@@ -66,6 +66,9 @@ class NavigationInstrumentedTest {
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     private fun waitForHome() = composeRule.waitUntilAtLeastOneExists(hasTestTag(REQUEST_CARD_TAG), 10_000)
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    private fun waitForSessionHub() = composeRule.waitUntilAtLeastOneExists(hasTestTag("hub_MORNING"), 10_000)
+
     @After fun close() = scenario.close()
 
     private fun text(resId: Int, vararg args: Any) = context.getString(resId, *args)
@@ -158,6 +161,7 @@ class NavigationInstrumentedTest {
         TopLevelDestination.entries.forEach { destination ->
             composeRule.onNodeWithTag(AppTestTags.tab(destination)).performClick()
             composeRule.waitForIdle()
+            if (destination == TopLevelDestination.PRAYER) waitForSessionHub() // the hub loads from the database
             val textNodes = composeRule
                 .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
                 .fetchSemanticsNodes()

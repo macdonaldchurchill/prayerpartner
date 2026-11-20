@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 5 complete: the World English Bible and Berean Standard Bible are bundled for offline reading, with the launch content library (awaiting your review) and the rules that choose each session's Scripture, Psalms and prayers. Content review document: `docs/content/CONTENT_REVIEW.md`. The guided session screens that use it arrive in Milestone 6.
+**Status:** Milestone 6 complete: the guided prayer session (six stages, stillness timer, reflection, resume, read aloud) and the Prayer tab. Reminders arrive in Milestone 7. Test builds have a "Short timers" switch in Settings (5-second timers) for trying a whole session quickly.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)
