@@ -543,7 +543,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **M12 — AI proxy and content** (D12, D13). Includes the legal review (section 7.3) and a CI check that no API key is present in the APK. *(Built and tested, not deployed and not switched on: the app side of the optional AI features, a provider-neutral reference proxy, the consent screen, labels, safety filters and CI checks. See `docs/AI_PROXY.md`. The legal review is **not done**: `docs/LEGAL_REVIEW_AI.md` is the brief for counsel and a release gate. The host, provider and key are for the owner to choose. A normal build keeps no INTERNET permission; the AI edition is built only with `-PaiProxyUrl`.)*
 
 ### Release
-- **M13 — Release readiness:** privacy policy, Data safety answers, target audience, signing (release keys never stored in the repository), closed testing track with testers, and a device matrix that includes a Tecno, Infinix or itel phone. The release can follow Phase 1 or Phase 2; that is your call nearer the time.
+- **M13 — Release readiness** *(preparation done; publishing is blocked on items only the owner can complete: see `docs/release/RELEASE_CHECKLIST.md`. Built: signed-release configuration read from the environment, a manual signed-release workflow, a CI check of the unsigned release bundle, the privacy policy, the Data safety answers, the store listing and the release checklist.)* privacy policy, Data safety answers, target audience, signing (release keys never stored in the repository), closed testing track with testers, and a device matrix that includes a Tecno, Infinix or itel phone. The release can follow Phase 1 or Phase 2; that is your call nearer the time.
 
 ---
 

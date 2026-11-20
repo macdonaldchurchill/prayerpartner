@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 12 built: the optional AI features (off by default, explicit consent, labelled, never sees your journal) with a reference proxy and safety checks. They are not switched on or deployed, and a normal build still has no network access. See `docs/AI_PROXY.md` and `docs/LEGAL_REVIEW_AI.md`.
+**Status:** Milestone 13 (release preparation) done: release build and signing configuration, privacy policy, Data safety answers, store listing and release checklist are in `docs/release/`. Publishing is waiting on the owner-only items listed there (upload key, public privacy-policy address, artwork rights, Play account and closed testing, real-device testing). The release is the standard edition (no AI, no network).
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)

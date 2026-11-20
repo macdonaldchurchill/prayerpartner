@@ -1,0 +1,84 @@
+# Builds the SIGNED release bundle (.aab, for Google Play) and APK of the standard edition.
+# Run by hand (Actions > Release build > Run workflow). It needs four repository secrets, which are
+# never stored in the code: RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS,
+# RELEASE_KEY_PASSWORD. See docs/release/RELEASE_CHECKLIST.md. It never builds the AI edition.
+name: Release build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Signed release bundle (standard edition)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Check the signing secrets exist
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE STORE_PASSWORD ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::A release signing secret is missing. Add all four secrets first (docs/release/RELEASE_CHECKLIST.md)."
+              exit 1
+            fi
+          done
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore the upload keystore (outside the repository)
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build the signed release bundle and APK
+        env:
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --stacktrace bundleRelease assembleRelease
+
+      - name: Check the release APK (signed, no network, no secrets, Poppins)
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
+          scripts/check-no-secrets.py app/build/outputs/apk/release/app-release.apk .
+          scripts/check-typography.sh
+
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Upload the release bundle for Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerHelper-release-bundle-${{ github.run_number }}
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload the signed release APK (for testing on a phone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerHelper-release-apk-${{ github.run_number }}
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error

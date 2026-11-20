@@ -27,7 +27,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber
-        versionName = "0.13.0-m12"
+        versionName = "1.0.0-rc1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "AI_BUILD", (aiProxyUrl != null).toString())
         buildConfigField("String", "AI_PROXY_URL", "\"${aiProxyUrl.orEmpty()}\"")
@@ -46,6 +46,18 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Release (upload) signing. The keystore and its passwords are NEVER stored in this repository:
+        // they come from the environment (the release workflow reads them from GitHub Secrets).
+        // Without them the release build is simply left unsigned, and is never signed with the debug key.
+        val releaseKeystore = System.getenv("RELEASE_KEYSTORE_FILE")
+        if (!releaseKeystore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -53,6 +65,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            // Signed only when the release keys are supplied (see above); otherwise unsigned.
+            signingConfig = signingConfigs.findByName("release")
+            // Code shrinking is left off for version 1: the app is well under the 30 MB target and a shrunk
+            // build cannot be proven safe without testing on real phones (docs/release/RELEASE_CHECKLIST.md).
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -136,4 +152,16 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// The AI edition is never a release build (Milestone 13): releasing it needs the legal review first.
+tasks.configureEach {
+    if (name.contains("Release") && (name.startsWith("assemble") || name.startsWith("bundle") || name.startsWith("package"))) {
+        doFirst {
+            check(aiProxyUrl == null) {
+                "A release build cannot be made with -PaiProxyUrl. The AI edition is not approved for release " +
+                    "(see docs/LEGAL_REVIEW_AI.md)."
+            }
+        }
+    }
 }

@@ -48,12 +48,14 @@ jobs:
       - name: Check the AI proxy (reference server) tests
         run: node --test server/ai-proxy/handler.test.js
 
-      - name: Check the optional AI edition adds only the INTERNET permission
+      - name: Build the release bundle and APK (unsigned) and check them
         run: |
-          ./gradlew --stacktrace :app:processDebugMainManifest -PaiProxyUrl=https://ai.example.org/ai
-          scripts/check-ai-manifest.sh app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml ai
-          ./gradlew --stacktrace :app:processDebugMainManifest
-          scripts/check-ai-manifest.sh app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml standard
+          ./gradlew --stacktrace assembleRelease bundleRelease
+          scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release-unsigned.apk
+          scripts/check-no-secrets.py app/build/outputs/apk/release/app-release-unsigned.apk .
+          size=$(stat -c %s app/build/outputs/bundle/release/app-release.aab)
+          echo "Release bundle size: $size bytes"
+          test "$size" -lt 31457280 || { echo "::error::The bundle is over the 30 MB target"; exit 1; }
 
       - name: Run unit tests (rules, data layer, backup policy, Poppins, all five tabs on Android 8.0 and 16)
         run: ./gradlew --stacktrace :core:domain:test testDebugUnitTest
