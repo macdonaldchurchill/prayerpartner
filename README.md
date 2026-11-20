@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 10 complete: the cloud scene shifts gently in layers as you tilt the phone (off with Reduce motion, the phone's own setting, entry-level phones, or the Tilt effect switch), with a ready place for commissioned artwork (`docs/ART_LAYERS.md`).
+**Status:** Milestone 11 complete: the full Settings screen, the Journal, encrypted export and import, delete-all-data, an optional app lock using the phone's screen lock, optional Do Not Disturb during sessions, optional ambient sound, and a text size setting.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)

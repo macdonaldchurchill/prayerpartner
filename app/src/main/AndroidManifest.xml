@@ -16,6 +16,8 @@
 
     <!-- Gentle prayer reminders (Milestone 7): shown on Android 13+ only with the user's permission. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional Do Not Disturb during a session: the user grants this in Android settings. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Set the reminders again after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Exact reminder times on Android 12+. The user can switch it off; reminders then arrive within ten minutes. -->

@@ -35,6 +35,8 @@ import app.prayerhelper.android.ui.history.HistoryRoute
 import app.prayerhelper.android.ui.journey.CloseJourneyRoute
 import app.prayerhelper.android.ui.journey.JourneyRoute
 import app.prayerhelper.android.ui.journey.TestimonyRoute
+import app.prayerhelper.android.ui.journal.JournalRoute
+import app.prayerhelper.android.ui.settings.SettingsScreen
 import app.prayerhelper.android.ui.session.PrayerHubRoute
 import app.prayerhelper.android.ui.session.SessionRoute
 import androidx.navigation.NavType
@@ -57,6 +59,7 @@ private const val SESSION_ROUTE = "session/{type}"
 private const val ANSWER_ROUTE = "journey/answer"
 private const val CLOSE_ROUTE = "journey/close"
 private const val HISTORY_DETAIL_ROUTE = "history/{id}"
+private const val JOURNAL_ROUTE = "journal"
 
 /** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
@@ -113,8 +116,10 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                     onAnswered = { navController.navigate(ANSWER_ROUTE) },
                     onClose = { navController.navigate(CLOSE_ROUTE) },
                     onCreate = { navController.navigate(EDIT_REQUEST_ROUTE) },
+                    onJournal = { navController.navigate(JOURNAL_ROUTE) },
                 )
             }
+            composable(JOURNAL_ROUTE) { JournalRoute(onBack = { navController.popBackStack() }) }
             composable(ANSWER_ROUTE) {
                 TestimonyRoute(
                     onBack = { navController.popBackStack() },
@@ -133,10 +138,8 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
             composable(HISTORY_DETAIL_ROUTE, arguments = listOf(navArgument(ARG_ID) { type = NavType.LongType })) {
                 HistoryDetailRoute(onBack = { navController.popBackStack() })
             }
-            TopLevelDestination.entries.filter { it !in setOf(TopLevelDestination.HOME, TopLevelDestination.PRAYER, TopLevelDestination.JOURNEY, TopLevelDestination.HISTORY) }.forEach { destination ->
-                composable(destination.route) {
-                    PlaceholderScreen(destination, onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
-                }
+            composable(TopLevelDestination.SETTINGS.route) {
+                SettingsScreen(onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
             }
             if (BuildConfig.DEBUG) composable(CLOUD_PREVIEW_ROUTE) { CloudPreviewScreen() }
             composable(EDIT_REQUEST_ROUTE) { PrayerPointEditorRoute(onDone = { navController.popBackStack() }) }

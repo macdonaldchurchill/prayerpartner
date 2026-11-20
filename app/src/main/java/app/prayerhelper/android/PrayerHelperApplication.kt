@@ -28,6 +28,8 @@ class PrayerHelperApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // If the app was closed in the middle of a session with Do Not Disturb on, put it back.
+        runCatching { app.prayerhelper.android.dnd.DoNotDisturb(this).restore() }
         applicationScope.launch {
             dataStartup.run()
             // Set the reminders now, and again whenever the request or the schedule changes.

@@ -74,6 +74,7 @@ fun SessionRoute(
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { viewModel.load() }
+    SessionAtmosphere(state)
 
     // One tick a second while a timer runs, measured against the real clock.
     LaunchedEffect(state.timerRunning) {
@@ -388,4 +389,33 @@ private fun Result(state: SessionState, result: SessionResult, onDone: () -> Uni
         }
         Button(onClick = onDone, Modifier.fillMaxWidth().testTag(SESSION_DONE_TAG)) { Text(stringResource(R.string.result_back_home)) }
     }
+}
+
+/** Whether the ambient sound should play: switched on, in a quiet stage, and the screen is showing. */
+fun shouldPlayAmbient(enabled: Boolean, stage: SessionStage?, onScreen: Boolean): Boolean =
+    enabled && onScreen && (stage == SessionStage.STILLNESS || stage == SessionStage.PERSONAL_PRAYER)
+
+/**
+ * The optional extras around a session: ambient sound during stillness and personal prayer, and
+ * Do Not Disturb while the session is open. Both stop as soon as the screen is left.
+ */
+@Composable
+private fun SessionAtmosphere(state: SessionState) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val settings by remember(context) {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, app.prayerhelper.android.di.DataEntryPoint::class.java).settings().settings
+    }.collectAsState(initial = app.prayerhelper.android.core.data.settings.UserSettings())
+    var onScreen by remember { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onScreen = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { onScreen = false }
+    val ambient = remember(context) { app.prayerhelper.android.audio.MediaAmbientPlayer(context) }
+    val dnd = remember(context) { app.prayerhelper.android.dnd.DoNotDisturb(context) }
+    LaunchedEffect(settings.ambientSoundEnabled, settings.ambientVolume, state.stage, onScreen) {
+        if (shouldPlayAmbient(settings.ambientSoundEnabled, state.stage, onScreen)) ambient.start(settings.ambientVolume) else ambient.stop()
+    }
+    val inSession = state.stage != null && state.result == null
+    LaunchedEffect(settings.dndDuringSessions, inSession, onScreen) {
+        if (settings.dndDuringSessions && inSession && onScreen) dnd.enter() else dnd.restore()
+    }
+    DisposableEffect(Unit) { onDispose { ambient.stop(); dnd.restore() } }
 }

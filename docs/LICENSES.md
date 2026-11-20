@@ -46,6 +46,9 @@ Both texts are bundled in one read-only SQLite file, `core/content/src/main/asse
 - **Changes:** cropped to the figure, with a soft oval and side fade so it blends into the sky; converted to WebP.
 - **Rights:** the owner supplied it for use in the app. **Before public release, confirm and record who created it and the licence that allows commercial use in an app.**
 
+## Ambient sound
+- `app/src/main/res/raw/ambient_loop.ogg`: a 24-second soft loop **made for Prayer Helper** by `tools/audio/make_ambient.py` from generated sine tones and filtered noise. It contains no third-party recording, so no third-party licence applies. It plays only if the user switches it on, during stillness and personal prayer.
+
 ## Hymns and audio
 ### Traditional hymns (praise stage)
 23 traditional Christian hymns, listed with author and year in [`docs/content/CONTENT_REVIEW.md`](content/CONTENT_REVIEW.md). All were written between 1561 and 1897 (translations by Catherine Winkworth, 1858 and 1863, and Peter Williams, 1771). Opening stanzas and refrains are stored in `library.json`. Praise alternates between these hymns and the Psalms.

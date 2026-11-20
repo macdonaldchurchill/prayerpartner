@@ -61,6 +61,10 @@ object DataModule {
 
     /** Opened on first use (first launch copies it to the no-backup folder). */
     @Provides @Singleton
+    fun dataTransfer(database: PrayerHelperDatabase, settings: SettingsRepository, time: TimeSource) =
+        app.prayerhelper.android.core.data.export.DataTransfer(database, settings, time)
+
+    @Provides @Singleton
     fun bible(@ApplicationContext context: Context): BibleDatabase = BibleDatabase.open(context)
 
     @Provides @Singleton
@@ -85,4 +89,5 @@ interface DataEntryPoint {
     fun health(): DatabaseHealth
     fun backupStatus(): BackupStatusStore
     fun reminders(): ReminderScheduler
+    fun dataTransfer(): app.prayerhelper.android.core.data.export.DataTransfer
 }

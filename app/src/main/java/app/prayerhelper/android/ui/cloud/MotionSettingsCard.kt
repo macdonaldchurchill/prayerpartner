@@ -43,12 +43,12 @@ fun MotionSettingsCard() {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            SwitchRow(
+            app.prayerhelper.android.ui.settings.SettingSwitchRow(
                 label = stringResource(R.string.motion_reduce),
                 checked = current.reducedMotion,
                 tag = REDUCE_MOTION_SWITCH_TAG,
             ) { scope.launch { settings.setReducedMotion(it) } }
-            SwitchRow(
+            app.prayerhelper.android.ui.settings.SettingSwitchRow(
                 label = stringResource(R.string.motion_effects),
                 checked = current.motionEffectsEnabled,
                 tag = MOTION_EFFECTS_SWITCH_TAG,
@@ -58,10 +58,3 @@ fun MotionSettingsCard() {
     }
 }
 
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))
-    }
-}

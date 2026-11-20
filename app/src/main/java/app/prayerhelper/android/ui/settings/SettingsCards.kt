@@ -1,0 +1,247 @@
+package app.prayerhelper.android.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.prayerhelper.android.BuildConfig
+import app.prayerhelper.android.R
+import app.prayerhelper.android.core.data.settings.BibleTranslation
+import app.prayerhelper.android.core.data.settings.UserSettings
+import app.prayerhelper.android.core.domain.PrayerSchedule
+import app.prayerhelper.android.core.domain.SessionTimerSettings
+import app.prayerhelper.android.core.domain.SessionType
+import app.prayerhelper.android.di.DataEntryPoint
+import app.prayerhelper.android.ui.common.display
+import app.prayerhelper.android.ui.common.labelRes
+import dagger.hilt.android.EntryPointAccessors
+import java.time.Duration
+import java.time.LocalTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+const val SCHEDULE_CHANGE_TAG = "schedule_change_"
+const val DAY_START_CHANGE_TAG = "day_start_change"
+fun stillnessPlusTag(type: SessionType) = "stillness_plus_${type.name}"
+fun stillnessMinusTag(type: SessionType) = "stillness_minus_${type.name}"
+fun translationTag(t: BibleTranslation) = "settings_translation_${t.name}"
+fun textSizeTag(scale: Float) = "text_size_$scale"
+const val AMBIENT_SWITCH_TAG = "ambient_switch"
+const val AMBIENT_VOLUME_TAG = "ambient_volume"
+
+@Composable
+private fun entry() = EntryPointAccessors.fromApplication(LocalContext.current.applicationContext, DataEntryPoint::class.java)
+
+/** Reminder times for the three sessions, and (under Advanced) when the prayer day starts. */
+@Composable
+fun ScheduleCard() {
+    val data = entry()
+    val scope = rememberCoroutineScope()
+    var schedule by remember { mutableStateOf(PrayerSchedule()) }
+    LaunchedEffect(Unit) { schedule = data.prayerDays().currentSchedule() }
+    var editing by remember { mutableStateOf<SessionType?>(null) }
+    var editingDayStart by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val clash = stringResource(R.string.settings_time_clash)
+
+    fun apply(change: (PrayerSchedule) -> PrayerSchedule, close: () -> Unit) {
+        scope.launch(Dispatchers.Main) {
+            val updated = runCatching { change(schedule) }.getOrNull()
+            if (updated == null) { error = clash; return@launch }
+            data.prayerDays().changeSchedule(updated)
+            schedule = updated; error = null; close()
+        }
+    }
+
+    SettingsSection(stringResource(R.string.settings_schedule_title)) {
+        SessionType.entries.forEach { type ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.settings_session_time, stringResource(type.labelRes()), schedule.reminderTime(type).display(), schedule.openingTime(type).display()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { error = null; editing = type }, Modifier.testTag(SCHEDULE_CHANGE_TAG + type.name).defaultMinSize(minHeight = 48.dp)) {
+                    Text(stringResource(R.string.settings_change_time))
+                }
+            }
+        }
+        Text(stringResource(R.string.settings_schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.settings_advanced_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.settings_day_start, schedule.dayStart.display()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = { error = null; editingDayStart = true }, Modifier.testTag(DAY_START_CHANGE_TAG).defaultMinSize(minHeight = 48.dp)) {
+                Text(stringResource(R.string.settings_change_time))
+            }
+        }
+        Text(stringResource(R.string.settings_day_start_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+    editing?.let { type ->
+        TimePickerDialog(stringResource(type.labelRes()), schedule.reminderTime(type), error, onDismiss = { editing = null }) { time ->
+            apply({ it.withReminder(type, time) }) { editing = null }
+        }
+    }
+    if (editingDayStart) {
+        TimePickerDialog(stringResource(R.string.settings_advanced_title), schedule.dayStart, error, onDismiss = { editingDayStart = false }) { time ->
+            apply({ it.copy(dayStart = time) }) { editingDayStart = false }
+        }
+    }
+}
+
+/** Stillness and personal-prayer lengths (stillness 1 to 30 minutes, decision P3). */
+@Composable
+fun TimersCard() {
+    val settings = entry().settings()
+    val current by settings.settings.collectAsState(initial = UserSettings())
+    val scope = rememberCoroutineScope()
+    fun save(timers: SessionTimerSettings) = scope.launch { settings.setTimers(timers) }
+    SettingsSection(stringResource(R.string.settings_timers_title)) {
+        if (current.shortTimersForTesting) return@SettingsSection
+        SessionType.entries.forEach { type ->
+            val still = current.timers.stillnessFor(type).toMinutes().toInt()
+            val personal = current.timers.personalPrayerFor(type).toMinutes().toInt()
+            Stepper(
+                label = stringResource(R.string.settings_stillness_row, stringResource(type.labelRes()), still),
+                minusTag = stillnessMinusTag(type), plusTag = stillnessPlusTag(type),
+                canMinus = still > 1, canPlus = still < 30,
+                onMinus = { save(current.timers.copy(stillness = current.timers.stillness + (type to Duration.ofMinutes(still - 1L)))) },
+                onPlus = { save(current.timers.copy(stillness = current.timers.stillness + (type to Duration.ofMinutes(still + 1L)))) },
+            )
+            Stepper(
+                label = stringResource(R.string.settings_personal_row, stringResource(type.labelRes()), personal),
+                minusTag = "personal_minus_${type.name}", plusTag = "personal_plus_${type.name}",
+                canMinus = personal > 1, canPlus = personal < 60,
+                onMinus = { save(current.timers.copy(personalPrayer = current.timers.personalPrayer + (type to Duration.ofMinutes(personal - 1L)))) },
+                onPlus = { save(current.timers.copy(personalPrayer = current.timers.personalPrayer + (type to Duration.ofMinutes(personal + 1L)))) },
+            )
+        }
+        Text(stringResource(R.string.settings_timers_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun Stepper(label: String, minusTag: String, plusTag: String, canMinus: Boolean, canPlus: Boolean, onMinus: () -> Unit, onPlus: () -> Unit) {
+    val shorter = stringResource(R.string.settings_minus) + ": " + label
+    val longer = stringResource(R.string.settings_plus) + ": " + label
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = onMinus, enabled = canMinus, modifier = Modifier.testTag(minusTag).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
+            Text("−", modifier = Modifier.semantics { contentDescription = shorter })
+        }
+        OutlinedButton(onClick = onPlus, enabled = canPlus, modifier = Modifier.padding(start = 8.dp).testTag(plusTag).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
+            Text("+", modifier = Modifier.semantics { contentDescription = longer })
+        }
+    }
+}
+
+@Composable
+fun TranslationCard() {
+    val settings = entry().settings()
+    val current by settings.settings.collectAsState(initial = UserSettings())
+    val scope = rememberCoroutineScope()
+    SettingsSection(stringResource(R.string.settings_translation_title)) {
+        Column(Modifier.selectableGroup()) {
+            listOf(BibleTranslation.WEB to R.string.translation_web, BibleTranslation.BSB to R.string.translation_bsb).forEach { (t, label) ->
+                RadioRow(stringResource(label), current.translation == t, translationTag(t)) { scope.launch { settings.setTranslation(t) } }
+            }
+        }
+    }
+}
+
+@Composable
+fun TextSizeCard() {
+    val settings = entry().settings()
+    val current by settings.settings.collectAsState(initial = UserSettings())
+    val scope = rememberCoroutineScope()
+    SettingsSection(stringResource(R.string.settings_text_title)) {
+        Column(Modifier.selectableGroup()) {
+            listOf(
+                0.9f to R.string.settings_text_small, 1.0f to R.string.settings_text_standard,
+                1.2f to R.string.settings_text_large, 1.4f to R.string.settings_text_larger,
+            ).forEach { (scale, label) ->
+                RadioRow(stringResource(label), current.textScale == scale, textSizeTag(scale)) { scope.launch { settings.setTextScale(scale) } }
+            }
+        }
+        Text(stringResource(R.string.settings_text_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun RadioRow(label: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
+fun AudioCard() {
+    val settings = entry().settings()
+    val current by settings.settings.collectAsState(initial = UserSettings())
+    val scope = rememberCoroutineScope()
+    var volume by remember(current.ambientVolume) { mutableStateOf(current.ambientVolume) }
+    SettingsSection(stringResource(R.string.settings_audio_title)) {
+        SettingSwitchRow(stringResource(R.string.settings_ambient_on), current.ambientSoundEnabled, AMBIENT_SWITCH_TAG) { scope.launch { settings.setAmbientSoundEnabled(it) } }
+        if (current.ambientSoundEnabled) {
+            Text(stringResource(R.string.settings_ambient_volume), style = MaterialTheme.typography.labelLarge)
+            Slider(
+                value = volume,
+                onValueChange = { volume = it },
+                onValueChangeFinished = { scope.launch { settings.setAmbientVolume(volume) } },
+                modifier = Modifier.testTag(AMBIENT_VOLUME_TAG),
+            )
+        }
+        Text(stringResource(R.string.settings_audio_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** Version, privacy statement and licences (including the Poppins licence text, as its licence requires). */
+@Composable
+fun AboutCard() {
+    val context = LocalContext.current
+    var showOfl by remember { mutableStateOf(false) }
+    val ofl = remember(context) { runCatching { context.assets.open("licenses/Poppins-OFL.txt").bufferedReader().use { it.readText() } }.getOrDefault("") }
+    SettingsSection(stringResource(R.string.about_title)) {
+        Text(stringResource(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.about_licences_heading), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        listOf(R.string.about_licence_poppins, R.string.about_licence_bible, R.string.about_licence_hymns, R.string.about_licence_sound, R.string.about_licence_art)
+            .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+        if (ofl.isNotEmpty()) {
+            TextButton(onClick = { showOfl = !showOfl }, Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Text(stringResource(if (showOfl) R.string.about_hide_ofl else R.string.about_show_ofl))
+            }
+            if (showOfl) Text(ofl, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}

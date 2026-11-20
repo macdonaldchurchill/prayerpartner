@@ -2,6 +2,17 @@ package app.prayerhelper.android
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.lifecycleScope
+import app.prayerhelper.android.applock.AppLock
+import app.prayerhelper.android.applock.LockScreen
+import app.prayerhelper.android.di.DataEntryPoint
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,11 +32,35 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         readRescheduleRequest(intent)
+        val settings = EntryPointAccessors.fromApplication(applicationContext, DataEntryPoint::class.java).settings()
         setContent {
+            val textScale = settings.settings.collectAsState(initial = app.prayerhelper.android.core.data.settings.UserSettings()).value.textScale
+            val lock by AppLock.state.collectAsState()
             PrayerHelperTheme {
-                PrayerHelperApp()
+                // The user's own text size is applied on top of the phone's font size.
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
+                    when (lock) {
+                        AppLock.State.UNKNOWN -> Unit
+                        AppLock.State.LOCKED -> LockScreen()
+                        AppLock.State.OPEN -> PrayerHelperApp()
+                    }
+                }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val settings = EntryPointAccessors.fromApplication(applicationContext, DataEntryPoint::class.java).settings()
+        lifecycleScope.launch {
+            AppLock.onStarted(settings.current().appLockEnabled, AppLock.isDeviceSecure(this@MainActivity))
+        }
+    }
+
+    override fun onStop() {
+        AppLock.onStopped()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

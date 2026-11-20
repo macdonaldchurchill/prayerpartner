@@ -59,6 +59,7 @@ import kotlinx.coroutines.sync.withLock
 
 const val JOURNEY_LOADED_TAG = "journey_loaded"
 const val JOURNEY_ANSWERED_BUTTON_TAG = "journey_answered"
+const val JOURNEY_JOURNAL_BUTTON_TAG = "journey_journal"
 const val JOURNEY_CLOSE_BUTTON_TAG = "journey_close"
 const val JOURNEY_CALENDAR_TAG = "journey_calendar"
 const val JOURNEY_MILESTONE_TAG = "journey_milestone"
@@ -104,15 +105,16 @@ fun JourneyRoute(
     onAnswered: () -> Unit,
     onClose: () -> Unit,
     onCreate: () -> Unit,
+    onJournal: () -> Unit = {},
     viewModel: JourneyViewModel = hiltViewModel(),
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     val state by viewModel.state.collectAsState()
-    JourneyScreen(state, onAnswered, onClose, onCreate)
+    JourneyScreen(state, onAnswered, onClose, onCreate, onJournal)
 }
 
 @Composable
-fun JourneyScreen(state: JourneyState, onAnswered: () -> Unit, onClose: () -> Unit, onCreate: () -> Unit) {
+fun JourneyScreen(state: JourneyState, onAnswered: () -> Unit, onClose: () -> Unit, onCreate: () -> Unit, onJournal: () -> Unit = {}) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
             .testTag(AppTestTags.screen(TopLevelDestination.JOURNEY)),
@@ -128,6 +130,7 @@ fun JourneyScreen(state: JourneyState, onAnswered: () -> Unit, onClose: () -> Un
         val progress = state.progress
         if (state.loading) return@Column
         Box(Modifier.testTag(JOURNEY_LOADED_TAG))
+        OutlinedButton(onClick = onJournal, Modifier.fillMaxWidth().testTag(JOURNEY_JOURNAL_BUTTON_TAG)) { Text(stringResource(R.string.journal_button)) }
         if (point == null || progress == null) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

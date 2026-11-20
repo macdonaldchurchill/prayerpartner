@@ -50,14 +50,7 @@ fun ReminderSettingsCard() {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.reminders_settings_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.reminders_on), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Switch(
-                    checked = current.remindersEnabled,
-                    onCheckedChange = { scope.launch { settings.setRemindersEnabled(it) } },
-                    modifier = Modifier.testTag(REMINDERS_SWITCH_TAG),
-                )
-            }
+            app.prayerhelper.android.ui.settings.SettingSwitchRow(stringResource(R.string.reminders_on), current.remindersEnabled, REMINDERS_SWITCH_TAG) { scope.launch { settings.setRemindersEnabled(it) } }
             if (current.remindersEnabled) {
                 Column(Modifier.selectableGroup()) {
                     listOf(

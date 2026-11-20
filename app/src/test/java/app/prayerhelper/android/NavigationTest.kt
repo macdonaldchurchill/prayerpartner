@@ -107,10 +107,6 @@ class NavigationTest {
                 // Look inside the screen only: some titles (e.g. "History") match their tab label.
                 val insideScreen = hasAnyAncestor(hasTestTag(AppTestTags.screen(destination)))
                 composeRule.onNode(hasText(text(destination.titleRes)) and insideScreen).assertIsDisplayed()
-                // Only Settings is still a placeholder; the other tabs are built.
-                if (destination in setOf(TopLevelDestination.SETTINGS)) {
-                    composeRule.onNode(hasText(text(R.string.coming_soon)) and insideScreen).assertIsDisplayed()
-                }
             }
             composeRule.onNodeWithTag(AppTestTags.tab(destination)).assertIsSelected()
             TopLevelDestination.entries.filter { it != destination }.forEach { other ->
