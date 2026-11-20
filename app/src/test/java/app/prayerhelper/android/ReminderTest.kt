@@ -87,13 +87,18 @@ class ReminderTest {
         val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(folder, "s.preferences_pb") }))
         days = PrayerDayRepository(database, settings, clock)
         points = PrayerPointRepository(database, days, clock)
-        scheduler = ReminderScheduler(context, days, points, clock)
-        alarms.scheduledAlarms.clear() // the app itself may have set reminders at start-up
+        scheduler = ReminderScheduler(context, days, points, settings, clock).also { it.requestCodeOffset = 1000 }
+        clearAlarms() // the app itself may have set reminders at start-up
         runBlocking { points.create("Please guide our family.", PrayerTheme.FAMILY_AND_RELATIONSHIPS) }
     }
 
     @After fun close() {
         database.close(); scope.cancel(); folder.deleteRecursively()
+    }
+
+    private fun clearAlarms() {
+        val manager = context.getSystemService(AlarmManager::class.java)
+        alarms.scheduledAlarms.forEach { it.operation?.let { op -> manager.cancel(op) } }
     }
 
     private fun nextAlarm() = alarms.peekNextScheduledAlarm()
@@ -113,6 +118,7 @@ class ReminderTest {
         assertEquals(at("06:00"), Instant.ofEpochMilli(nextAlarm()!!.triggerAtMs))
         assertEquals("MORNING", nextAlarmType())
         assertNotNull(context.getSystemService(NotificationManager::class.java).getNotificationChannel(ReminderChannels.GENTLE))
+        assertNotNull(context.getSystemService(NotificationManager::class.java).getNotificationChannel(ReminderChannels.PERSISTENT))
         assertEquals(1, alarms.scheduledAlarms.size)
     }
 
@@ -191,14 +197,14 @@ class ReminderTest {
         waitFor("the reminder notification") { shadowOf(manager).allNotifications.isNotEmpty() }
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals("Morning prayer: time to pray", posted.extras.getString("android.title"))
-        assertEquals(ReminderChannels.GENTLE, posted.channelId)
+        assertEquals(ReminderChannels.PERSISTENT, posted.channelId) // Persistent is the default style
         assertNotNull(posted.contentIntent) // tapping opens the app
     }
 
     @Test fun after_a_restart_the_reminder_alarm_is_set_again() {
         val data = EntryPointAccessors.fromApplication(context, DataEntryPoint::class.java)
         runBlocking { if (data.prayerPoints().active() == null) data.prayerPoints().create("Please guide us.", PrayerTheme.OTHER) }
-        alarms.scheduledAlarms.clear()
+        clearAlarms()
         context.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED).setPackage(context.packageName))
         waitFor("the alarm after boot") { alarms.scheduledAlarms.isNotEmpty() }
         assertEquals(1, alarms.scheduledAlarms.size)

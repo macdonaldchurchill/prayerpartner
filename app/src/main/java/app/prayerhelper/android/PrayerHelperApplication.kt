@@ -31,7 +31,7 @@ class PrayerHelperApplication : Application() {
         applicationScope.launch {
             dataStartup.run()
             // Set the reminders now, and again whenever the request or the schedule changes.
-            combine(prayerPoints.activePrayerPoint, settings.settings.map { it.scheduleBackupCopy }.distinctUntilChanged()) { _, _ -> }
+            combine(prayerPoints.activePrayerPoint, settings.settings.map { Triple(it.scheduleBackupCopy, it.remindersEnabled, it.reminderStyle) }.distinctUntilChanged()) { _, _ -> }
                 .collect { runCatching { reminders.reschedule() } }
         }
     }

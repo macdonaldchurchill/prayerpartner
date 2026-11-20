@@ -60,6 +60,8 @@ class SettingsRepository(
 
     suspend fun setReminderStyle(style: ReminderStyle) = edit { it[Keys.REMINDER_STYLE] = style.name }
 
+    suspend fun setRemindersEnabled(enabled: Boolean) = edit { it[Keys.REMINDERS_ENABLED] = enabled }
+
     suspend fun setSnoozeMinutes(minutes: Int) {
         require(minutes in UserSettings.ALLOWED_SNOOZE_MINUTES) { "Snooze must be one of ${UserSettings.ALLOWED_SNOOZE_MINUTES}" }
         edit { it[Keys.SNOOZE_MINUTES] = minutes }
@@ -105,6 +107,7 @@ class SettingsRepository(
     private object Keys {
         val REMINDER_STYLE = stringPreferencesKey("reminder_style")
         val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
+        val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val TRANSLATION = stringPreferencesKey("bible_translation")
         val MOTION_EFFECTS = booleanPreferencesKey("motion_effects_enabled")
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
@@ -126,6 +129,7 @@ class SettingsRepository(
         val shortTimers = allowShortTimers && this[Keys.SHORT_TIMERS] == true
         return UserSettings(
             reminderStyle = enumOrNull<ReminderStyle>(this[Keys.REMINDER_STYLE]) ?: defaults.reminderStyle,
+            remindersEnabled = this[Keys.REMINDERS_ENABLED] ?: defaults.remindersEnabled,
             snoozeMinutes = this[Keys.SNOOZE_MINUTES]?.takeIf { it in UserSettings.ALLOWED_SNOOZE_MINUTES }
                 ?: defaults.snoozeMinutes,
             timers = if (shortTimers) SessionTimerSettings.SHORT_FOR_TESTING else runCatching {

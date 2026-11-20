@@ -151,6 +151,24 @@
     <string name="history_delete_body">The request, its testimony or note and your reflections for it will be deleted from this phone. This cannot be undone.</string>
     <string name="history_delete_confirm">Delete</string>
 
+    <!-- Persistent reminders (Milestone 9) -->
+    <string name="channel_persistent_name">Persistent prayer reminders</string>
+    <string name="channel_persistent_description">Prayer reminders that come back a few times until you pray, snooze or dismiss them.</string>
+    <string name="followup_title">%1$s: waiting for you</string>
+    <string name="followup_text">You started praying. Come back and finish when you are ready.</string>
+    <string name="action_snooze">Snooze %1$d min</string>
+    <string name="action_reschedule">Later today</string>
+    <string name="action_dismiss_today">Dismiss for today</string>
+    <string name="reminders_settings_title">Reminders</string>
+    <string name="reminders_on">Remind me to pray</string>
+    <string name="reminder_style_persistent">Persistent: a reminder that comes back up to three times, ten minutes apart, with Snooze, Later today and Dismiss for today</string>
+    <string name="reminder_style_gentle">Gentle: one quiet reminder at each prayer time</string>
+    <string name="snooze_length">Snooze for</string>
+    <string name="snooze_minutes">%1$d min</string>
+    <string name="reschedule_title">Remind me about %1$s prayer at</string>
+    <string name="reschedule_confirm">Set reminder</string>
+    <string name="reschedule_later_today">Please choose a time later today, before the prayer day ends.</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>

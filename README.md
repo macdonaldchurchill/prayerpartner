@@ -2,7 +2,7 @@
 
 A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer request, three guided daily sessions, and an animated cloud that fills with rain.
 
-**Status:** Milestone 8 complete: the Journey tab (Day N, gentle milestones, sessions this week, 30-day calendar), recording an answered prayer with a testimony, closing a journey with a note, and History with delete. No streaks or scores.
+**Status:** Milestone 9 complete: Persistent reminders (the default): they come back up to three times, with Snooze, Later today and Dismiss for today, a follow-up for an unfinished session, and an off switch in Settings. Gentle reminders remain available.
 
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)

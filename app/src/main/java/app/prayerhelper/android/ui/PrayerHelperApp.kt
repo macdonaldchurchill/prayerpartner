@@ -40,6 +40,11 @@ import app.prayerhelper.android.ui.session.SessionRoute
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
+/** A pending "Later today" request from a reminder notification. */
+object RescheduleRequests {
+    val request = kotlinx.coroutines.flow.MutableStateFlow<app.prayerhelper.android.core.domain.SessionType?>(null)
+}
+
 /** Test tags used by the automated navigation tests. */
 object AppTestTags {
     fun tab(destination: TopLevelDestination) = "tab_${destination.route}"
@@ -61,7 +66,13 @@ fun PrayerHelperApp(startViewModel: AppStartViewModel = hiltViewModel()) {
         when (start) {
             AppStart.LOADING -> Unit
             AppStart.ONBOARDING -> OnboardingRoute()
-            AppStart.MAIN -> MainShell()
+            AppStart.MAIN -> {
+                MainShell()
+                val pending by RescheduleRequests.request.collectAsState()
+                pending?.let { type ->
+                    app.prayerhelper.android.ui.reminders.RescheduleDialog(type, onDone = { RescheduleRequests.request.value = null })
+                }
+            }
         }
     }
 }

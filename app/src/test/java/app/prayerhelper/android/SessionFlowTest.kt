@@ -105,7 +105,7 @@ class SessionFlowTest {
     }
 
     private fun viewModel(type: SessionType = SessionType.MORNING) =
-        SessionViewModel(SavedStateHandle(mapOf(SessionViewModel.ARG_TYPE to type.name)), days, points, journal, settings, resolver, ReminderScheduler(context, days, points, clock))
+        SessionViewModel(SavedStateHandle(mapOf(SessionViewModel.ARG_TYPE to type.name)), days, points, journal, settings, resolver, ReminderScheduler(context, days, points, settings, clock))
 
     private suspend fun SessionViewModel.until(stage: SessionStage) {
         while (state.value.stage != stage) step()

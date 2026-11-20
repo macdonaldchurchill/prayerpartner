@@ -89,6 +89,10 @@ fun SessionRoute(
     // Leaving the screen or the app pauses the timers and saves the stillness time.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { scope.launch { viewModel.pauseAndSave() } }
     KeepScreenOn(state.timerRunning)
+    // Reminders stay quiet while a session is on screen.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { app.prayerhelper.android.notifications.ActiveSession.open = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { app.prayerhelper.android.notifications.ActiveSession.open = false }
+    DisposableEffect(Unit) { onDispose { app.prayerhelper.android.notifications.ActiveSession.open = false } }
 
     SessionScreen(
         state = state,

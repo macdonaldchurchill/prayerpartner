@@ -107,6 +107,7 @@ class SessionViewModel @Inject constructor(
             }
         }
         progress = started
+        reminders.cancelFollowUp() // the user is back
         waterBefore = prayerDays.waterNow()
         val translation = current.translation?.let { ScriptureTranslation.valueOf(it.name) } ?: ScriptureTranslation.WEB
         val content = withContext(Dispatchers.IO) {
@@ -165,6 +166,8 @@ class SessionViewModel @Inject constructor(
     suspend fun pauseAndSave() {
         _state.value = _state.value.copy(stillnessRunning = false, personalRunning = false)
         saveStillness()
+        // Left unfinished: Persistent reminders send one follow-up.
+        if (progress != null) runCatching { reminders.scheduleFollowUp(type) }
     }
 
     private suspend fun saveStillness() {
@@ -197,7 +200,7 @@ class SessionViewModel @Inject constructor(
             }
             is StageResult.SessionFinished -> {
                 progress = null
-                runCatching { reminders.reschedule() } // a prayed session needs no reminder
+                runCatching { reminders.cancelFollowUp(); reminders.reschedule() } // a prayed session needs no reminder
                 val earned = result.completed?.type?.contributionPercent ?: 0
                 _state.value = _state.value.copy(
                     busy = false,

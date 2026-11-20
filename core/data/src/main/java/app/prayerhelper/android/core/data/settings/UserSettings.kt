@@ -15,8 +15,10 @@ enum class BibleTranslation { WEB, BSB }
  * database (Group A) instead.
  */
 data class UserSettings(
-    /** Persistent becomes the default when it ships in Milestone 9 (D15). */
-    val reminderStyle: ReminderStyle = ReminderStyle.GENTLE,
+    /** Persistent is the default since Milestone 9 (D15). */
+    val reminderStyle: ReminderStyle = ReminderStyle.PERSISTENT,
+    /** The off switch for every prayer reminder. */
+    val remindersEnabled: Boolean = true,
     val snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
     val timers: SessionTimerSettings = SessionTimerSettings(),
     /** Null until chosen in onboarding (D23). */

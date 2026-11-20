@@ -18,6 +18,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
@@ -39,7 +41,8 @@ class SettingsRepositoryTest {
     fun `defaults match the approved decisions`() = runBlocking<Unit> {
         val settings = app.settings.current()
         assertEquals(UserSettings(), settings)
-        assertEquals(ReminderStyle.GENTLE, settings.reminderStyle)
+        assertEquals(ReminderStyle.PERSISTENT, settings.reminderStyle) // the default since Milestone 9
+        assertTrue(settings.remindersEnabled)
         assertEquals(10, settings.snoozeMinutes)
         assertEquals(Duration.ofMinutes(5), settings.timers.stillnessFor(SessionType.MORNING))
         assertEquals(true, settings.includePrayerDataInBackup)
@@ -51,7 +54,8 @@ class SettingsRepositoryTest {
         val timers = SessionTimerSettings(
             stillness = SessionTimerSettings.DEFAULT_STILLNESS + (SessionType.MORNING to Duration.ofMinutes(12)),
         )
-        app.settings.setReminderStyle(ReminderStyle.PERSISTENT)
+        app.settings.setReminderStyle(ReminderStyle.GENTLE)
+        app.settings.setRemindersEnabled(false)
         app.settings.setSnoozeMinutes(15)
         app.settings.setTimers(timers)
         app.settings.setTranslation(BibleTranslation.BSB)
@@ -64,7 +68,8 @@ class SettingsRepositoryTest {
         app.restart()
 
         val saved = app.settings.current()
-        assertEquals(ReminderStyle.PERSISTENT, saved.reminderStyle)
+        assertEquals(ReminderStyle.GENTLE, saved.reminderStyle)
+        assertFalse(saved.remindersEnabled)
         assertEquals(15, saved.snoozeMinutes)
         assertEquals(timers, saved.timers)
         assertEquals(BibleTranslation.BSB, saved.translation)
