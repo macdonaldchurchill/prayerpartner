@@ -52,6 +52,7 @@ fun RequestForm(
             onValueChange = onTextChange,
             label = { Text(stringResource(R.string.request_field_label)) },
             minLines = 3,
+            shape = MaterialTheme.shapes.medium,
             isError = textError != null,
             supportingText = {
                 Text(

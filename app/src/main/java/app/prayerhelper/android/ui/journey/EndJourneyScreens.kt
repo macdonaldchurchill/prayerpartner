@@ -1,5 +1,8 @@
 package app.prayerhelper.android.ui.journey
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,16 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,6 +35,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.data.PrayerPointResult
@@ -126,19 +128,17 @@ fun TestimonyRoute(onBack: () -> Unit, onSaved: (Long) -> Unit, viewModel: EndJo
     val s by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(stringResource(R.string.testimony_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    PhScreen {
+        ScreenTitle(stringResource(R.string.testimony_title))
         if (s.point == null) {
             if (!s.loading) Text(stringResource(R.string.journey_none_body), style = MaterialTheme.typography.bodyLarge)
-            OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
-            return@Column
+            PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
+            return@PhScreen
         }
-        Text(stringResource(R.string.testimony_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.testimony_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
             value = s.prayedFor,
+            shape = MaterialTheme.shapes.medium,
             onValueChange = { v -> viewModel.edit { copy(prayedFor = v.take(TextLimits.TESTIMONY_FIELD_MAX)) } },
             label = { Text(stringResource(R.string.testimony_prayed_for)) },
             isError = s.showErrors && s.prayedFor.isBlank(),
@@ -147,6 +147,7 @@ fun TestimonyRoute(onBack: () -> Unit, onSaved: (Long) -> Unit, viewModel: EndJo
         )
         OutlinedTextField(
             value = s.happened,
+            shape = MaterialTheme.shapes.medium,
             onValueChange = { v -> viewModel.edit { copy(happened = v.take(TextLimits.TESTIMONY_FIELD_MAX)) } },
             label = { Text(stringResource(R.string.testimony_happened)) },
             isError = s.showErrors && s.happened.isBlank(),
@@ -155,21 +156,22 @@ fun TestimonyRoute(onBack: () -> Unit, onSaved: (Long) -> Unit, viewModel: EndJo
             modifier = Modifier.fillMaxWidth().testTag(TESTIMONY_HAPPENED_TAG),
         )
         Text(stringResource(R.string.testimony_answered_on, s.answeredOn.format(DATE)), style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = { picking = true }) { Text(stringResource(R.string.testimony_change_date)) }
+        PhTextButton(onClick = { picking = true }) { Text(stringResource(R.string.testimony_change_date)) }
         OutlinedTextField(
             value = s.remembrance,
+            shape = MaterialTheme.shapes.medium,
             onValueChange = { v -> viewModel.edit { copy(remembrance = v.take(TextLimits.TESTIMONY_FIELD_MAX)) } },
             label = { Text(stringResource(R.string.testimony_remembrance)) },
             minLines = 2,
             modifier = Modifier.fillMaxWidth().testTag(TESTIMONY_REMEMBRANCE_TAG),
         )
         Text(stringResource(R.string.testimony_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-        Button(
+        PhButton(
             onClick = { scope.launch(Dispatchers.Main) { viewModel.saveAnswered()?.let(onSaved) } },
             enabled = !s.saving,
             modifier = Modifier.fillMaxWidth().testTag(TESTIMONY_SAVE_TAG),
         ) { Text(stringResource(R.string.testimony_save)) }
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
+        PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
     }
     if (picking) {
         val start = s.point?.journeyStartDay ?: s.today
@@ -185,7 +187,7 @@ fun TestimonyRoute(onBack: () -> Unit, onSaved: (Long) -> Unit, viewModel: EndJo
         DatePickerDialog(
             onDismissRequest = { picking = false },
             confirmButton = {
-                TextButton(onClick = {
+                PhTextButton(onClick = {
                     state.selectedDateMillis?.let { ms ->
                         val date = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
                         viewModel.edit { copy(answeredOn = date) }
@@ -193,7 +195,7 @@ fun TestimonyRoute(onBack: () -> Unit, onSaved: (Long) -> Unit, viewModel: EndJo
                     picking = false
                 }) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = state) }
     }
 }
@@ -204,30 +206,28 @@ private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInsta
 fun CloseJourneyRoute(onBack: () -> Unit, onClosed: (Long) -> Unit, viewModel: EndJourneyViewModel = hiltViewModel()) {
     val s by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(stringResource(R.string.close_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    PhScreen {
+        ScreenTitle(stringResource(R.string.close_title))
         if (s.point == null) {
             if (!s.loading) Text(stringResource(R.string.journey_none_body), style = MaterialTheme.typography.bodyLarge)
-            OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
-            return@Column
+            PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
+            return@PhScreen
         }
         Text("“${s.point?.text}”", style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.close_body), style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             value = s.note,
+            shape = MaterialTheme.shapes.medium,
             onValueChange = { v -> viewModel.edit { copy(note = v.take(TextLimits.CLOSING_NOTE_MAX)) } },
             label = { Text(stringResource(R.string.close_note)) },
             minLines = 3,
             modifier = Modifier.fillMaxWidth().testTag(CLOSE_NOTE_TAG),
         )
-        Button(
+        PhButton(
             onClick = { scope.launch(Dispatchers.Main) { viewModel.saveClosed()?.let(onClosed) } },
             enabled = !s.saving,
             modifier = Modifier.fillMaxWidth().testTag(CLOSE_CONFIRM_TAG),
         ) { Text(stringResource(R.string.close_confirm)) }
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
+        PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
     }
 }

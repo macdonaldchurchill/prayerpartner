@@ -1,5 +1,7 @@
 package app.prayerhelper.android.ui.prayerpoint
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,6 +27,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.ScreenTitle
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.data.PrayerPointResult
 import app.prayerhelper.android.core.domain.PrayerTheme
@@ -90,22 +93,19 @@ fun PrayerPointEditorRoute(onDone: () -> Unit, viewModel: PrayerPointEditorViewM
     val state by viewModel.state.collectAsState()
     LaunchedEffect(state.done) { if (state.done) onDone() }
     Column(
-        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp).testTag(EDITOR_TAG),
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp).testTag(EDITOR_TAG),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    stringResource(if (state.editingId != null) R.string.request_edit_title else R.string.request_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
+        ScreenTitle(stringResource(if (state.editingId != null) R.string.request_edit_title else R.string.request_title), modifier = Modifier.phReveal(0))
+        PhCard(Modifier.fillMaxWidth().phReveal(1)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 RequestForm(state.text, viewModel::setText, state.theme, viewModel::setTheme, state.textError, state.themeMissing)
             }
         }
         if (state.saveFailed) Text(stringResource(R.string.save_error), color = MaterialTheme.colorScheme.error)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onDone) { Text(stringResource(R.string.action_cancel)) }
-            Button(onClick = viewModel::save, enabled = !state.saving, modifier = Modifier.weight(1f).testTag("editor_save")) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().phReveal(2)) {
+            PhTextButton(onClick = onDone) { Text(stringResource(R.string.action_cancel)) }
+            PhButton(onClick = viewModel::save, enabled = !state.saving, modifier = Modifier.weight(1f).testTag("editor_save")) {
                 Text(stringResource(R.string.action_save))
             }
         }

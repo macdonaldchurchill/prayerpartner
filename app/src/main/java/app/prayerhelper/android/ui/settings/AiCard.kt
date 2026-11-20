@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.settings
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
@@ -11,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -56,23 +56,14 @@ fun AiCard(aiAvailable: Boolean = BuildConfig.AI_BUILD) {
             return@SettingsSection
         }
         Text(stringResource(R.string.ai_intro), style = MaterialTheme.typography.bodyMedium)
-        Column(Modifier.selectableGroup()) {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 AiMode.OFF to R.string.ai_mode_off,
                 AiMode.THEME_ONLY to R.string.ai_mode_theme,
                 AiMode.REQUEST_TEXT to R.string.ai_mode_request,
             ).forEach { (mode, label) ->
-                androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                        .selectable(
-                            selected = current.aiMode == mode,
-                            onClick = { if (mode == AiMode.OFF) scope.launch { settings.setAiMode(AiMode.OFF) } else if (current.aiMode != mode) asking = mode },
-                            role = Role.RadioButton,
-                        ).testTag(aiModeTag(mode)),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = current.aiMode == mode, onClick = null)
-                    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp))
+                SelectableRow(stringResource(label), current.aiMode == mode, aiModeTag(mode)) {
+                    if (mode == AiMode.OFF) scope.launch { settings.setAiMode(AiMode.OFF) } else if (current.aiMode != mode) asking = mode
                 }
             }
         }
@@ -90,11 +81,11 @@ fun AiCard(aiAvailable: Boolean = BuildConfig.AI_BUILD) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { scope.launch { settings.setAiMode(mode) }; asking = null }, Modifier.testTag(AI_CONSENT_ALLOW_TAG)) {
+                PhTextButton(onClick = { scope.launch { settings.setAiMode(mode) }; asking = null }, Modifier.testTag(AI_CONSENT_ALLOW_TAG)) {
                     Text(stringResource(R.string.ai_consent_allow))
                 }
             },
-            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = { asking = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

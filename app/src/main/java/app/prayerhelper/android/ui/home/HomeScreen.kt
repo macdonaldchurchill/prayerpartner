@@ -1,38 +1,52 @@
 package app.prayerhelper.android.ui.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.LocalReducedMotion
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhMotion
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.core.designsystem.phTween
 import app.prayerhelper.android.core.domain.CloudEngine
 import app.prayerhelper.android.core.domain.SessionStatus
 import app.prayerhelper.android.core.domain.SessionType
 import app.prayerhelper.android.navigation.TopLevelDestination
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
+import app.prayerhelper.android.ui.common.SkyTile
 import app.prayerhelper.android.ui.AppTestTags
 import app.prayerhelper.android.ui.cloud.CloudScenes
 import app.prayerhelper.android.ui.cloud.PrayerCloud
@@ -56,7 +70,10 @@ fun HomeRoute(
     HomeScreen(state, onBeginPrayer, onEditRequest, onCreateRequest)
 }
 
-/** Screen map 5: cloud, percentage, request, sessions, next session, Begin prayer. */
+/**
+ * Screen map 5. A calm column: the prayer cloud in its own sky tile with today's percentage, your request,
+ * today's three sessions as pills, and one clear way to begin. Blocks settle in one after another.
+ */
 @Composable
 fun HomeScreen(
     state: HomeState,
@@ -64,21 +81,20 @@ fun HomeScreen(
     onEditRequest: () -> Unit,
     onCreateRequest: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 24.dp)
-            .testTag(AppTestTags.screen(TopLevelDestination.HOME)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    PhScreen(tag = AppTestTags.screen(TopLevelDestination.HOME)) {
         val summary = state.summary
-        if (!state.loading && summary != null) {
-            state.journeyDay?.let {
-                Text(stringResource(R.string.home_journey_day, it), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            }
-            val percent = CloudEngine.displayPercent(summary.waterPercent)
+        if (state.loading || summary == null) return@PhScreen
+        val percent = CloudEngine.displayPercent(summary.waterPercent)
+        val reduced = LocalReducedMotion.current
+        val extras = PrayerHelperTheme.extras
+
+        Row(Modifier.fillMaxWidth().phReveal(0), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            ScreenTitle(stringResource(R.string.home_title), modifier = Modifier.weight(1f))
+            state.journeyDay?.let { PhBadge(stringResource(R.string.journey_day, it), PhTone.Blue) }
+        }
+
+        // The cloud sits in its own sky so the white cloud and blue water always read.
+        SkyTile(Modifier.phReveal(1)) {
             val scene = CloudScenes.of(
                 waterPercent = summary.waterPercent,
                 releasingRain = summary.isReleasingRain,
@@ -89,70 +105,92 @@ fun HomeScreen(
             PrayerCloud(
                 scene = scene,
                 description = cloudDescription(percent, summary.isReleasingRain),
-                modifier = Modifier.testTag(CLOUD_TAG),
+                modifier = Modifier.widthIn(max = 280.dp).testTag(CLOUD_TAG),
                 tilt = rememberTilt(enabled = scene.parallax),
             )
+            // The number counts to its new value when the cloud fills or drains.
+            val shown by animateIntAsState(percent, phTween(PhMotion.Slow, reduced = reduced), label = "percent")
             Text(
-                text = "$percent%",
-                style = MaterialTheme.typography.displayMedium,
+                text = "$shown%",
+                style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(PERCENT_TAG),
             )
-            val prayerPoint = state.prayerPoint
-            if (prayerPoint != null) {
-                Card(Modifier.clickable(onClick = onEditRequest).testTag(REQUEST_CARD_TAG)) {
+            Text(
+                stringResource(R.string.home_cloud_caption_short),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        val prayerPoint = state.prayerPoint
+        if (prayerPoint != null) {
+            PhCard(Modifier.fillMaxWidth().phReveal(2).testTag(REQUEST_CARD_TAG), onClick = onEditRequest) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "“${prayerPoint.text}”",
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                        stringResource(R.string.home_request_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        stringResource(R.string.home_request_hint),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Card {
-                    SessionType.entries.forEach { type ->
-                        val status = summary.sessionStatuses.getValue(type)
-                        Row(Modifier.fillMaxWidth().testTag("session_${type.name}"), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(stringResource(type.labelRes()), style = MaterialTheme.typography.bodyLarge)
-                            Text(statusText(status, state.schedule.openingTime(type).display()), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-                        }
+                    Text("“${prayerPoint.text}”", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.home_request_hint), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Icon(PhIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                     }
-                    state.next?.let {
-                        Text(nextText(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(NEXT_TAG))
-                    }
-                }
-                app.prayerhelper.android.ui.reminders.ReminderStatusCard()
-                Button(onClick = onBeginPrayer, modifier = Modifier.fillMaxWidth().testTag(BEGIN_TAG)) {
-                    Text(stringResource(R.string.home_begin_prayer))
-                }
-            } else {
-                Card(Modifier.testTag(NO_REQUEST_TAG)) {
-                    Text(stringResource(R.string.home_no_request_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    Text(stringResource(R.string.home_no_request_body), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = onCreateRequest, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_create_request)) }
                 }
             }
-            Text(stringResource(R.string.theme_reference), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            PhCard(Modifier.fillMaxWidth().phReveal(3)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                    SessionType.entries.forEach { type ->
+                        val status = summary.sessionStatuses.getValue(type)
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("session_${type.name}"),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(type.labelRes()), style = MaterialTheme.typography.titleSmall)
+                            PhBadge(statusText(status, state.schedule.openingTime(type).display()), status.tone())
+                        }
+                    }
+                }
+            }
+            state.next?.let {
+                Text(
+                    nextText(it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().phReveal(4).testTag(NEXT_TAG),
+                )
+            }
+            PhButton(onClick = onBeginPrayer, modifier = Modifier.fillMaxWidth().phReveal(5).testTag(BEGIN_TAG)) {
+                Text(stringResource(R.string.home_begin_prayer))
+            }
+            app.prayerhelper.android.ui.reminders.ReminderStatusCard()
+        } else {
+            PhCard(Modifier.fillMaxWidth().phReveal(2).testTag(NO_REQUEST_TAG)) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.home_no_request_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    Text(stringResource(R.string.home_no_request_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    PhButton(onClick = onCreateRequest, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_create_request)) }
+                }
+            }
         }
-        JoinLivePrayerCard()
+        Text(
+            stringResource(R.string.theme_reference),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        JoinLivePrayerCard(Modifier.phReveal(6))
     }
 }
 
-@Composable
-private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
-    }
+private fun SessionStatus.tone(): PhTone = when (this) {
+    SessionStatus.COMPLETED -> PhTone.Gold
+    SessionStatus.OPEN, SessionStatus.IN_PROGRESS -> PhTone.Blue
+    SessionStatus.UPCOMING, SessionStatus.MISSED -> PhTone.Silver
 }
 
 @Composable

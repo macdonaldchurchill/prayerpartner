@@ -1,21 +1,58 @@
 package app.prayerhelper.android.ui.session
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import app.prayerhelper.android.core.designsystem.LocalReducedMotion
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhMotion
+import app.prayerhelper.android.core.designsystem.PhProgressRing
+import app.prayerhelper.android.core.designsystem.PhSkeleton
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.SkyTile
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +72,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -127,12 +165,12 @@ fun SessionScreen(
     onDone: () -> Unit,
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         val result = state.result
         when {
-            state.loading -> Unit
+            state.loading -> { PhSkeleton(height = 40.dp); PhSkeleton(height = 240.dp) } // a calm placeholder while the session opens
             state.refused != null -> Refused(state.refused, onLeave)
             result != null -> Result(state, result, onDone)
             state.content != null && state.stage != null -> Stage(state, state.content, state.stage, onReflection, onToggleTimer, onContinue, onLeave)
@@ -142,14 +180,14 @@ fun SessionScreen(
 
 @Composable
 private fun Refused(reason: StartRefusal, onLeave: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    PhCard(Modifier.fillMaxWidth()) {
         Text(
             stringResource(if (reason == StartRefusal.NOT_YET_OPEN) R.string.session_not_open else R.string.session_clock_problem),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(20.dp),
         )
     }
-    OutlinedButton(onClick = onLeave, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_leave)) }
+    PhSecondaryButton(onClick = onLeave, Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_leave)) }
 }
 
 @Composable
@@ -163,28 +201,34 @@ private fun Stage(
     onLeave: () -> Unit,
 ) {
     val speech = rememberSpeechReader()
+    val reduced = LocalReducedMotion.current
+    val drift = with(LocalDensity.current) { PhMotion.DriftDp.dp.roundToPx() }
+
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        PhTextButton(onClick = onLeave, Modifier.testTag(SESSION_LEAVE_TAG)) { Text(stringResource(R.string.session_leave)) }
         Text(
             stringResource(R.string.session_step, state.stageNumber),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = onLeave, Modifier.testTag(SESSION_LEAVE_TAG)) { Text(stringResource(R.string.session_leave)) }
     }
-    LinearProgressIndicator(progress = { state.stageNumber / 6f }, Modifier.fillMaxWidth())
-    Text(
-        stringResource(state.type.labelRes()),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-    )
-    Text(
-        stringResource(stage.titleRes()),
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.semantics { heading() }.testTag("${SESSION_STAGE_TAG}_${stage.name}"),
-    )
-    if (state.isRepeat) {
-        Text(stringResource(R.string.session_repeat_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    StageProgress(state.stageNumber)
+
+    // Each stage drifts in from the right as the last one fades away.
+    AnimatedContent(
+        targetState = stage,
+        transitionSpec = {
+            if (reduced) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                (fadeIn(tween(PhMotion.Emphasis, PhMotion.Quick, PhMotion.Settle)) +
+                    slideInHorizontally(tween(PhMotion.Emphasis, PhMotion.Quick, PhMotion.Settle)) { drift }) togetherWith
+                    fadeOut(tween(PhMotion.Quick, easing = PhMotion.Exit)) using SizeTransform(clip = false)
+            }
+        },
+        label = "stage",
+    ) { shown ->
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { StageBody(state, content, shown, onReflection, onToggleTimer) }
     }
 
     val spoken: String? = when (stage) {
@@ -198,18 +242,84 @@ private fun Stage(
         SessionStage.PERSONAL_PRAYER -> content.personalPrompt
         SessionStage.THANKSGIVING -> content.thanksgiving.spokenText() + " " + content.closingPrayer
     }
+    if (spoken != null) {
+        PhTextButton(onClick = { if (speech.speaking) speech.stop() else speech.speak(spoken) }, Modifier.fillMaxWidth()) {
+            Text(stringResource(if (speech.speaking) R.string.action_stop_reading else R.string.action_read_aloud))
+        }
+    }
+    if (state.aiParts.isNotEmpty()) {
+        Text(stringResource(R.string.ai_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    val canContinue = !state.busy && (stage != SessionStage.STILLNESS || state.stillnessFinished)
+    PhButton(
+        onClick = { speech.stop(); onContinue() },
+        enabled = canContinue,
+        modifier = Modifier.fillMaxWidth().testTag(SESSION_CONTINUE_TAG),
+    ) { Text(stringResource(stage.actionRes())) }
+}
 
+/** Six slim segments that fill with blue as the session moves on: you can always see how far you are. */
+@Composable
+private fun StageProgress(current: Int) {
+    val reduced = LocalReducedMotion.current
+    val description = stringResource(R.string.session_step, current)
+    Row(
+        Modifier.fillMaxWidth().semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        repeat(6) { index ->
+            val color by animateColorAsState(
+                if (index < current) MaterialTheme.colorScheme.primary else PrayerHelperTheme.extras.silverSurface,
+                app.prayerhelper.android.core.designsystem.phTween(PhMotion.Emphasis, reduced = reduced),
+                label = "segment",
+            )
+            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(color))
+        }
+    }
+}
+
+@Composable
+private fun StageBody(
+    state: SessionState,
+    content: app.prayerhelper.android.core.content.ResolvedSession,
+    stage: SessionStage,
+    onReflection: (String) -> Unit,
+    onToggleTimer: () -> Unit,
+) {
+    Text(
+        stringResource(state.type.labelRes()),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Text(
+        stringResource(stage.titleRes()),
+        style = MaterialTheme.typography.headlineMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.semantics { heading() }.testTag("${SESSION_STAGE_TAG}_${stage.name}"),
+    )
+    if (state.isRepeat) {
+        Text(stringResource(R.string.session_repeat_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     when (stage) {
-        SessionStage.OPENING_PRAYER -> TextCard(stringResource(if (AiPart.PRAYER in state.aiParts) R.string.ai_prayer_label else R.string.prayer_label), content.openingPrayer)
+        SessionStage.OPENING_PRAYER -> TextCard(
+            label = stringResource(if (AiPart.PRAYER in state.aiParts) R.string.ai_prayer_label else R.string.prayer_label),
+            text = content.openingPrayer,
+            aiLabelled = AiPart.PRAYER in state.aiParts,
+        )
         SessionStage.SCRIPTURE -> {
-            Text(content.scriptureIntro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(content.scriptureIntro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PassageCard(content.scripture)
-            if (AiPart.SCRIPTURE in state.aiParts) Text(stringResource(R.string.ai_scripture_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-            TextCard(if (AiPart.QUESTION in state.aiParts) stringResource(R.string.ai_question_label) else null, content.meditationPrompt, italic = true)
+            if (AiPart.SCRIPTURE in state.aiParts) Text(stringResource(R.string.ai_scripture_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextCard(
+                label = if (AiPart.QUESTION in state.aiParts) stringResource(R.string.ai_question_label) else null,
+                text = content.meditationPrompt,
+                italic = true,
+                aiLabelled = AiPart.QUESTION in state.aiParts,
+            )
         }
         SessionStage.PRAISE -> when (val p = content.praise) {
             is ResolvedPraise.PsalmText -> {
-                Text(stringResource(R.string.praise_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.praise_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PassageCard(p.passage)
             }
             is ResolvedPraise.HymnText -> HymnCard(p.hymn)
@@ -217,26 +327,11 @@ private fun Stage(
         SessionStage.STILLNESS -> StillnessBody(state, content.stillnessIntro, onToggleTimer)
         SessionStage.PERSONAL_PRAYER -> PersonalBody(state, content.personalPrompt, onReflection, onToggleTimer)
         SessionStage.THANKSGIVING -> {
-            Text(stringResource(R.string.thanksgiving_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.thanksgiving_psalm), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PassageCard(content.thanksgiving)
-            TextCard(stringResource(R.string.prayer_label), content.closingPrayer)
+            TextCard(label = stringResource(R.string.prayer_label), text = content.closingPrayer)
         }
     }
-
-    if (spoken != null) {
-        TextButton(onClick = { if (speech.speaking) speech.stop() else speech.speak(spoken) }) {
-            Text(stringResource(if (speech.speaking) R.string.action_stop_reading else R.string.action_read_aloud))
-        }
-    }
-    if (state.aiParts.isNotEmpty()) {
-        Text(stringResource(R.string.ai_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-    }
-    val canContinue = !state.busy && (stage != SessionStage.STILLNESS || state.stillnessFinished)
-    Button(
-        onClick = { speech.stop(); onContinue() },
-        enabled = canContinue,
-        modifier = Modifier.fillMaxWidth().testTag(SESSION_CONTINUE_TAG),
-    ) { Text(stringResource(stage.actionRes())) }
 }
 
 private fun SessionStage.titleRes() = when (this) {
@@ -258,26 +353,37 @@ private fun SessionStage.actionRes() = when (this) {
 private fun Passage.spokenText(): String = displayReference + ". " + verses.joinToString(" ") { it.text }
 
 @Composable
-private fun TextCard(label: String?, text: String, italic: Boolean = false) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+private fun TextCard(label: String?, text: String, italic: Boolean = false, aiLabelled: Boolean = false) {
+    PhCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (label != null) {
+                if (aiLabelled) PhBadge(label, PhTone.Blue)
+                else Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
             Text(
                 text,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
                 fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
             )
         }
     }
 }
 
+/** Scripture: the reference, then each verse with its number in small blue type, then the translation. */
 @Composable
 private fun PassageCard(passage: Passage) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(passage.displayReference, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    val numberColor = MaterialTheme.colorScheme.primary
+    PhCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(passage.displayReference, style = MaterialTheme.typography.titleMedium, color = numberColor)
             passage.verses.forEach { verse ->
-                Text("${verse.number}  ${verse.text}", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = numberColor, fontWeight = FontWeight.Medium, fontSize = 12.sp)) { append("${verse.number}  ") }
+                        append(verse.text)
+                    },
+                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+                )
             }
             Text(passage.translation.fullName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -286,10 +392,10 @@ private fun PassageCard(passage: Passage) {
 
 @Composable
 private fun HymnCard(hymn: Hymn) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    PhCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(hymn.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            hymn.stanzas.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            hymn.stanzas.forEach { Text(it, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp)) }
             Text(
                 stringResource(R.string.praise_hymn_by, hymn.author, hymn.year),
                 style = MaterialTheme.typography.labelSmall,
@@ -299,49 +405,60 @@ private fun HymnCard(hymn: Hymn) {
     }
 }
 
+/** Stillness: a ring that sweeps as the minutes pass, with the time left in the middle. */
 @Composable
 private fun StillnessBody(state: SessionState, intro: String, onToggle: () -> Unit) {
     TextCard(null, intro)
     val remaining = (state.stillnessRequired - state.stillnessElapsed).coerceAtLeast(Duration.ZERO)
-    Text(
-        if (state.stillnessFinished) stringResource(R.string.stillness_done) else clock(remaining),
-        style = MaterialTheme.typography.displayMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().testTag("stillness_clock"),
-    )
-    if (!state.stillnessFinished) {
-        LinearProgressIndicator(
-            progress = { (state.stillnessElapsed.toMillis().toFloat() / state.stillnessRequired.toMillis().coerceAtLeast(1)).coerceIn(0f, 1f) },
-            Modifier.fillMaxWidth(),
-        )
-        OutlinedButton(onClick = onToggle, Modifier.fillMaxWidth().testTag(SESSION_TIMER_TAG)) {
-            Text(
-                stringResource(
-                    when {
-                        state.stillnessRunning -> R.string.stillness_pause
-                        state.stillnessElapsed > Duration.ZERO -> R.string.stillness_resume
-                        else -> R.string.stillness_start
-                    },
-                ),
-            )
+    val progress = state.stillnessElapsed.toMillis().toFloat() / state.stillnessRequired.toMillis().coerceAtLeast(1)
+    val reduced = LocalReducedMotion.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        PhProgressRing(progress = progress, description = stringResource(R.string.stillness_ring_description, clock(remaining))) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AnimatedVisibility(
+                    visible = state.stillnessFinished,
+                    enter = if (reduced) EnterTransition.None else scaleIn(tween(PhMotion.Emphasis, easing = PhMotion.Settle), initialScale = 0.6f) + fadeIn(),
+                ) {
+                    Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary), contentAlignment = Alignment.Center) {
+                        Icon(PhIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Text(
+                    if (state.stillnessFinished) stringResource(R.string.stillness_done) else clock(remaining),
+                    style = if (state.stillnessFinished) MaterialTheme.typography.titleMedium else MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.SemiBold),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("stillness_clock"),
+                )
+            }
         }
-        Text(stringResource(R.string.stillness_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        if (!state.stillnessFinished) {
+            val first = state.stillnessElapsed == Duration.ZERO && !state.stillnessRunning
+            val label = stringResource(
+                when {
+                    state.stillnessRunning -> R.string.stillness_pause
+                    state.stillnessElapsed > Duration.ZERO -> R.string.stillness_resume
+                    else -> R.string.stillness_start
+                },
+            )
+            if (first) PhButton(onClick = onToggle, Modifier.testTag(SESSION_TIMER_TAG)) { Text(label) }
+            else PhSecondaryButton(onClick = onToggle, Modifier.testTag(SESSION_TIMER_TAG)) { Text(label) }
+            Text(stringResource(R.string.stillness_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
     }
 }
 
 @Composable
 private fun PersonalBody(state: SessionState, prompt: String, onReflection: (String) -> Unit, onToggle: () -> Unit) {
-    state.requestText?.let { TextCard(stringResource(R.string.your_request), "“$it”") }
+    state.requestText?.let { TextCard(stringResource(R.string.your_request), "\u201C$it\u201D") }
     TextCard(null, prompt)
     val remaining = (state.personalLength - state.personalElapsed).coerceAtLeast(Duration.ZERO)
     if (state.personalElapsed < state.personalLength) {
-        OutlinedButton(onClick = onToggle, Modifier.fillMaxWidth().testTag(SESSION_TIMER_TAG)) {
+        PhSecondaryButton(onClick = onToggle, Modifier.fillMaxWidth().testTag(SESSION_TIMER_TAG)) {
             Text(
                 when {
-                    state.personalRunning -> stringResource(R.string.stillness_remaining, clock(remaining)) + " · " + stringResource(R.string.stillness_pause)
-                    state.personalElapsed > Duration.ZERO -> stringResource(R.string.stillness_resume) + " · " + clock(remaining)
-                    else -> stringResource(R.string.personal_timer_start) + " · " + clock(remaining)
+                    state.personalRunning -> stringResource(R.string.stillness_remaining, clock(remaining)) + " \u00B7 " + stringResource(R.string.stillness_pause)
+                    state.personalElapsed > Duration.ZERO -> stringResource(R.string.stillness_resume) + " \u00B7 " + clock(remaining)
+                    else -> stringResource(R.string.personal_timer_start) + " \u00B7 " + clock(remaining)
                 },
             )
         }
@@ -352,6 +469,7 @@ private fun PersonalBody(state: SessionState, prompt: String, onReflection: (Str
         label = { Text(stringResource(R.string.reflection_label)) },
         supportingText = { Text(stringResource(R.string.reflection_hint)) },
         minLines = 3,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().testTag(SESSION_REFLECTION_TAG),
     )
 }
@@ -361,25 +479,39 @@ private fun clock(d: Duration): String {
     return "%d:%02d".format(total / 60, total % 60)
 }
 
+/** Completion: the cloud fills in its sky tile, a gold check settles in, and the added percent is named in words. */
 @Composable
 private fun Result(state: SessionState, result: SessionResult, onDone: () -> Unit) {
+    val reduced = LocalReducedMotion.current
     Column(
         Modifier.fillMaxWidth().testTag(SESSION_RESULT_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // The cloud fills from where it was to where it is now (the same cloud as Home).
         var shown by remember { mutableStateOf(result.waterBefore) }
         LaunchedEffect(Unit) { shown = result.waterAfter }
-        PrayerCloud(
-            scene = CloudScenes.of(
-                waterPercent = shown,
-                releasingRain = false,
-                reducedMotion = motionReducedBySystem(),
-                lowRamDevice = isLowRamDevice(),
-            ),
-            description = cloudDescription(CloudEngine.displayPercent(result.waterAfter), false),
-        )
+        SkyTile(Modifier.fillMaxWidth()) {
+            PrayerCloud(
+                scene = CloudScenes.of(
+                    waterPercent = shown,
+                    releasingRain = false,
+                    reducedMotion = motionReducedBySystem(),
+                    lowRamDevice = isLowRamDevice(),
+                ),
+                description = cloudDescription(CloudEngine.displayPercent(result.waterAfter), false),
+                modifier = Modifier.widthIn(max = 280.dp),
+            )
+        }
+        val awarded = result.outcome == CompletionOutcome.AWARDED
+        if (awarded) {
+            var visible by remember { mutableStateOf(reduced) }
+            LaunchedEffect(Unit) { visible = true }
+            AnimatedVisibility(visible, enter = if (reduced) EnterTransition.None else scaleIn(tween(PhMotion.Emphasis, 200, PhMotion.Settle), initialScale = 0.5f) + fadeIn(tween(PhMotion.Emphasis, 200))) {
+                Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary), contentAlignment = Alignment.Center) {
+                    Icon(PhIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(32.dp))
+                }
+            }
+        }
         val sessionName = stringResource(state.type.labelRes())
         Text(
             when (result.outcome) {
@@ -391,10 +523,8 @@ private fun Result(state: SessionState, result: SessionResult, onDone: () -> Uni
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        if (result.outcome == CompletionOutcome.AWARDED) {
-            Text(stringResource(R.string.result_added, result.earnedPercent), style = MaterialTheme.typography.bodyLarge)
-        }
-        Button(onClick = onDone, Modifier.fillMaxWidth().testTag(SESSION_DONE_TAG)) { Text(stringResource(R.string.result_back_home)) }
+        if (awarded) PhBadge(stringResource(R.string.result_added, result.earnedPercent), PhTone.Gold)
+        PhButton(onClick = onDone, Modifier.fillMaxWidth().testTag(SESSION_DONE_TAG)) { Text(stringResource(R.string.result_back_home)) }
     }
 }
 

@@ -1,5 +1,7 @@
 package app.prayerhelper.android.ui.settings
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,11 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -33,6 +33,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.prayerhelper.android.BuildConfig
 import app.prayerhelper.android.R
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhRoundButton
+import app.prayerhelper.android.core.designsystem.PhSegmented
 import app.prayerhelper.android.core.data.settings.BibleTranslation
 import app.prayerhelper.android.core.data.settings.UserSettings
 import app.prayerhelper.android.core.domain.PrayerSchedule
@@ -88,20 +93,20 @@ fun ScheduleCard() {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { error = null; editing = type }, Modifier.testTag(SCHEDULE_CHANGE_TAG + type.name).defaultMinSize(minHeight = 48.dp)) {
+                PhTextButton(onClick = { error = null; editing = type }, Modifier.testTag(SCHEDULE_CHANGE_TAG + type.name).defaultMinSize(minHeight = 48.dp)) {
                     Text(stringResource(R.string.settings_change_time))
                 }
             }
         }
-        Text(stringResource(R.string.settings_schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.settings_schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.settings_advanced_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.settings_day_start, schedule.dayStart.display()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = { error = null; editingDayStart = true }, Modifier.testTag(DAY_START_CHANGE_TAG).defaultMinSize(minHeight = 48.dp)) {
+            PhTextButton(onClick = { error = null; editingDayStart = true }, Modifier.testTag(DAY_START_CHANGE_TAG).defaultMinSize(minHeight = 48.dp)) {
                 Text(stringResource(R.string.settings_change_time))
             }
         }
-        Text(stringResource(R.string.settings_day_start_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.settings_day_start_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     editing?.let { type ->
         TimePickerDialog(stringResource(type.labelRes()), schedule.reminderTime(type), error, onDismiss = { editing = null }) { time ->
@@ -142,7 +147,7 @@ fun TimersCard() {
                 onPlus = { save(current.timers.copy(personalPrayer = current.timers.personalPrayer + (type to Duration.ofMinutes(personal + 1L)))) },
             )
         }
-        Text(stringResource(R.string.settings_timers_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.settings_timers_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -152,11 +157,11 @@ private fun Stepper(label: String, minusTag: String, plusTag: String, canMinus: 
     val longer = stringResource(R.string.settings_plus) + ": " + label
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = onMinus, enabled = canMinus, modifier = Modifier.testTag(minusTag).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
-            Text("−", modifier = Modifier.semantics { contentDescription = shorter })
+        PhRoundButton(onClick = onMinus, enabled = canMinus, modifier = Modifier.testTag(minusTag), contentDescription = shorter) {
+            Icon(PhIcons.Minus, contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        OutlinedButton(onClick = onPlus, enabled = canPlus, modifier = Modifier.padding(start = 8.dp).testTag(plusTag).defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) {
-            Text("+", modifier = Modifier.semantics { contentDescription = longer })
+        PhRoundButton(onClick = onPlus, enabled = canPlus, modifier = Modifier.padding(start = 8.dp).testTag(plusTag), contentDescription = longer) {
+            Icon(PhIcons.Plus, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -166,12 +171,14 @@ fun TranslationCard() {
     val settings = entry().settings()
     val current by settings.settings.collectAsState(initial = UserSettings())
     val scope = rememberCoroutineScope()
+    val options = listOf(BibleTranslation.WEB to R.string.translation_web, BibleTranslation.BSB to R.string.translation_bsb)
     SettingsSection(stringResource(R.string.settings_translation_title)) {
-        Column(Modifier.selectableGroup()) {
-            listOf(BibleTranslation.WEB to R.string.translation_web, BibleTranslation.BSB to R.string.translation_bsb).forEach { (t, label) ->
-                RadioRow(stringResource(label), current.translation == t, translationTag(t)) { scope.launch { settings.setTranslation(t) } }
-            }
-        }
+        PhSegmented(
+            options = options.map { stringResource(it.second) },
+            selectedIndex = options.indexOfFirst { it.first == current.translation },
+            onSelect = { scope.launch { settings.setTranslation(options[it].first) } },
+            tags = options.map { translationTag(it.first) },
+        )
     }
 }
 
@@ -180,27 +187,18 @@ fun TextSizeCard() {
     val settings = entry().settings()
     val current by settings.settings.collectAsState(initial = UserSettings())
     val scope = rememberCoroutineScope()
+    val options = listOf(
+        0.9f to R.string.settings_text_small, 1.0f to R.string.settings_text_standard,
+        1.2f to R.string.settings_text_large, 1.4f to R.string.settings_text_larger,
+    )
     SettingsSection(stringResource(R.string.settings_text_title)) {
-        Column(Modifier.selectableGroup()) {
-            listOf(
-                0.9f to R.string.settings_text_small, 1.0f to R.string.settings_text_standard,
-                1.2f to R.string.settings_text_large, 1.4f to R.string.settings_text_larger,
-            ).forEach { (scale, label) ->
-                RadioRow(stringResource(label), current.textScale == scale, textSizeTag(scale)) { scope.launch { settings.setTextScale(scale) } }
-            }
-        }
-        Text(stringResource(R.string.settings_text_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
-
-@Composable
-private fun RadioRow(label: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+        PhSegmented(
+            options = options.map { stringResource(it.second) },
+            selectedIndex = options.indexOfFirst { it.first == current.textScale },
+            onSelect = { scope.launch { settings.setTextScale(options[it].first) } },
+            tags = options.map { textSizeTag(it.first) },
+        )
+        Text(stringResource(R.string.settings_text_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -218,10 +216,11 @@ fun AudioCard() {
                 value = volume,
                 onValueChange = { volume = it },
                 onValueChangeFinished = { scope.launch { settings.setAmbientVolume(volume) } },
+                colors = androidx.compose.material3.SliderDefaults.colors(inactiveTrackColor = app.prayerhelper.android.core.designsystem.PrayerHelperTheme.extras.silverSurface),
                 modifier = Modifier.testTag(AMBIENT_VOLUME_TAG),
             )
         }
-        Text(stringResource(R.string.settings_audio_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.settings_audio_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -238,7 +237,7 @@ fun AboutCard() {
         listOf(R.string.about_licence_poppins, R.string.about_licence_bible, R.string.about_licence_hymns, R.string.about_licence_sound, R.string.about_licence_art)
             .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         if (ofl.isNotEmpty()) {
-            TextButton(onClick = { showOfl = !showOfl }, Modifier.defaultMinSize(minHeight = 48.dp)) {
+            PhTextButton(onClick = { showOfl = !showOfl }, Modifier.defaultMinSize(minHeight = 48.dp)) {
                 Text(stringResource(if (showOfl) R.string.about_hide_ofl else R.string.about_show_ofl))
             }
             if (showOfl) Text(ofl, style = MaterialTheme.typography.bodySmall)

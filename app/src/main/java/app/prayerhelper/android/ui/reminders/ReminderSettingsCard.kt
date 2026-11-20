@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.reminders
 
+import app.prayerhelper.android.core.designsystem.PhCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -47,41 +47,30 @@ fun ReminderSettingsCard() {
     }
     val current by settings.settings.collectAsState(initial = UserSettings())
     val scope = rememberCoroutineScope()
-    Card(Modifier.fillMaxWidth()) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.reminders_settings_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             app.prayerhelper.android.ui.settings.SettingSwitchRow(stringResource(R.string.reminders_on), current.remindersEnabled, REMINDERS_SWITCH_TAG) { scope.launch { settings.setRemindersEnabled(it) } }
             if (current.remindersEnabled) {
-                Column(Modifier.selectableGroup()) {
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         ReminderStyle.PERSISTENT to R.string.reminder_style_persistent,
                         ReminderStyle.GENTLE to R.string.reminder_style_gentle,
                     ).forEach { (style, label) ->
-                        Row(
-                            Modifier.fillMaxWidth().selectable(
-                                selected = current.reminderStyle == style,
-                                onClick = { scope.launch { settings.setReminderStyle(style) } },
-                                role = Role.RadioButton,
-                            ).testTag(reminderStyleTag(style)),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = current.reminderStyle == style, onClick = null)
-                            Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp))
-                        }
+                        app.prayerhelper.android.ui.settings.SelectableRow(
+                            stringResource(label), current.reminderStyle == style, reminderStyleTag(style),
+                        ) { scope.launch { settings.setReminderStyle(style) } }
                     }
                 }
                 if (current.reminderStyle == ReminderStyle.PERSISTENT) {
                     Text(stringResource(R.string.snooze_length), style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        UserSettings.ALLOWED_SNOOZE_MINUTES.sorted().forEach { minutes ->
-                            FilterChip(
-                                selected = current.snoozeMinutes == minutes,
-                                onClick = { scope.launch { settings.setSnoozeMinutes(minutes) } },
-                                label = { Text(stringResource(R.string.snooze_minutes, minutes)) },
-                                modifier = Modifier.testTag(snoozeTag(minutes)),
-                            )
-                        }
-                    }
+                    val minutes = UserSettings.ALLOWED_SNOOZE_MINUTES.sorted()
+                    app.prayerhelper.android.core.designsystem.PhSegmented(
+                        options = minutes.map { stringResource(R.string.snooze_minutes, it) },
+                        selectedIndex = minutes.indexOf(current.snoozeMinutes),
+                        onSelect = { scope.launch { settings.setSnoozeMinutes(minutes[it]) } },
+                        tags = minutes.map { snoozeTag(it) },
+                    )
                 }
             }
         }

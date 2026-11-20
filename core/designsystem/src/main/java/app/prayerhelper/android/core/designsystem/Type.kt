@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 /**
  * Poppins is the ONLY typeface in Prayer Helper (permanent design rule R21).
@@ -38,23 +39,26 @@ private val MaterialDefaults = Typography()
 
 private fun TextStyle.poppins(weight: FontWeight) = copy(fontFamily = PoppinsFontFamily, fontWeight = weight)
 
+/** Large type sits a little closer together, which reads as more refined. */
+private fun TextStyle.tight() = copy(letterSpacing = (-0.3).sp)
+
 /**
  * The app's complete type scale. Sizes follow Material 3; every style is Poppins.
  *
  * - Display (large numbers such as the cloud percentage): Light
- * - Headlines: Medium
+ * - Headlines: SemiBold
  * - Title large: SemiBold; other titles: Medium
  * - Body text: Regular
  * - Labels (buttons, tabs, captions): Medium
  * - Bold is available for emphasis via FontWeight.Bold.
  */
 val PrayerHelperTypography: Typography = Typography(
-    displayLarge = MaterialDefaults.displayLarge.poppins(FontWeight.Light),
-    displayMedium = MaterialDefaults.displayMedium.poppins(FontWeight.Light),
-    displaySmall = MaterialDefaults.displaySmall.poppins(FontWeight.Light),
-    headlineLarge = MaterialDefaults.headlineLarge.poppins(FontWeight.Medium),
-    headlineMedium = MaterialDefaults.headlineMedium.poppins(FontWeight.Medium),
-    headlineSmall = MaterialDefaults.headlineSmall.poppins(FontWeight.Medium),
+    displayLarge = MaterialDefaults.displayLarge.poppins(FontWeight.Light).tight(),
+    displayMedium = MaterialDefaults.displayMedium.poppins(FontWeight.Light).tight(),
+    displaySmall = MaterialDefaults.displaySmall.poppins(FontWeight.Light).tight(),
+    headlineLarge = MaterialDefaults.headlineLarge.poppins(FontWeight.SemiBold).tight(),
+    headlineMedium = MaterialDefaults.headlineMedium.poppins(FontWeight.SemiBold).tight(),
+    headlineSmall = MaterialDefaults.headlineSmall.poppins(FontWeight.SemiBold).tight(),
     titleLarge = MaterialDefaults.titleLarge.poppins(FontWeight.SemiBold),
     titleMedium = MaterialDefaults.titleMedium.poppins(FontWeight.Medium),
     titleSmall = MaterialDefaults.titleSmall.poppins(FontWeight.Medium),

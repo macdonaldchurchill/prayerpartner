@@ -1,5 +1,8 @@
 package app.prayerhelper.android.ui.session
 
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,10 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +29,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhEmptyState
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhSkeleton
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.domain.PrayerDaySummary
@@ -99,54 +107,51 @@ fun PrayerHubRoute(onOpenSession: (SessionType) -> Unit, viewModel: PrayerHubVie
 
 @Composable
 fun PrayerHubScreen(state: HubState, onOpenSession: (SessionType) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
-            .testTag(AppTestTags.screen(TopLevelDestination.PRAYER)),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            stringResource(R.string.hub_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
+    PhScreen(tag = AppTestTags.screen(TopLevelDestination.PRAYER)) {
+        ScreenTitle(stringResource(R.string.hub_title), modifier = Modifier.phReveal(0))
         val summary = state.summary
-        if (state.loading || summary == null) return@Column
-        if (!state.hasRequest) {
-            Card(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.hub_no_request), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge)
-            }
-            return@Column
+        if (state.loading || summary == null) {
+            repeat(3) { PhSkeleton(height = 88.dp) } // a calm placeholder while today's sessions load
+            return@PhScreen
         }
-        SessionType.entries.forEach { type ->
+        if (!state.hasRequest) {
+            PhEmptyState(PhIcons.Pray, stringResource(R.string.hub_title), stringResource(R.string.hub_no_request))
+            return@PhScreen
+        }
+        SessionType.entries.forEachIndexed { index, type ->
             val status = summary.sessionStatuses.getValue(type)
-            Card(Modifier.fillMaxWidth().testTag("hub_${type.name}")) {
+            PhCard(Modifier.fillMaxWidth().phReveal(index + 1).testTag("hub_${type.name}")) {
                 Row(
                     Modifier.fillMaxWidth().padding(20.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(type.labelRes()), style = MaterialTheme.typography.titleMedium)
-                        Text(
+                        val label = when (status) {
+                            SessionStatus.UPCOMING -> stringResource(R.string.hub_opens_at, state.schedule.openingTime(type).display())
+                            SessionStatus.COMPLETED -> stringResource(R.string.hub_completed)
+                            SessionStatus.MISSED -> stringResource(R.string.hub_not_prayed)
+                            SessionStatus.IN_PROGRESS -> stringResource(R.string.status_in_progress)
+                            SessionStatus.OPEN -> stringResource(R.string.status_open)
+                        }
+                        PhBadge(
+                            label,
                             when (status) {
-                                SessionStatus.UPCOMING -> stringResource(R.string.hub_opens_at, state.schedule.openingTime(type).display())
-                                SessionStatus.COMPLETED -> stringResource(R.string.hub_completed)
-                                SessionStatus.MISSED -> stringResource(R.string.hub_not_prayed)
-                                else -> ""
+                                SessionStatus.COMPLETED -> PhTone.Gold
+                                SessionStatus.OPEN, SessionStatus.IN_PROGRESS -> PhTone.Blue
+                                else -> PhTone.Silver
                             },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     when (status) {
-                        SessionStatus.OPEN -> Button(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
+                        SessionStatus.OPEN -> PhButton(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
                             Text(stringResource(R.string.hub_begin))
                         }
-                        SessionStatus.IN_PROGRESS -> Button(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
+                        SessionStatus.IN_PROGRESS -> PhButton(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
                             Text(stringResource(R.string.hub_resume))
                         }
-                        SessionStatus.COMPLETED -> OutlinedButton(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
+                        SessionStatus.COMPLETED -> PhSecondaryButton(onClick = { onOpenSession(type) }, Modifier.testTag("hub_start_${type.name}")) {
                             Text(stringResource(R.string.hub_pray_again))
                         }
                         else -> Unit
@@ -154,6 +159,11 @@ fun PrayerHubScreen(state: HubState, onOpenSession: (SessionType) -> Unit) {
                 }
             }
         }
-        Text(stringResource(R.string.hub_pray_again_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            stringResource(R.string.hub_pray_again_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.phReveal(4),
+        )
     }
 }

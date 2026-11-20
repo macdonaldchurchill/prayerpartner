@@ -1,12 +1,20 @@
 package app.prayerhelper.android.applock
 
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +60,9 @@ fun LockScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         ) {
+            Box(Modifier.size(88.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint), contentAlignment = Alignment.Center) {
+                Icon(PhIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+            }
             Text(
                 stringResource(R.string.lock_title),
                 style = MaterialTheme.typography.headlineSmall,
@@ -59,7 +70,7 @@ fun LockScreen() {
                 modifier = Modifier.semantics { heading() },
             )
             Text(stringResource(R.string.lock_body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-            Button(onClick = ::ask, Modifier.testTag(LOCK_UNLOCK_TAG)) { Text(stringResource(R.string.lock_unlock)) }
+            PhButton(onClick = ::ask, Modifier.testTag(LOCK_UNLOCK_TAG)) { Text(stringResource(R.string.lock_unlock)) }
         }
     }
 }

@@ -34,9 +34,11 @@ class MainActivity : ComponentActivity() {
         readRescheduleRequest(intent)
         val settings = EntryPointAccessors.fromApplication(applicationContext, DataEntryPoint::class.java).settings()
         setContent {
-            val textScale = settings.settings.collectAsState(initial = app.prayerhelper.android.core.data.settings.UserSettings()).value.textScale
+            val userSettings = settings.settings.collectAsState(initial = app.prayerhelper.android.core.data.settings.UserSettings()).value
+            val textScale = userSettings.textScale
+            val reduceMotion = userSettings.reducedMotion || app.prayerhelper.android.ui.cloud.motionReducedBySystem() || app.prayerhelper.android.ui.cloud.isLowRamDevice()
             val lock by AppLock.state.collectAsState()
-            PrayerHelperTheme {
+            PrayerHelperTheme(reducedMotion = reduceMotion) {
                 // The user's own text size is applied on top of the phone's font size.
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {

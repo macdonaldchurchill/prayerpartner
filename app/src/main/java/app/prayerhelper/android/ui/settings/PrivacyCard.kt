@@ -1,17 +1,17 @@
 package app.prayerhelper.android.ui.settings
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhButton
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -134,16 +134,16 @@ fun PrivacyCard() {
         }
         if (current.dndDuringSessions && !dnd.hasAccess()) {
             Text(stringResource(R.string.settings_dnd_needs_access), style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } }, Modifier.fillMaxWidth()) {
+            PhSecondaryButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.settings_dnd_open))
             }
         }
         Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.transfer_note), style = MaterialTheme.typography.bodySmall)
-        Button(onClick = { message = null; importResult = null; step = Step.EXPORT_PASSPHRASE }, Modifier.fillMaxWidth().testTag(EXPORT_BUTTON_TAG)) {
+        PhButton(onClick = { message = null; importResult = null; step = Step.EXPORT_PASSPHRASE }, Modifier.fillMaxWidth().testTag(EXPORT_BUTTON_TAG)) {
             Text(stringResource(R.string.transfer_export))
         }
-        OutlinedButton(onClick = { message = null; importResult = null; openFile.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().testTag(IMPORT_BUTTON_TAG)) {
+        PhSecondaryButton(onClick = { message = null; importResult = null; openFile.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().testTag(IMPORT_BUTTON_TAG)) {
             Text(stringResource(R.string.transfer_import))
         }
         val resultText = when (val r = importResult) {
@@ -154,7 +154,7 @@ fun PrivacyCard() {
             null -> null
         }
         (resultText ?: message)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(TRANSFER_MESSAGE_TAG)) }
-        OutlinedButton(onClick = { step = Step.ERASE }, Modifier.fillMaxWidth().testTag(ERASE_BUTTON_TAG)) {
+        PhSecondaryButton(onClick = { step = Step.ERASE }, Modifier.fillMaxWidth().testTag(ERASE_BUTTON_TAG)) {
             Text(stringResource(R.string.erase_button), color = MaterialTheme.colorScheme.error)
         }
     }
@@ -180,13 +180,13 @@ fun PrivacyCard() {
                 }
             },
             confirmButton = {
-                TextButton(
+                PhTextButton(
                     enabled = passphrase.length >= ExportCodec.MIN_PASSPHRASE_LENGTH && passphrase == again,
                     onClick = { createFile.launch("prayerhelper-${LocalDate.now()}.prayerhelper") },
                     modifier = Modifier.testTag(PASSPHRASE_CONTINUE_TAG),
                 ) { Text(stringResource(R.string.transfer_continue)) }
             },
-            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
         )
         Step.IMPORT_PASSPHRASE -> {
             AlertDialog(
@@ -200,10 +200,10 @@ fun PrivacyCard() {
                     }
                 },
                 confirmButton = {
-                    TextButton(
+                    PhTextButton(
                         enabled = passphrase.isNotEmpty(),
                         onClick = {
-                            val bytes = importBytes ?: return@TextButton
+                            val bytes = importBytes ?: return@PhTextButton
                             val chars = passphrase.toCharArray()
                             scope.launch(Dispatchers.Main) {
                                 val result = withContext(Dispatchers.IO) { data.dataTransfer().import(bytes, chars) }
@@ -215,7 +215,7 @@ fun PrivacyCard() {
                         modifier = Modifier.testTag(IMPORT_CONFIRM_TAG),
                     ) { Text(stringResource(R.string.transfer_import_confirm)) }
                 },
-                dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
+                dismissButton = { PhTextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
             )
         }
         Step.ERASE -> AlertDialog(
@@ -223,12 +223,12 @@ fun PrivacyCard() {
             title = { Text(stringResource(R.string.erase_title)) },
             text = { Text(stringResource(R.string.erase_body)) },
             confirmButton = {
-                TextButton(
+                PhTextButton(
                     onClick = { scope.launch(Dispatchers.Main) { withContext(Dispatchers.IO) { data.dataTransfer().eraseEverything() }; close() } },
                     modifier = Modifier.testTag(ERASE_CONFIRM_TAG),
                 ) { Text(stringResource(R.string.erase_confirm), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = ::close) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -237,6 +237,7 @@ fun PrivacyCard() {
 private fun PassphraseField(label: String, value: String, tag: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
+        shape = MaterialTheme.shapes.medium,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,

@@ -1,7 +1,40 @@
 package app.prayerhelper.android.ui.onboarding
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhButton
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import app.prayerhelper.android.core.designsystem.LocalReducedMotion
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhMotion
+import app.prayerhelper.android.core.designsystem.PhSegmented
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import app.prayerhelper.android.core.designsystem.phTween
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,14 +46,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -77,6 +108,8 @@ fun OnboardingScreen(
     onReminder: (SessionType, LocalTime) -> Unit,
     onFinish: () -> Unit,
 ) {
+    val reduced = LocalReducedMotion.current
+    val drift = with(LocalDensity.current) { PhMotion.DriftDp.dp.roundToPx() }
     SkyBackground {
         Column(
             modifier = Modifier
@@ -84,52 +117,66 @@ fun OnboardingScreen(
                 .systemBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 24.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
                 .testTag("onboarding_${state.step.name.lowercase()}"),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            StepProgress(state.step.ordinal + 1, OnboardingStep.entries.size)
             Text(
                 stringResource(R.string.onboarding_step, state.step.ordinal + 1, OnboardingStep.entries.size),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    when (state.step) {
-                        OnboardingStep.WELCOME -> Intro(R.string.onboarding_welcome_title, R.string.onboarding_welcome_body)
-                        OnboardingStep.ONE_REQUEST -> Intro(R.string.onboarding_one_request_title, R.string.onboarding_one_request_body)
-                        OnboardingStep.THREE_SESSIONS -> Intro(R.string.onboarding_sessions_title, R.string.onboarding_sessions_body)
-                        OnboardingStep.PRIVACY -> Intro(R.string.onboarding_privacy_title, R.string.onboarding_privacy_body)
-                        OnboardingStep.REQUEST -> {
-                            Heading(R.string.request_title)
-                            RequestForm(
-                                text = state.requestText,
-                                onTextChange = onRequestText,
-                                theme = state.theme,
-                                onThemeChange = onTheme,
-                                textError = state.requestError,
-                                themeMissing = state.themeMissing,
-                            )
+            // Pages drift in from the right going forward and from the left going back.
+            AnimatedContent(
+                targetState = state.step,
+                transitionSpec = {
+                    val forward = targetState.ordinal >= initialState.ordinal
+                    if (reduced) {
+                        ContentTransform(EnterTransition.None, ExitTransition.None)
+                    } else {
+                        (fadeIn(tween(PhMotion.Emphasis, PhMotion.Quick, PhMotion.Settle)) +
+                            slideInHorizontally(tween(PhMotion.Emphasis, PhMotion.Quick, PhMotion.Settle)) { if (forward) drift else -drift }) togetherWith
+                            (fadeOut(tween(PhMotion.Quick, easing = PhMotion.Exit)) +
+                                slideOutHorizontally(tween(PhMotion.Standard, easing = PhMotion.Exit)) { if (forward) -drift / 2 else drift / 2 })
+                    }
+                },
+                label = "onboarding",
+            ) { step ->
+                PhCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        when (step) {
+                            OnboardingStep.WELCOME -> Intro(PhIcons.Pray, R.string.onboarding_welcome_title, R.string.onboarding_welcome_body)
+                            OnboardingStep.ONE_REQUEST -> Intro(PhIcons.Journey, R.string.onboarding_one_request_title, R.string.onboarding_one_request_body)
+                            OnboardingStep.THREE_SESSIONS -> Intro(PhIcons.History, R.string.onboarding_sessions_title, R.string.onboarding_sessions_body)
+                            OnboardingStep.PRIVACY -> Intro(PhIcons.Lock, R.string.onboarding_privacy_title, R.string.onboarding_privacy_body)
+                            OnboardingStep.REQUEST -> {
+                                Heading(R.string.request_title)
+                                RequestForm(
+                                    text = state.requestText,
+                                    onTextChange = onRequestText,
+                                    theme = state.theme,
+                                    onThemeChange = onTheme,
+                                    textError = state.requestError,
+                                    themeMissing = state.themeMissing,
+                                )
+                            }
+                            OnboardingStep.PREFERENCES -> Preferences(state, onFirstName, onTranslation, onReminder)
                         }
-                        OnboardingStep.PREFERENCES -> Preferences(state, onFirstName, onTranslation, onReminder)
                     }
                 }
             }
             if (state.saveFailed) {
                 Text(stringResource(R.string.save_error), color = MaterialTheme.colorScheme.error)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 if (state.step.ordinal > 0) {
-                    TextButton(onClick = onBack, modifier = Modifier.testTag("onboarding_back")) {
+                    PhTextButton(onClick = onBack, modifier = Modifier.testTag("onboarding_back")) {
                         Text(stringResource(R.string.action_back))
                     }
                 }
                 val last = state.step == OnboardingStep.PREFERENCES
-                Button(
+                PhButton(
                     onClick = if (last) onFinish else onNext,
                     enabled = !state.saving,
                     modifier = Modifier.weight(1f).testTag(if (last) "onboarding_finish" else "onboarding_next"),
@@ -137,6 +184,22 @@ fun OnboardingScreen(
                     Text(stringResource(if (last) R.string.start_journey else R.string.action_continue))
                 }
             }
+        }
+    }
+}
+
+/** Segments that fill with blue as the welcome pages go by. */
+@Composable
+private fun StepProgress(current: Int, total: Int) {
+    val reduced = LocalReducedMotion.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(total) { index ->
+            val color by animateColorAsState(
+                if (index < current) MaterialTheme.colorScheme.primary else PrayerHelperTheme.extras.silverSurface,
+                phTween(PhMotion.Emphasis, reduced = reduced),
+                label = "step",
+            )
+            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(color))
         }
     }
 }
@@ -150,8 +213,13 @@ private fun Heading(res: Int) {
     )
 }
 
+/** A welcome page: a soft blue disc holding one icon, then the words. */
 @Composable
-private fun Intro(title: Int, body: Int) {
+private fun Intro(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, body: Int) {
+    Box(
+        Modifier.size(72.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) }
     Heading(title)
     Text(stringResource(body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
@@ -170,37 +238,38 @@ private fun Preferences(
         onValueChange = onFirstName,
         label = { Text(stringResource(R.string.name_label)) },
         singleLine = true,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().testTag("first_name_field"),
     )
     Text(stringResource(R.string.translation_title), style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(BibleTranslation.WEB to R.string.translation_web, BibleTranslation.BSB to R.string.translation_bsb)
-            .forEach { (translation, label) ->
-                FilterChip(
-                    selected = state.translation == translation,
-                    onClick = { onTranslation(translation) },
-                    label = { Text(stringResource(label)) },
-                    modifier = Modifier.testTag("translation_${translation.name}"),
-                )
-            }
-    }
+    val translations = listOf(BibleTranslation.WEB to R.string.translation_web, BibleTranslation.BSB to R.string.translation_bsb)
+    PhSegmented(
+        options = translations.map { stringResource(it.second) },
+        selectedIndex = translations.indexOfFirst { it.first == state.translation },
+        onSelect = { onTranslation(translations[it].first) },
+        tags = translations.map { "translation_${it.first.name}" },
+    )
     if (state.translationMissing) {
         Text(stringResource(R.string.translation_error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
     Text(stringResource(R.string.times_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.times_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SessionType.entries.forEach { type ->
-        TextButton(onClick = { editing = type }, modifier = Modifier.fillMaxWidth().testTag("time_${type.name}")) {
-            Column(Modifier.fillMaxWidth()) {
-                Text(stringResource(type.labelRes()), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(
-                        R.string.time_row,
-                        state.schedule.reminderTime(type).display(),
-                        state.schedule.openingTime(type).display(),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+        PhCard(Modifier.fillMaxWidth().testTag("time_${type.name}"), onClick = { editing = type }) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(type.labelRes()), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.time_row, state.schedule.reminderTime(type).display(), state.schedule.openingTime(type).display()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(PhIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -224,9 +293,9 @@ private fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: (Lo
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(LocalTime.of(picker.hour, picker.minute)) }) { Text(stringResource(R.string.action_ok)) }
+            PhTextButton(onClick = { onConfirm(LocalTime.of(picker.hour, picker.minute)) }) { Text(stringResource(R.string.action_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { PhTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
         text = { TimePicker(state = picker) },
     )
 }

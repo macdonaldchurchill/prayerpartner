@@ -75,6 +75,7 @@
     <string name="stillness_resume">Resume</string>
     <string name="stillness_done">Stillness complete</string>
     <string name="stillness_remaining">%1$s remaining</string>
+    <string name="stillness_ring_description">Stillness timer, %1$s remaining</string>
     <string name="stillness_hint">The timer must finish before you continue. You can pause at any time.</string>
     <string name="personal_timer_start">Start timer (optional)</string>
     <string name="reflection_label">Reflection (optional, private)</string>
@@ -337,6 +338,8 @@
     <string name="cloud_description_raining">Your cloud is %1$d percent full and gently releasing its rain</string>
     <string name="home_cloud_caption">Today\'s prayer: %1$d%%</string>
     <string name="home_request_hint">Tap to edit</string>
+    <string name="home_request_label">Your prayer request</string>
+    <string name="home_cloud_caption_short">of today\'s prayer</string>
     <string name="home_begin_prayer">Begin prayer</string>
     <string name="home_no_request_title">Begin a new prayer journey</string>
     <string name="home_no_request_body">Choose one request to bring before God each day.</string>

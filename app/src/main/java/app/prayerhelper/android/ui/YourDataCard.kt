@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.core.data.backup.BackupReason
 import app.prayerhelper.android.core.data.backup.BackupStatus
 import app.prayerhelper.android.core.data.backup.BackupStatusStore
@@ -38,12 +40,8 @@ fun YourDataCard(modifier: Modifier = Modifier) {
     val status by produceState<BackupStatus?>(initialValue = null, context) {
         value = withContext(Dispatchers.IO) { BackupStatusStore(context.noBackupFilesDir).read() }
     }
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-        modifier = modifier.fillMaxWidth().testTag(TAG),
-    ) {
-        Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    PhCard(modifier.fillMaxWidth().testTag(TAG), containerColor = PrayerHelperTheme.extras.silverSurface, border = PrayerHelperTheme.extras.hairline) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.data_card_title),
                 style = MaterialTheme.typography.titleMedium,

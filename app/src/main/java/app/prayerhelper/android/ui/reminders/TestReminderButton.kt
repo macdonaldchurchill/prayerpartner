@@ -1,7 +1,7 @@
 package app.prayerhelper.android.ui.reminders
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -19,7 +19,7 @@ const val TEST_REMINDER_TAG = "test_reminder_button"
 @Composable
 fun TestReminderButton() {
     val context = LocalContext.current
-    TextButton(
+    PhTextButton(
         onClick = {
             EntryPointAccessors.fromApplication(context.applicationContext, DataEntryPoint::class.java)
                 .reminders().scheduleTest(SessionType.MORNING, Duration.ofSeconds(10))

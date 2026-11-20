@@ -18,6 +18,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 
 /**
  * "Join Us for Live Prayer" (requirement R22). Built into the app, so it shows
@@ -26,11 +28,7 @@ import app.prayerhelper.android.R
 @Composable
 fun JoinLivePrayerCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-        modifier = modifier.fillMaxWidth().testTag(TAG),
-    ) {
+    PhCard(modifier.fillMaxWidth().testTag(TAG)) {
         Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.youtube_title),
@@ -60,7 +58,7 @@ fun JoinLivePrayerCard(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-            FilledTonalButton(
+            PhSecondaryButton(
                 onClick = { YouTubeChannel.open(context) },
                 modifier = Modifier.fillMaxWidth().testTag(BUTTON_TAG),
             ) {

@@ -1,6 +1,23 @@
 package app.prayerhelper.android.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import app.prayerhelper.android.core.designsystem.LocalReducedMotion
+import app.prayerhelper.android.core.designsystem.PhMotion
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -10,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -82,18 +100,46 @@ fun PrayerHelperApp(startViewModel: AppStartViewModel = hiltViewModel()) {
 
 @Composable
 fun MainShell(navController: NavHostController = rememberNavController()) {
+    val reduced = LocalReducedMotion.current
+    val drift = with(LocalDensity.current) { PhMotion.DriftDp.dp.roundToPx() }
+    val tabRoutes = remember { TopLevelDestination.entries.map { it.route }.toSet() }
     Scaffold(
         containerColor = Color.Transparent,
         bottomBar = {
-            // A guided session fills the screen: no tabs to wander off to mid-prayer.
+            // A guided session fills the screen: the tabs slide away so there is nowhere to wander off to mid-prayer.
             val route by navController.currentBackStackEntryAsState()
-            if (route?.destination?.route != SESSION_ROUTE) PrayerHelperBottomBar(navController)
+            AnimatedVisibility(
+                visible = route?.destination?.route != SESSION_ROUTE,
+                enter = if (reduced) EnterTransition.None else slideInVertically(tween(PhMotion.Emphasis, easing = PhMotion.Settle)) { it } + fadeIn(),
+                exit = if (reduced) ExitTransition.None else slideOutVertically(tween(PhMotion.Standard, easing = PhMotion.Exit)) { it } + fadeOut(),
+            ) { PrayerHelperBottomBar(navController) }
         },
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.START.route,
             modifier = Modifier.padding(innerPadding),
+            // Moving between the tabs fades through; going deeper drifts in from the side and back drifts out.
+            enterTransition = {
+                val tabSwitch = initialState.destination.route in tabRoutes && targetState.destination.route in tabRoutes
+                when {
+                    reduced -> EnterTransition.None
+                    tabSwitch -> fadeIn(tween(PhMotion.Standard, 60, PhMotion.Settle))
+                    else -> fadeIn(tween(PhMotion.Emphasis, easing = PhMotion.Settle)) +
+                        slideInHorizontally(tween(PhMotion.Emphasis, easing = PhMotion.Settle)) { drift }
+                }
+            },
+            exitTransition = { if (reduced) ExitTransition.None else fadeOut(tween(PhMotion.Quick, easing = PhMotion.Exit)) },
+            popEnterTransition = {
+                if (reduced) EnterTransition.None
+                else fadeIn(tween(PhMotion.Emphasis, easing = PhMotion.Settle)) +
+                    slideInHorizontally(tween(PhMotion.Emphasis, easing = PhMotion.Settle)) { -drift / 2 }
+            },
+            popExitTransition = {
+                if (reduced) ExitTransition.None
+                else fadeOut(tween(PhMotion.Standard, easing = PhMotion.Exit)) +
+                    slideOutHorizontally(tween(PhMotion.Standard, easing = PhMotion.Exit)) { drift }
+            },
         ) {
             composable(TopLevelDestination.HOME.route) {
                 HomeRoute(
@@ -161,7 +207,12 @@ private fun PrayerHelperBottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
+    val hairline = PrayerHelperTheme.extras.hairline
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        modifier = Modifier.drawBehind { drawLine(hairline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) },
+    ) {
         TopLevelDestination.entries.forEach { destination ->
             val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
             NavigationBarItem(
@@ -169,6 +220,13 @@ private fun PrayerHelperBottomBar(navController: NavHostController) {
                 onClick = { navController.navigateToTab(destination) },
                 icon = { Icon(destination.icon, contentDescription = null) },
                 label = { Text(stringResource(destination.labelRes)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = PrayerHelperTheme.extras.blueTint,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
                 modifier = Modifier.testTag(AppTestTags.tab(destination)),
             )
         }

@@ -1,11 +1,11 @@
 package app.prayerhelper.android.ui.cloud
 
+import app.prayerhelper.android.core.designsystem.PhCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -40,7 +40,7 @@ fun MotionSettingsCard() {
     }
     val current by settings.settings.collectAsState(initial = UserSettings())
     val scope = rememberCoroutineScope()
-    Card(Modifier.fillMaxWidth()) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.motion_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             app.prayerhelper.android.ui.settings.SettingSwitchRow(

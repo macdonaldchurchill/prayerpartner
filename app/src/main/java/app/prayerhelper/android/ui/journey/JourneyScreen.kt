@@ -1,7 +1,11 @@
 package app.prayerhelper.android.ui.journey
 
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,10 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +38,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhEmptyState
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhProgressRing
+import app.prayerhelper.android.core.designsystem.PhSkeleton
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
+import androidx.compose.ui.text.font.FontWeight
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.domain.JourneyDay
@@ -115,41 +128,32 @@ fun JourneyRoute(
 
 @Composable
 fun JourneyScreen(state: JourneyState, onAnswered: () -> Unit, onClose: () -> Unit, onCreate: () -> Unit, onJournal: () -> Unit = {}) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
-            .testTag(AppTestTags.screen(TopLevelDestination.JOURNEY)),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            stringResource(R.string.journey_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
+    PhScreen(tag = AppTestTags.screen(TopLevelDestination.JOURNEY)) {
+        ScreenTitle(stringResource(R.string.journey_title), modifier = Modifier.phReveal(0))
         val point = state.point
         val progress = state.progress
-        if (state.loading) return@Column
-        Box(Modifier.testTag(JOURNEY_LOADED_TAG))
-        OutlinedButton(onClick = onJournal, Modifier.fillMaxWidth().testTag(JOURNEY_JOURNAL_BUTTON_TAG)) { Text(stringResource(R.string.journal_button)) }
-        if (point == null || progress == null) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.journey_none_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.journey_none_body), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = onCreate, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_create_request)) }
-                }
-            }
-            return@Column
+        if (state.loading) {
+            PhSkeleton(height = 150.dp); PhSkeleton(height = 220.dp) // a calm placeholder while the journey loads
+            return@PhScreen
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("“${point.text}”", style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(point.theme.labelRes()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text(
-                    stringResource(R.string.journey_day, progress.dayNumber),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+        Box(Modifier.testTag(JOURNEY_LOADED_TAG))
+        if (point == null || progress == null) {
+            PhEmptyState(PhIcons.Journey, stringResource(R.string.journey_none_title), stringResource(R.string.journey_none_body))
+            PhButton(onClick = onCreate, Modifier.fillMaxWidth()) { Text(stringResource(R.string.home_create_request)) }
+            PhSecondaryButton(onClick = onJournal, Modifier.fillMaxWidth().testTag(JOURNEY_JOURNAL_BUTTON_TAG)) { Text(stringResource(R.string.journal_button)) }
+            return@PhScreen
+        }
+        // The day: the number you are on, large and calm.
+        PhCard(Modifier.fillMaxWidth().phReveal(1)) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.journey_day, progress.dayNumber),
+                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                    PhBadge(stringResource(point.theme.labelRes()), PhTone.Blue)
+                }
+                Text("\u201C${point.text}\u201D", style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(R.string.journey_started, point.journeyStartDay.format(DATE)),
                     style = MaterialTheme.typography.bodySmall,
@@ -157,51 +161,67 @@ fun JourneyScreen(state: JourneyState, onAnswered: () -> Unit, onClose: () -> Un
                 )
             }
         }
+        // Milestones are the one place gold appears here: a gentle word, never a score.
         progress.milestone?.let { milestone ->
-            Card(Modifier.fillMaxWidth().testTag(JOURNEY_MILESTONE_TAG)) {
-                Text(stringResource(milestone.messageRes()), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge)
+            val x = PrayerHelperTheme.extras
+            PhCard(
+                Modifier.fillMaxWidth().phReveal(2).testTag(JOURNEY_MILESTONE_TAG),
+                containerColor = x.goldTint,
+                border = x.gold,
+            ) {
+                Text(stringResource(milestone.messageRes()), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge, color = x.goldText)
             }
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    stringResource(R.string.journey_this_week, progress.sessionsThisWeek, JourneyProgress.SESSIONS_PER_WEEK),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(stringResource(R.string.journey_calendar_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        PhCard(Modifier.fillMaxWidth().phReveal(3)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    PhProgressRing(
+                        progress = progress.sessionsThisWeek / JourneyProgress.SESSIONS_PER_WEEK.toFloat(),
+                        size = 64.dp,
+                        stroke = 7.dp,
+                    )
+                    Text(
+                        stringResource(R.string.journey_this_week, progress.sessionsThisWeek, JourneyProgress.SESSIONS_PER_WEEK),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Text(stringResource(R.string.journey_calendar_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DotCalendar(progress.calendar)
                 Text(stringResource(R.string.journey_calendar_legend), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Button(onClick = onAnswered, Modifier.fillMaxWidth().testTag(JOURNEY_ANSWERED_BUTTON_TAG)) {
+        PhSecondaryButton(onClick = onJournal, Modifier.fillMaxWidth().phReveal(4).testTag(JOURNEY_JOURNAL_BUTTON_TAG)) { Text(stringResource(R.string.journal_button)) }
+        PhButton(onClick = onAnswered, Modifier.fillMaxWidth().phReveal(5).testTag(JOURNEY_ANSWERED_BUTTON_TAG)) {
             Text(stringResource(R.string.journey_answered_button))
         }
-        OutlinedButton(onClick = onClose, Modifier.fillMaxWidth().testTag(JOURNEY_CLOSE_BUTTON_TAG)) {
+        PhTextButton(onClick = onClose, Modifier.fillMaxWidth().phReveal(6).testTag(JOURNEY_CLOSE_BUTTON_TAG)) {
             Text(stringResource(R.string.journey_close_button))
         }
     }
 }
 
-/** One dot per day; the fill shows how many of the day's three sessions were prayed, with no scores or streaks. */
+/**
+ * One dot per day. Silver is a day with no prayer (nothing to catch up on), blue deepens with each session, and gold
+ * marks a day when all three were prayed. No scores, no streaks.
+ */
 @Composable
 private fun DotCalendar(days: List<JourneyDay>) {
+    val x = PrayerHelperTheme.extras
     FlowRow(
         Modifier.fillMaxWidth().testTag(JOURNEY_CALENDAR_TAG),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         days.forEach { day ->
             val label = pluralStringResource(R.plurals.journey_day_sessions, day.sessionCount, day.day.format(DATE), day.sessionCount)
             val color = when (day.sessionCount) {
-                0 -> MaterialTheme.colorScheme.surfaceVariant
+                0 -> x.silverSurface
                 1 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                2 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-                else -> MaterialTheme.colorScheme.primary
+                2 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                else -> x.gold
             }
-            Box(
-                Modifier.size(20.dp).clip(CircleShape).background(color).semantics { contentDescription = label },
-                contentAlignment = Alignment.Center,
-            ) {}
+            Box(Modifier.size(22.dp).clip(CircleShape).background(color).semantics { contentDescription = label })
         }
     }
 }

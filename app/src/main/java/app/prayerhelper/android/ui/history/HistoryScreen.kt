@@ -1,5 +1,8 @@
 package app.prayerhelper.android.ui.history
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,11 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,6 +36,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhBadge
+import app.prayerhelper.android.core.designsystem.PhEmptyState
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhSkeleton
+import app.prayerhelper.android.core.designsystem.PhTone
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.domain.JourneyCalendar
@@ -92,54 +102,47 @@ internal suspend fun item(prayerDays: PrayerDayRepository, point: PrayerPoint): 
 @Composable
 fun HistoryRoute(onOpen: (Long) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsState()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
-            .testTag(AppTestTags.screen(TopLevelDestination.HISTORY)),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            stringResource(R.string.history_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
-        val list = items ?: return@Column
+    PhScreen(tag = AppTestTags.screen(TopLevelDestination.HISTORY)) {
+        ScreenTitle(stringResource(R.string.history_title), modifier = Modifier.phReveal(0))
+        val list = items
+        if (list == null) {
+            repeat(3) { PhSkeleton(height = 110.dp) } // a calm placeholder while history loads
+            return@PhScreen
+        }
         Box(Modifier.testTag(HISTORY_LOADED_TAG))
         if (list.isEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.history_empty_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.history_empty_body), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.history_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            return@Column
+            PhEmptyState(
+                icon = PhIcons.History,
+                title = stringResource(R.string.history_empty_title),
+                body = stringResource(R.string.history_empty_body),
+                footer = stringResource(R.string.history_private),
+            )
+            return@PhScreen
         }
-        list.forEach { entry ->
-            Card(Modifier.fillMaxWidth().clickable { onOpen(entry.point.id) }.testTag(historyItemTag(entry.point.id))) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusBadge(entry.point.status)
-                    Text("“${entry.point.text}”", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        pluralStringResource(R.plurals.history_days_prayed, entry.daysPrayed, entry.daysPrayed) + " · " + entry.endedOn.format(DATE),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        list.forEachIndexed { index, entry ->
+            PhCard(Modifier.fillMaxWidth().phReveal(index + 1).testTag(historyItemTag(entry.point.id)), onClick = { onOpen(entry.point.id) }) {
+                Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatusBadge(entry.point.status)
+                        Text("\u201C${entry.point.text}\u201D", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            pluralStringResource(R.plurals.history_days_prayed, entry.daysPrayed, entry.daysPrayed) + " \u00B7 " + entry.endedOn.format(DATE),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(PhIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             }
         }
     }
 }
 
-/** Answered and Closed are told apart by their words, not only by colour. */
+/** Answered (gold) and Closed (silver) are told apart by their words, not only by colour. */
 @Composable
 private fun StatusBadge(status: JourneyStatus) {
     val answered = status == JourneyStatus.ANSWERED
-    Text(
-        stringResource(if (answered) R.string.history_answered else R.string.history_closed),
-        style = MaterialTheme.typography.labelLarge,
-        color = if (answered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    PhBadge(stringResource(if (answered) R.string.history_answered else R.string.history_closed), if (answered) PhTone.Gold else PhTone.Silver)
 }
 
 data class HistoryDetailState(
@@ -182,15 +185,12 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
     val s by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     var confirming by remember { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag(HISTORY_DETAIL_TAG),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    PhScreen(tag = HISTORY_DETAIL_TAG) {
         val entry = s.item
         if (entry == null) {
             if (!s.loading) Text(stringResource(R.string.history_gone), style = MaterialTheme.typography.bodyLarge)
-            OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
-            return@Column
+            PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
+            return@PhScreen
         }
         val point = entry.point
         StatusBadge(point.status)
@@ -202,7 +202,7 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
             style = MaterialTheme.typography.bodyMedium,
         )
         s.testimony?.let { t ->
-            Card(Modifier.fillMaxWidth()) {
+            PhCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.testimony_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     Labelled(R.string.testimony_prayed_for, t.whatPrayedFor)
@@ -213,14 +213,14 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
             }
         }
         point.closingNote?.let { note ->
-            Card(Modifier.fillMaxWidth()) {
+            PhCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Labelled(R.string.close_note_label, note) }
             }
         }
-        OutlinedButton(onClick = { confirming = true }, Modifier.fillMaxWidth().testTag(HISTORY_DELETE_TAG)) {
-            Text(stringResource(R.string.history_delete))
+        PhSecondaryButton(onClick = { confirming = true }, Modifier.fillMaxWidth().testTag(HISTORY_DELETE_TAG)) {
+            Text(stringResource(R.string.history_delete), color = MaterialTheme.colorScheme.error)
         }
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
+        PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
     }
     if (confirming) {
         AlertDialog(
@@ -228,12 +228,12 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
             title = { Text(stringResource(R.string.history_delete_title)) },
             text = { Text(stringResource(R.string.history_delete_body)) },
             confirmButton = {
-                TextButton(
+                PhTextButton(
                     onClick = { scope.launch(Dispatchers.Main) { if (viewModel.delete()) onBack() else confirming = false } },
                     modifier = Modifier.testTag(HISTORY_DELETE_CONFIRM_TAG),
                 ) { Text(stringResource(R.string.history_delete_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = { confirming = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

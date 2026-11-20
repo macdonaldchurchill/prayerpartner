@@ -1,5 +1,8 @@
 package app.prayerhelper.android.ui.reminders
 
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PhButton
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -12,10 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,30 +70,30 @@ fun ReminderStatusCard() {
     }
     if (!issues.any) return
 
-    Card(Modifier.fillMaxWidth().testTag(REMINDER_CARD_TAG)) {
+    PhCard(Modifier.fillMaxWidth().testTag(REMINDER_CARD_TAG)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.reminders_card_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             if (issues.needsNotifications) {
                 Text(stringResource(R.string.reminders_need_permission), style = MaterialTheme.typography.bodyMedium)
                 if (Build.VERSION.SDK_INT >= 33) {
-                    Button(onClick = { askForPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.fillMaxWidth()) {
+                    PhButton(onClick = { askForPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.reminders_allow))
                     }
                 } else {
-                    Button(onClick = { context.startSafely(notificationSettings(context)) }, Modifier.fillMaxWidth()) {
+                    PhButton(onClick = { context.startSafely(notificationSettings(context)) }, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.reminders_open_settings))
                     }
                 }
             }
             if (issues.approximateTiming) {
                 Text(stringResource(R.string.reminders_approximate), style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = { context.startSafely(exactAlarmSettings(context)) }, Modifier.fillMaxWidth()) {
+                PhSecondaryButton(onClick = { context.startSafely(exactAlarmSettings(context)) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.reminders_allow_exact))
                 }
             }
             if (Build.MANUFACTURER.lowercase() in BATTERY_KILLER_BRANDS) {
                 Text(stringResource(R.string.reminders_battery_tip), style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { context.startSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }, Modifier.fillMaxWidth()) {
+                PhSecondaryButton(onClick = { context.startSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.reminders_battery_settings))
                 }
             }

@@ -1,11 +1,11 @@
 package app.prayerhelper.android.ui.reminders
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -51,7 +51,7 @@ fun RescheduleDialog(type: SessionType, onDone: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
+            PhTextButton(
                 onClick = {
                     scope.launch(Dispatchers.Main) {
                         when (scheduler.rescheduleToday(type, LocalTime.of(picker.hour, picker.minute))) {
@@ -63,7 +63,7 @@ fun RescheduleDialog(type: SessionType, onDone: () -> Unit) {
                 modifier = androidx.compose.ui.Modifier.testTag(RESCHEDULE_CONFIRM_TAG),
             ) { Text(stringResource(R.string.reschedule_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { PhTextButton(onClick = onDone) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 

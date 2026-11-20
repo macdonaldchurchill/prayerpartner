@@ -1,5 +1,8 @@
 package app.prayerhelper.android.ui.journal
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhSecondaryButton
+import app.prayerhelper.android.core.designsystem.PhCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,12 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +34,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.prayerhelper.android.R
+import app.prayerhelper.android.core.designsystem.PhEmptyState
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhSkeleton
+import app.prayerhelper.android.core.designsystem.phReveal
+import app.prayerhelper.android.ui.common.PhScreen
+import app.prayerhelper.android.ui.common.ScreenTitle
+import androidx.compose.ui.unit.sp
 import app.prayerhelper.android.core.data.JournalRepository
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.domain.JournalEntry
@@ -82,23 +89,19 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
     var draft by remember { mutableStateOf("") }
     val zone = remember { java.time.ZoneId.systemDefault() }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag(JOURNAL_SCREEN_TAG),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(stringResource(R.string.journal_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-        val list = entries ?: return@Column
+    PhScreen(tag = JOURNAL_SCREEN_TAG) {
+        ScreenTitle(stringResource(R.string.journal_title), modifier = Modifier.phReveal(0))
+        val list = entries
+        if (list == null) {
+            repeat(3) { PhSkeleton(height = 110.dp) } // a calm placeholder while reflections load
+            return@PhScreen
+        }
         Box(Modifier.testTag(JOURNAL_LOADED_TAG))
         if (list.isEmpty()) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.journal_empty_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.journal_empty_body), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            PhEmptyState(PhIcons.Book, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_body))
         }
-        list.forEach { entry ->
-            Card(Modifier.fillMaxWidth()) {
+        list.forEachIndexed { index, entry ->
+            PhCard(Modifier.fillMaxWidth().phReveal(index + 1)) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val date = entry.createdAt.atZone(zone).toLocalDate().format(DATE_TIME)
                     val session = entry.session?.type
@@ -107,19 +110,19 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(entry.text, style = MaterialTheme.typography.bodyLarge)
+                    Text(entry.text, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { draft = entry.text; editing = entry }, Modifier.defaultMinSize(minHeight = 48.dp).testTag(journalEditTag(entry.id))) {
+                        PhTextButton(onClick = { draft = entry.text; editing = entry }, Modifier.defaultMinSize(minHeight = 48.dp).testTag(journalEditTag(entry.id))) {
                             Text(stringResource(R.string.journal_edit))
                         }
-                        TextButton(onClick = { deleting = entry }, Modifier.defaultMinSize(minHeight = 48.dp).testTag(journalDeleteTag(entry.id))) {
+                        PhTextButton(onClick = { deleting = entry }, Modifier.defaultMinSize(minHeight = 48.dp).testTag(journalDeleteTag(entry.id))) {
                             Text(stringResource(R.string.journal_delete), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
             }
         }
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
+        PhSecondaryButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_back)) }
     }
     editing?.let { entry ->
         AlertDialog(
@@ -130,17 +133,18 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
                     value = draft,
                     onValueChange = { draft = it.take(TextLimits.JOURNAL_ENTRY_MAX) },
                     minLines = 3,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth().testTag(JOURNAL_EDIT_FIELD_TAG),
                 )
             },
             confirmButton = {
-                TextButton(
+                PhTextButton(
                     enabled = draft.isNotBlank(),
                     onClick = { scope.launch(Dispatchers.Main) { viewModel.save(entry.id, draft); editing = null } },
                     modifier = Modifier.testTag(JOURNAL_SAVE_TAG),
                 ) { Text(stringResource(R.string.journal_save)) }
             },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = { editing = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     deleting?.let { entry ->
@@ -149,12 +153,12 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
             title = { Text(stringResource(R.string.journal_delete_title)) },
             text = { Text(stringResource(R.string.journal_delete_body)) },
             confirmButton = {
-                TextButton(
+                PhTextButton(
                     onClick = { scope.launch(Dispatchers.Main) { viewModel.delete(entry.id); deleting = null } },
                     modifier = Modifier.testTag(JOURNAL_DELETE_CONFIRM_TAG),
                 ) { Text(stringResource(R.string.journal_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { PhTextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

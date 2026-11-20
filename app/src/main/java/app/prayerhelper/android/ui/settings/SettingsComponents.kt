@@ -1,6 +1,23 @@
 package app.prayerhelper.android.ui.settings
 
+import app.prayerhelper.android.core.designsystem.PhTextButton
+import app.prayerhelper.android.core.designsystem.PhCard
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import app.prayerhelper.android.core.designsystem.LocalReducedMotion
+import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PhMotion
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
+import app.prayerhelper.android.core.designsystem.phTween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -8,12 +25,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -32,7 +47,7 @@ import java.time.LocalTime
 /** A titled card, the building block of the Settings screen. */
 @Composable
 fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             content()
@@ -54,7 +69,23 @@ fun SettingSwitchRow(label: String, checked: Boolean, tag: String, onChange: (Bo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            // A check in the thumb says "on" without relying on colour alone.
+            thumbContent = if (checked) {
+                { Icon(PhIcons.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
+            } else null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.surface,
+                checkedIconColor = MaterialTheme.colorScheme.primary,
+                checkedBorderColor = Color.Transparent,
+                uncheckedTrackColor = PrayerHelperTheme.extras.switchOff,
+                uncheckedThumbColor = MaterialTheme.colorScheme.surface,
+                uncheckedBorderColor = Color.Transparent,
+            ),
+        )
     }
 }
 
@@ -77,7 +108,30 @@ fun TimePickerDialog(title: String, initial: LocalTime, error: String?, onDismis
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { PhTextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.action_ok)) } },
+        dismissButton = { PhTextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+/**
+ * One choice in a short list, as a whole tappable row. The chosen row gets a soft blue fill and a blue border
+ * that fade in; a radio mark says "chosen" without relying on colour.
+ */
+@Composable
+fun SelectableRow(label: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
+    val reduced = LocalReducedMotion.current
+    val x = PrayerHelperTheme.extras
+    val container by animateColorAsState(if (selected) x.blueTint else MaterialTheme.colorScheme.surface, phTween(PhMotion.Standard, reduced = reduced), label = "row")
+    val border by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else x.hairline, phTween(PhMotion.Standard, reduced = reduced), label = "rowBorder")
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = container,
+        border = BorderStroke(1.dp, border),
+        modifier = Modifier.fillMaxWidth().selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
+    ) {
+        Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = selected, onClick = null)
+            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
+        }
+    }
 }
