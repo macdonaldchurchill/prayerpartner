@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import app.prayerhelper.android.core.designsystem.PhAlertDialog
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -71,7 +71,7 @@ fun AiCard(aiAvailable: Boolean = BuildConfig.AI_BUILD) {
     }
 
     asking?.let { mode ->
-        PhAlertDialog(
+        AlertDialog(
             onDismissRequest = { asking = null },
             title = { Text(stringResource(R.string.ai_consent_title)) },
             text = {

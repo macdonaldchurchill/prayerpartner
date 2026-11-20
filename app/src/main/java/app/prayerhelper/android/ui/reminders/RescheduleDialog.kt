@@ -2,7 +2,7 @@ package app.prayerhelper.android.ui.reminders
 
 import app.prayerhelper.android.core.designsystem.PhTextButton
 import androidx.compose.foundation.layout.Column
-import app.prayerhelper.android.core.designsystem.PhAlertDialog
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,7 +41,7 @@ fun RescheduleDialog(type: SessionType, onDone: () -> Unit) {
     val now = remember { LocalTime.now() }
     val picker = rememberTimePickerState(initialHour = (now.hour + 1) % 24, initialMinute = now.minute, is24Hour = android.text.format.DateFormat.is24HourFormat(context))
     var refused by remember { mutableStateOf(false) }
-    PhAlertDialog(
+    AlertDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.reschedule_title, stringResource(type.labelRes()))) },
         text = {

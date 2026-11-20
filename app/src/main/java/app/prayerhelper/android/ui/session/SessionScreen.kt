@@ -3,14 +3,6 @@ package app.prayerhelper.android.ui.session
 import app.prayerhelper.android.core.designsystem.PhTextButton
 import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 import app.prayerhelper.android.core.designsystem.PhCard
-import app.prayerhelper.android.core.designsystem.PhGlass
-import app.prayerhelper.android.core.designsystem.phGlass
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import app.prayerhelper.android.core.designsystem.PhButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.AnimatedContent
@@ -276,26 +268,12 @@ private fun StageProgress(current: Int) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         repeat(6) { index ->
-            val fill by animateFloatAsState(
-                if (index < current) 1f else 0f,
+            val color by animateColorAsState(
+                if (index < current) MaterialTheme.colorScheme.primary else PrayerHelperTheme.extras.silverSurface,
                 app.prayerhelper.android.core.designsystem.phTween(PhMotion.Emphasis, reduced = reduced),
                 label = "segment",
             )
-            val primary = MaterialTheme.colorScheme.primary
-            Box(
-                Modifier.weight(1f).height(8.dp).clip(CircleShape)
-                    .background(PrayerHelperTheme.extras.silverSurface)
-                    .border(1.dp, PrayerHelperTheme.extras.hairline, CircleShape)
-                    .drawBehind {
-                        if (fill > 0f) {
-                            drawRoundRect(
-                                Brush.verticalGradient(listOf(lerp(primary, Color.White, 0.3f), primary)),
-                                size = androidx.compose.ui.geometry.Size(size.width * fill, size.height),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f),
-                            )
-                        }
-                    },
-            )
+            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(color))
         }
     }
 }
@@ -376,7 +354,7 @@ private fun Passage.spokenText(): String = displayReference + ". " + verses.join
 
 @Composable
 private fun TextCard(label: String?, text: String, italic: Boolean = false, aiLabelled: Boolean = false) {
-    PhCard(Modifier.fillMaxWidth(), glass = PhGlass.Scripture) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (label != null) {
                 if (aiLabelled) PhBadge(label, PhTone.Blue)
@@ -395,8 +373,7 @@ private fun TextCard(label: String?, text: String, italic: Boolean = false, aiLa
 @Composable
 private fun PassageCard(passage: Passage) {
     val numberColor = MaterialTheme.colorScheme.primary
-    // Scripture sits on the most solid glass: the words always come first.
-    PhCard(Modifier.fillMaxWidth(), glass = PhGlass.Scripture) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(passage.displayReference, style = MaterialTheme.typography.titleMedium, color = numberColor)
             passage.verses.forEach { verse ->
@@ -415,7 +392,7 @@ private fun PassageCard(passage: Passage) {
 
 @Composable
 private fun HymnCard(hymn: Hymn) {
-    PhCard(Modifier.fillMaxWidth(), glass = PhGlass.Scripture) {
+    PhCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(hymn.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             hymn.stanzas.forEach { Text(it, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp)) }
@@ -436,7 +413,7 @@ private fun StillnessBody(state: SessionState, intro: String, onToggle: () -> Un
     val progress = state.stillnessElapsed.toMillis().toFloat() / state.stillnessRequired.toMillis().coerceAtLeast(1)
     val reduced = LocalReducedMotion.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        PhProgressRing(progress = progress, complete = state.stillnessFinished, description = stringResource(R.string.stillness_ring_description, clock(remaining))) {
+        PhProgressRing(progress = progress, description = stringResource(R.string.stillness_ring_description, clock(remaining))) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AnimatedVisibility(
                     visible = state.stillnessFinished,
@@ -528,11 +505,10 @@ private fun Result(state: SessionState, result: SessionResult, onDone: () -> Uni
         val awarded = result.outcome == CompletionOutcome.AWARDED
         if (awarded) {
             var visible by remember { mutableStateOf(reduced) }
-            val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-            LaunchedEffect(Unit) { visible = true; haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm) }
+            LaunchedEffect(Unit) { visible = true }
             AnimatedVisibility(visible, enter = if (reduced) EnterTransition.None else scaleIn(tween(PhMotion.Emphasis, 200, PhMotion.Settle), initialScale = 0.5f) + fadeIn(tween(PhMotion.Emphasis, 200))) {
-                Box(Modifier.size(64.dp).phGlass(radius = null, level = PhGlass.Floating, tint = PrayerHelperTheme.extras.goldTint, rim = PrayerHelperTheme.extras.gold), contentAlignment = Alignment.Center) {
-                    Icon(PhIcons.Check, contentDescription = null, tint = PrayerHelperTheme.extras.goldText, modifier = Modifier.size(32.dp))
+                Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary), contentAlignment = Alignment.Center) {
+                    Icon(PhIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(32.dp))
                 }
             }
         }

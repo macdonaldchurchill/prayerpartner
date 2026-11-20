@@ -10,19 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import app.prayerhelper.android.core.designsystem.PhGlass
-import app.prayerhelper.android.core.designsystem.phGlass
-import app.prayerhelper.android.core.designsystem.phTween
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -127,7 +115,6 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
             ) { PrayerHelperBottomBar(navController) }
         },
     ) { innerPadding ->
-        // Content ends above the floating bar, so scrolling and TalkBack focus never leave an item under the glass.
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.START.route,
@@ -215,53 +202,33 @@ private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
     }
 }
 
-/** The tab bar: a floating glass capsule with a soft glow behind the chosen tab. */
 @Composable
 private fun PrayerHelperBottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val reduced = LocalReducedMotion.current
-    val haptic = LocalHapticFeedback.current
-    val primary = MaterialTheme.colorScheme.primary
 
-    Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 16.dp, vertical = 8.dp)) {
-        NavigationBar(
-            containerColor = Color.Transparent,
-            tonalElevation = 0.dp,
-            windowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.fillMaxWidth().phGlass(radius = 32.dp, level = PhGlass.Floating),
-        ) {
-            TopLevelDestination.entries.forEach { destination ->
-                val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                val glow by animateFloatAsState(if (selected) 1f else 0f, phTween(PhMotion.Standard, reduced = reduced), label = "tabGlow")
-                NavigationBarItem(
-                    selected = selected,
-                    onClick = {
-                        if (!selected) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        navController.navigateToTab(destination)
-                    },
-                    icon = {
-                        Icon(
-                            destination.icon, contentDescription = null,
-                            modifier = Modifier.drawBehind {
-                                if (glow > 0f) drawCircle(
-                                    Brush.radialGradient(listOf(primary.copy(alpha = 0.28f * glow), Color.Transparent)),
-                                    radius = size.maxDimension * 1.25f,
-                                )
-                            },
-                        )
-                    },
-                    label = { Text(stringResource(destination.labelRes)) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = PrayerHelperTheme.extras.blueTint.copy(alpha = 0.9f),
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                    modifier = Modifier.testTag(AppTestTags.tab(destination)),
-                )
-            }
+    val hairline = PrayerHelperTheme.extras.hairline
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        modifier = Modifier.drawBehind { drawLine(hairline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) },
+    ) {
+        TopLevelDestination.entries.forEach { destination ->
+            val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+            NavigationBarItem(
+                selected = selected,
+                onClick = { navController.navigateToTab(destination) },
+                icon = { Icon(destination.icon, contentDescription = null) },
+                label = { Text(stringResource(destination.labelRes)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = PrayerHelperTheme.extras.blueTint,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+                modifier = Modifier.testTag(AppTestTags.tab(destination)),
+            )
         }
     }
 }
