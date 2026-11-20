@@ -45,9 +45,35 @@ class ContentSelectorTest {
                 val all = SessionType.entries.map { selector.select(day, theme, it) }
                 listOf<(SessionContent) -> Any>(
                     { it.passage.id }, { it.openingPrayer.id }, { it.meditationPrompt.id },
-                    { it.praise.book + it.praise.chapter }, { it.thanksgiving.book + it.thanksgiving.chapter },
+                    { it.praise.key() }, { it.thanksgiving.book + it.thanksgiving.chapter },
                 ).forEach { key -> assertEquals("$theme $day", 3, all.map(key).toSet().size) }
             }
+        }
+    }
+
+    private fun PraiseItem.key(): String = when (this) {
+        is PraiseItem.PsalmPraise -> reference.book + reference.chapter
+        is PraiseItem.HymnPraise -> hymn.id
+    }
+
+    @Test fun `praise mixes Psalms and hymns, and a hymn does not return within 14 days in the same session`() {
+        SessionType.entries.forEach { session ->
+            val lastSeen = mutableMapOf<String, Int>()
+            var psalms = 0
+            var hymns = 0
+            days.forEachIndexed { i, day ->
+                when (val p = selector.select(day, PrayerTheme.OTHER, session).praise) {
+                    is PraiseItem.PsalmPraise -> psalms++
+                    is PraiseItem.HymnPraise -> {
+                        hymns++
+                        assertTrue(p.hymn.sessions.isEmpty() || session in p.hymn.sessions)
+                        lastSeen[p.hymn.id]?.let { assertTrue("${p.hymn.id} after ${i - it} days", i - it >= 14) }
+                        lastSeen[p.hymn.id] = i
+                    }
+                }
+            }
+            assertTrue("$session had $psalms Psalms", psalms >= 30)
+            assertTrue("$session had $hymns hymns", hymns >= 30)
         }
     }
 

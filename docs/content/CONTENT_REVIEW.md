@@ -8,13 +8,14 @@ Please check: that each passage suits its theme, that each introduction is accur
 |---|---|
 | passages | 141 |
 | praise | 25 |
+| hymns | 23 |
 | thanksgiving | 12 |
 | openingPrayers | 25 |
 | closingPrayers | 9 |
 | stillnessIntros | 9 |
 | personalPrompts | 9 |
 | meditationPrompts | 22 |
-| **Total** | **252** |
+| **Total** | **275** |
 
 ## 1. Scripture passages
 
@@ -607,6 +608,231 @@ _The writer of Lamentations remembers that the LORD's mercies are new every morn
 **p141 · 2 Corinthians 12:9** (short)  
 _The Lord answers Paul that His grace is sufficient and His power is made perfect in weakness._  
 > <sup>9</sup>He has said to me, “My grace is sufficient for you, for my power is made perfect in weakness.” Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me.
+
+## 2a. Traditional hymns (praise stage)
+
+Shown in the praise stage on alternate sessions, alongside the Psalms. Opening stanzas and refrain only.
+
+**hy01 · Holy, Holy, Holy** — Reginald Heber, 1826 · Morning  
+
+> Holy, holy, holy! Lord God Almighty!  
+> Early in the morning our song shall rise to Thee;  
+> Holy, holy, holy! merciful and mighty!  
+> God in three Persons, blessed Trinity!
+
+**hy02 · Amazing Grace** — John Newton, 1779 · All sessions  
+
+> Amazing grace! how sweet the sound  
+> That saved a wretch like me!  
+> I once was lost, but now am found,  
+> Was blind, but now I see.
+
+> 'Twas grace that taught my heart to fear,  
+> And grace my fears relieved;  
+> How precious did that grace appear  
+> The hour I first believed!
+
+**hy03 · All Hail the Power of Jesus' Name** — Edward Perronet, 1779 · All sessions  
+
+> All hail the power of Jesus' name!  
+> Let angels prostrate fall;  
+> Bring forth the royal diadem,  
+> And crown Him Lord of all.
+
+**hy04 · Praise to the Lord, the Almighty** — Joachim Neander, translated by Catherine Winkworth, 1863 · All sessions  
+
+> Praise to the Lord, the Almighty, the King of creation!  
+> O my soul, praise Him, for He is thy health and salvation!  
+> All ye who hear, now to His temple draw near;  
+> Praise Him in glad adoration.
+
+**hy05 · To God Be the Glory** — Fanny Crosby, 1875 · All sessions  
+
+> To God be the glory, great things He hath done;  
+> So loved He the world that He gave us His Son,  
+> Who yielded His life an atonement for sin,  
+> And opened the life-gate that all may go in.
+
+> Praise the Lord, praise the Lord, let the earth hear His voice!  
+> Praise the Lord, praise the Lord, let the people rejoice!  
+> O come to the Father, through Jesus the Son,  
+> And give Him the glory, great things He hath done.
+
+**hy06 · Blessed Assurance** — Fanny Crosby, 1873 · All sessions  
+
+> Blessed assurance, Jesus is mine!  
+> O what a foretaste of glory divine!  
+> Heir of salvation, purchase of God,  
+> Born of His Spirit, washed in His blood.
+
+> This is my story, this is my song,  
+> Praising my Saviour all the day long;  
+> This is my story, this is my song,  
+> Praising my Saviour all the day long.
+
+**hy07 · Crown Him with Many Crowns** — Matthew Bridges, 1851 · All sessions  
+
+> Crown Him with many crowns,  
+> The Lamb upon His throne;  
+> Hark! how the heavenly anthem drowns  
+> All music but its own!  
+> Awake, my soul, and sing  
+> Of Him who died for thee,  
+> And hail Him as thy matchless King  
+> Through all eternity.
+
+**hy08 · O for a Thousand Tongues to Sing** — Charles Wesley, 1739 · All sessions  
+
+> O for a thousand tongues to sing  
+> My great Redeemer's praise,  
+> The glories of my God and King,  
+> The triumphs of His grace!
+
+**hy09 · Come, Thou Fount of Every Blessing** — Robert Robinson, 1758 · All sessions  
+
+> Come, Thou Fount of every blessing,  
+> Tune my heart to sing Thy grace;  
+> Streams of mercy, never ceasing,  
+> Call for songs of loudest praise.  
+> Teach me some melodious sonnet,  
+> Sung by flaming tongues above;  
+> Praise the mount! I'm fixed upon it,  
+> Mount of Thy redeeming love.
+
+**hy10 · It Is Well with My Soul** — Horatio Spafford, 1873 · All sessions  
+
+> When peace, like a river, attendeth my way,  
+> When sorrows like sea billows roll;  
+> Whatever my lot, Thou hast taught me to say,  
+> It is well, it is well with my soul.
+
+> It is well with my soul,  
+> It is well, it is well with my soul.
+
+**hy11 · What a Friend We Have in Jesus** — Joseph Scriven, 1855 · All sessions  
+
+> What a friend we have in Jesus,  
+> All our sins and griefs to bear!  
+> What a privilege to carry  
+> Everything to God in prayer!  
+> O what peace we often forfeit,  
+> O what needless pain we bear,  
+> All because we do not carry  
+> Everything to God in prayer!
+
+**hy12 · Now Thank We All Our God** — Martin Rinkart, translated by Catherine Winkworth, 1858 · All sessions  
+
+> Now thank we all our God,  
+> With heart and hands and voices,  
+> Who wondrous things hath done,  
+> In whom His world rejoices;  
+> Who from our mothers' arms  
+> Hath blessed us on our way  
+> With countless gifts of love,  
+> And still is ours today.
+
+**hy13 · Praise God, from Whom All Blessings Flow** — Thomas Ken, 1674 · All sessions  
+
+> Praise God, from whom all blessings flow;  
+> Praise Him, all creatures here below;  
+> Praise Him above, ye heavenly host;  
+> Praise Father, Son, and Holy Ghost.
+
+**hy14 · All People That on Earth Do Dwell** — William Kethe, 1561 · All sessions  
+
+> All people that on earth do dwell,  
+> Sing to the Lord with cheerful voice;  
+> Him serve with mirth, His praise forth tell;  
+> Come ye before Him and rejoice.
+
+**hy15 · Rock of Ages** — Augustus Toplady, 1776 · All sessions  
+
+> Rock of Ages, cleft for me,  
+> Let me hide myself in Thee;  
+> Let the water and the blood,  
+> From Thy wounded side which flowed,  
+> Be of sin the double cure,  
+> Save from wrath and make me pure.
+
+**hy16 · Guide Me, O Thou Great Jehovah** — William Williams, translated by Peter Williams, 1771 · All sessions  
+
+> Guide me, O Thou great Jehovah,  
+> Pilgrim through this barren land;  
+> I am weak, but Thou art mighty;  
+> Hold me with Thy powerful hand.  
+> Bread of heaven, bread of heaven,  
+> Feed me till I want no more;  
+> Feed me till I want no more.
+
+**hy17 · Abide with Me** — Henry Francis Lyte, 1847 · Evening  
+
+> Abide with me; fast falls the eventide;  
+> The darkness deepens; Lord, with me abide;  
+> When other helpers fail and comforts flee,  
+> Help of the helpless, O abide with me.
+
+**hy18 · Jesus, Lover of My Soul** — Charles Wesley, 1740 · All sessions  
+
+> Jesus, lover of my soul,  
+> Let me to Thy bosom fly,  
+> While the nearer waters roll,  
+> While the tempest still is high;  
+> Hide me, O my Saviour, hide,  
+> Till the storm of life is past;  
+> Safe into the haven guide;  
+> O receive my soul at last!
+
+**hy19 · Count Your Blessings** — Johnson Oatman Jr., 1897 · All sessions  
+
+> When upon life's billows you are tempest tossed,  
+> When you are discouraged, thinking all is lost,  
+> Count your many blessings, name them one by one,  
+> And it will surprise you what the Lord hath done.
+
+> Count your blessings, name them one by one;  
+> Count your blessings, see what God hath done!  
+> Count your blessings, name them one by one,  
+> And it will surprise you what the Lord hath done.
+
+**hy20 · Sweet Hour of Prayer** — William Walford, 1845 · All sessions  
+
+> Sweet hour of prayer! sweet hour of prayer!  
+> That calls me from a world of care,  
+> And bids me at my Father's throne  
+> Make all my wants and wishes known.  
+> In seasons of distress and grief,  
+> My soul has often found relief,  
+> And oft escaped the tempter's snare  
+> By thy return, sweet hour of prayer!
+
+**hy21 · Standing on the Promises** — R. Kelso Carter, 1886 · All sessions  
+
+> Standing on the promises of Christ my King,  
+> Through eternal ages let His praises ring;  
+> Glory in the highest, I will shout and sing,  
+> Standing on the promises of God.
+
+**hy22 · I Need Thee Every Hour** — Annie S. Hawks, 1872 · All sessions  
+
+> I need Thee every hour, most gracious Lord;  
+> No tender voice like Thine can peace afford.
+
+> I need Thee, O I need Thee;  
+> Every hour I need Thee!  
+> O bless me now, my Saviour,  
+> I come to Thee.
+
+**hy23 · 'Tis So Sweet to Trust in Jesus** — Louisa M. R. Stead, 1882 · All sessions  
+
+> 'Tis so sweet to trust in Jesus,  
+> Just to take Him at His word;  
+> Just to rest upon His promise;  
+> Just to know, Thus saith the Lord.
+
+> Jesus, Jesus, how I trust Him!  
+> How I've proved Him o'er and o'er!  
+> Jesus, Jesus, precious Jesus!  
+> O for grace to trust Him more!
 
 ## 2. Praise Psalms
 

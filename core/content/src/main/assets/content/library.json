@@ -1308,6 +1308,249 @@
    "shortRef": "PSA 150:1-2"
   }
  ],
+ "hymns": [
+  {
+   "id": "hy01",
+   "title": "Holy, Holy, Holy",
+   "author": "Reginald Heber",
+   "year": 1826,
+   "sessions": [
+    "MORNING"
+   ],
+   "stanzas": [
+    "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy! merciful and mighty!\nGod in three Persons, blessed Trinity!"
+   ]
+  },
+  {
+   "id": "hy02",
+   "title": "Amazing Grace",
+   "author": "John Newton",
+   "year": 1779,
+   "sessions": [],
+   "stanzas": [
+    "Amazing grace! how sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found,\nWas blind, but now I see.",
+    "'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed!"
+   ]
+  },
+  {
+   "id": "hy03",
+   "title": "All Hail the Power of Jesus' Name",
+   "author": "Edward Perronet",
+   "year": 1779,
+   "sessions": [],
+   "stanzas": [
+    "All hail the power of Jesus' name!\nLet angels prostrate fall;\nBring forth the royal diadem,\nAnd crown Him Lord of all."
+   ]
+  },
+  {
+   "id": "hy04",
+   "title": "Praise to the Lord, the Almighty",
+   "author": "Joachim Neander, translated by Catherine Winkworth",
+   "year": 1863,
+   "sessions": [],
+   "stanzas": [
+    "Praise to the Lord, the Almighty, the King of creation!\nO my soul, praise Him, for He is thy health and salvation!\nAll ye who hear, now to His temple draw near;\nPraise Him in glad adoration."
+   ]
+  },
+  {
+   "id": "hy05",
+   "title": "To God Be the Glory",
+   "author": "Fanny Crosby",
+   "year": 1875,
+   "sessions": [],
+   "stanzas": [
+    "To God be the glory, great things He hath done;\nSo loved He the world that He gave us His Son,\nWho yielded His life an atonement for sin,\nAnd opened the life-gate that all may go in.",
+    "Praise the Lord, praise the Lord, let the earth hear His voice!\nPraise the Lord, praise the Lord, let the people rejoice!\nO come to the Father, through Jesus the Son,\nAnd give Him the glory, great things He hath done."
+   ]
+  },
+  {
+   "id": "hy06",
+   "title": "Blessed Assurance",
+   "author": "Fanny Crosby",
+   "year": 1873,
+   "sessions": [],
+   "stanzas": [
+    "Blessed assurance, Jesus is mine!\nO what a foretaste of glory divine!\nHeir of salvation, purchase of God,\nBorn of His Spirit, washed in His blood.",
+    "This is my story, this is my song,\nPraising my Saviour all the day long;\nThis is my story, this is my song,\nPraising my Saviour all the day long."
+   ]
+  },
+  {
+   "id": "hy07",
+   "title": "Crown Him with Many Crowns",
+   "author": "Matthew Bridges",
+   "year": 1851,
+   "sessions": [],
+   "stanzas": [
+    "Crown Him with many crowns,\nThe Lamb upon His throne;\nHark! how the heavenly anthem drowns\nAll music but its own!\nAwake, my soul, and sing\nOf Him who died for thee,\nAnd hail Him as thy matchless King\nThrough all eternity."
+   ]
+  },
+  {
+   "id": "hy08",
+   "title": "O for a Thousand Tongues to Sing",
+   "author": "Charles Wesley",
+   "year": 1739,
+   "sessions": [],
+   "stanzas": [
+    "O for a thousand tongues to sing\nMy great Redeemer's praise,\nThe glories of my God and King,\nThe triumphs of His grace!"
+   ]
+  },
+  {
+   "id": "hy09",
+   "title": "Come, Thou Fount of Every Blessing",
+   "author": "Robert Robinson",
+   "year": 1758,
+   "sessions": [],
+   "stanzas": [
+    "Come, Thou Fount of every blessing,\nTune my heart to sing Thy grace;\nStreams of mercy, never ceasing,\nCall for songs of loudest praise.\nTeach me some melodious sonnet,\nSung by flaming tongues above;\nPraise the mount! I'm fixed upon it,\nMount of Thy redeeming love."
+   ]
+  },
+  {
+   "id": "hy10",
+   "title": "It Is Well with My Soul",
+   "author": "Horatio Spafford",
+   "year": 1873,
+   "sessions": [],
+   "stanzas": [
+    "When peace, like a river, attendeth my way,\nWhen sorrows like sea billows roll;\nWhatever my lot, Thou hast taught me to say,\nIt is well, it is well with my soul.",
+    "It is well with my soul,\nIt is well, it is well with my soul."
+   ]
+  },
+  {
+   "id": "hy11",
+   "title": "What a Friend We Have in Jesus",
+   "author": "Joseph Scriven",
+   "year": 1855,
+   "sessions": [],
+   "stanzas": [
+    "What a friend we have in Jesus,\nAll our sins and griefs to bear!\nWhat a privilege to carry\nEverything to God in prayer!\nO what peace we often forfeit,\nO what needless pain we bear,\nAll because we do not carry\nEverything to God in prayer!"
+   ]
+  },
+  {
+   "id": "hy12",
+   "title": "Now Thank We All Our God",
+   "author": "Martin Rinkart, translated by Catherine Winkworth",
+   "year": 1858,
+   "sessions": [],
+   "stanzas": [
+    "Now thank we all our God,\nWith heart and hands and voices,\nWho wondrous things hath done,\nIn whom His world rejoices;\nWho from our mothers' arms\nHath blessed us on our way\nWith countless gifts of love,\nAnd still is ours today."
+   ]
+  },
+  {
+   "id": "hy13",
+   "title": "Praise God, from Whom All Blessings Flow",
+   "author": "Thomas Ken",
+   "year": 1674,
+   "sessions": [],
+   "stanzas": [
+    "Praise God, from whom all blessings flow;\nPraise Him, all creatures here below;\nPraise Him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost."
+   ]
+  },
+  {
+   "id": "hy14",
+   "title": "All People That on Earth Do Dwell",
+   "author": "William Kethe",
+   "year": 1561,
+   "sessions": [],
+   "stanzas": [
+    "All people that on earth do dwell,\nSing to the Lord with cheerful voice;\nHim serve with mirth, His praise forth tell;\nCome ye before Him and rejoice."
+   ]
+  },
+  {
+   "id": "hy15",
+   "title": "Rock of Ages",
+   "author": "Augustus Toplady",
+   "year": 1776,
+   "sessions": [],
+   "stanzas": [
+    "Rock of Ages, cleft for me,\nLet me hide myself in Thee;\nLet the water and the blood,\nFrom Thy wounded side which flowed,\nBe of sin the double cure,\nSave from wrath and make me pure."
+   ]
+  },
+  {
+   "id": "hy16",
+   "title": "Guide Me, O Thou Great Jehovah",
+   "author": "William Williams, translated by Peter Williams",
+   "year": 1771,
+   "sessions": [],
+   "stanzas": [
+    "Guide me, O Thou great Jehovah,\nPilgrim through this barren land;\nI am weak, but Thou art mighty;\nHold me with Thy powerful hand.\nBread of heaven, bread of heaven,\nFeed me till I want no more;\nFeed me till I want no more."
+   ]
+  },
+  {
+   "id": "hy17",
+   "title": "Abide with Me",
+   "author": "Henry Francis Lyte",
+   "year": 1847,
+   "sessions": [
+    "EVENING"
+   ],
+   "stanzas": [
+    "Abide with me; fast falls the eventide;\nThe darkness deepens; Lord, with me abide;\nWhen other helpers fail and comforts flee,\nHelp of the helpless, O abide with me."
+   ]
+  },
+  {
+   "id": "hy18",
+   "title": "Jesus, Lover of My Soul",
+   "author": "Charles Wesley",
+   "year": 1740,
+   "sessions": [],
+   "stanzas": [
+    "Jesus, lover of my soul,\nLet me to Thy bosom fly,\nWhile the nearer waters roll,\nWhile the tempest still is high;\nHide me, O my Saviour, hide,\nTill the storm of life is past;\nSafe into the haven guide;\nO receive my soul at last!"
+   ]
+  },
+  {
+   "id": "hy19",
+   "title": "Count Your Blessings",
+   "author": "Johnson Oatman Jr.",
+   "year": 1897,
+   "sessions": [],
+   "stanzas": [
+    "When upon life's billows you are tempest tossed,\nWhen you are discouraged, thinking all is lost,\nCount your many blessings, name them one by one,\nAnd it will surprise you what the Lord hath done.",
+    "Count your blessings, name them one by one;\nCount your blessings, see what God hath done!\nCount your blessings, name them one by one,\nAnd it will surprise you what the Lord hath done."
+   ]
+  },
+  {
+   "id": "hy20",
+   "title": "Sweet Hour of Prayer",
+   "author": "William Walford",
+   "year": 1845,
+   "sessions": [],
+   "stanzas": [
+    "Sweet hour of prayer! sweet hour of prayer!\nThat calls me from a world of care,\nAnd bids me at my Father's throne\nMake all my wants and wishes known.\nIn seasons of distress and grief,\nMy soul has often found relief,\nAnd oft escaped the tempter's snare\nBy thy return, sweet hour of prayer!"
+   ]
+  },
+  {
+   "id": "hy21",
+   "title": "Standing on the Promises",
+   "author": "R. Kelso Carter",
+   "year": 1886,
+   "sessions": [],
+   "stanzas": [
+    "Standing on the promises of Christ my King,\nThrough eternal ages let His praises ring;\nGlory in the highest, I will shout and sing,\nStanding on the promises of God."
+   ]
+  },
+  {
+   "id": "hy22",
+   "title": "I Need Thee Every Hour",
+   "author": "Annie S. Hawks",
+   "year": 1872,
+   "sessions": [],
+   "stanzas": [
+    "I need Thee every hour, most gracious Lord;\nNo tender voice like Thine can peace afford.",
+    "I need Thee, O I need Thee;\nEvery hour I need Thee!\nO bless me now, my Saviour,\nI come to Thee."
+   ]
+  },
+  {
+   "id": "hy23",
+   "title": "'Tis So Sweet to Trust in Jesus",
+   "author": "Louisa M. R. Stead",
+   "year": 1882,
+   "sessions": [],
+   "stanzas": [
+    "'Tis so sweet to trust in Jesus,\nJust to take Him at His word;\nJust to rest upon His promise;\nJust to know, Thus saith the Lord.",
+    "Jesus, Jesus, how I trust Him!\nHow I've proved Him o'er and o'er!\nJesus, Jesus, precious Jesus!\nO for grace to trust Him more!"
+   ]
+  }
+ ],
  "thanksgiving": [
   {
    "id": "th01",

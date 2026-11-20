@@ -47,6 +47,8 @@ class ContentLibraryTest {
 
     @Test fun `the library has the planned launch sizes`() {
         assertTrue(library.praise.size >= 20)
+        assertTrue(library.hymns.size >= 20)
+        assertTrue(library.hymns.all { it.stanzas.isNotEmpty() && it.stanzas.all { s -> s.isNotBlank() } && it.title.isNotBlank() })
         assertTrue(library.thanksgiving.size >= 12)
         SessionType.entries.forEach { session ->
             assertEquals(3, library.closingPrayers.count { session in it.sessions })
@@ -62,7 +64,7 @@ class ContentLibraryTest {
     }
 
     @Test fun `ids are unique and no text is empty`() {
-        val ids = library.passages.map { it.id } + library.praise.map { it.id } + library.thanksgiving.map { it.id } +
+        val ids = library.passages.map { it.id } + library.praise.map { it.id } + library.hymns.map { it.id } + library.thanksgiving.map { it.id } +
             listOf(library.openingPrayers, library.closingPrayers, library.stillnessIntros, library.personalPrompts, library.meditationPrompts)
                 .flatten().map { it.id }
         assertEquals(ids.size, ids.toSet().size)

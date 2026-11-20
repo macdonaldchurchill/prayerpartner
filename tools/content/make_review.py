@@ -52,6 +52,13 @@ def main(lib_path, db_path, out_path):
                 length = "short" if p["length"] == "SHORT" else "medium"
                 out += [f"**{p['id']} · {label}** ({length})  ", f"_{p['intro']}_  ", f"> {body}", ""]
 
+    out.append("## 2a. Traditional hymns (praise stage)\n\nShown in the praise stage on alternate sessions, alongside the Psalms. Opening stanzas and refrain only.\n")
+    for hy in lib["hymns"]:
+        sess = ", ".join(x.title() for x in hy["sessions"]) or "All sessions"
+        out += [f"**{hy['id']} \u00b7 {hy['title']}** \u2014 {hy['author']}, {hy['year']} \u00b7 {sess}  ", ""]
+        for st in hy["stanzas"]:
+            out += ["> " + st.replace("\n", "  \n> "), ""]
+
     for key, title in (("praise", "2. Praise Psalms"), ("thanksgiving", "3. Thanksgiving Psalms")):
         out.append(f"## {title}\n\nThe full reading is used in the morning; the short reading (shown with its text) in the afternoon and evening.\n")
         for p in lib[key]:

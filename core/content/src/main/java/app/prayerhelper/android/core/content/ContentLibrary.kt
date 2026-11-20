@@ -21,6 +21,17 @@ data class ScripturePassage(
 /** A Psalm for praise or thanksgiving: the full reference, and a shorter one for brief sessions. */
 data class PsalmReading(val id: String, val reference: BibleReference, val shortReference: BibleReference)
 
+/** A traditional hymn (the opening stanzas and any refrain), shown in the praise stage. */
+data class Hymn(
+    val id: String,
+    val title: String,
+    val author: String,
+    val year: Int,
+    /** Empty means suitable for every session. */
+    val sessions: Set<SessionType>,
+    val stanzas: List<String>,
+)
+
 /** An original prayer or prompt (never a Scripture quotation). Empty sets mean "any". */
 data class DevotionalText(val id: String, val themes: Set<PrayerTheme>, val sessions: Set<SessionType>, val text: String)
 
@@ -29,6 +40,7 @@ data class ContentLibrary(
     val version: Int,
     val passages: List<ScripturePassage>,
     val praise: List<PsalmReading>,
+    val hymns: List<Hymn>,
     val thanksgiving: List<PsalmReading>,
     val openingPrayers: List<DevotionalText>,
     val closingPrayers: List<DevotionalText>,
@@ -60,6 +72,16 @@ data class ContentLibrary(
                     )
                 },
                 praise = root.getJSONArray("praise").psalms(),
+                hymns = root.getJSONArray("hymns").objects().map {
+                    Hymn(
+                        id = it.getString("id"),
+                        title = it.getString("title"),
+                        author = it.getString("author"),
+                        year = it.getInt("year"),
+                        sessions = it.getJSONArray("sessions").strings().map(SessionType::valueOf).toSet(),
+                        stanzas = it.getJSONArray("stanzas").strings(),
+                    )
+                },
                 thanksgiving = root.getJSONArray("thanksgiving").psalms(),
                 openingPrayers = root.getJSONArray("openingPrayers").texts(),
                 closingPrayers = root.getJSONArray("closingPrayers").texts(),

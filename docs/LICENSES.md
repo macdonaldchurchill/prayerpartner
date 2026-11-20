@@ -47,4 +47,5 @@ Both texts are bundled in one read-only SQLite file, `core/content/src/main/asse
 - **Rights:** the owner supplied it for use in the app. **Before public release, confirm and record who created it and the licence that allows commercial use in an app.**
 
 ## Hymns and audio
-None bundled yet. Hymns are deferred from the launch library: praise and thanksgiving use Psalms only until hymn texts can be taken from a verified public-domain source (authors and translators who died more than 100 years ago, plan section 7.4).
+### Traditional hymns (praise stage)
+23 traditional Christian hymns, listed with author and year in [`docs/content/CONTENT_REVIEW.md`](content/CONTENT_REVIEW.md). All were written between 1561 and 1897 (translations by Catherine Winkworth, 1858 and 1863, and Peter Williams, 1771). Opening stanzas and refrains are stored in `library.json`. Praise alternates between these hymns and the Psalms.

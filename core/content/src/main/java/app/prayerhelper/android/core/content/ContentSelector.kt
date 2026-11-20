@@ -9,12 +9,18 @@ data class SessionContent(
     val openingPrayer: DevotionalText,
     val passage: ScripturePassage,
     val meditationPrompt: DevotionalText,
-    val praise: BibleReference,
+    val praise: PraiseItem,
     val stillnessIntro: DevotionalText,
     val personalPrompt: DevotionalText,
     val thanksgiving: BibleReference,
     val closingPrayer: DevotionalText,
 )
+
+/** What the praise stage shows: a Psalm (text from the Bible database) or a traditional hymn. */
+sealed interface PraiseItem {
+    data class PsalmPraise(val reference: BibleReference) : PraiseItem
+    data class HymnPraise(val hymn: Hymn) : PraiseItem
+}
 
 /**
  * Chooses each session's content by a fixed rotation over the prayer day, so the
@@ -24,6 +30,8 @@ data class SessionContent(
  *   a cycle behind the morning, so a passage never returns within 14 days.
  * - The afternoon reads SHORT passages.
  * - Pools are shuffled once per theme with a fixed seed, so themes do not move in step.
+ * - Praise alternates between a Psalm and a traditional hymn from day to day (and from
+ *   session to session within a day), so a prayer day mixes both.
  * - Praise and thanksgiving Psalms use the full reading in the morning and the
  *   short one later; each session is offset so a day never repeats a Psalm.
  */
@@ -40,13 +48,20 @@ class ContentSelector(private val library: ContentLibrary) {
             SessionType.AFTERNOON -> shortPools.getValue(theme).at(d)
             SessionType.EVENING -> mediumPools.getValue(theme).let { it.at(d + it.size / 2) }
         }
-        val praise = library.praise.at(d + s * library.praise.size / 3)
+        val psalm = library.praise.at(d + s * library.praise.size / 3)
+        val hymns = library.hymns.filter { it.sessions.isEmpty() || session in it.sessions }
+        val praise: PraiseItem =
+            if (hymns.isEmpty() || Math.floorMod(d + s, 2L) == 0L) {
+                PraiseItem.PsalmPraise(if (session == SessionType.MORNING) psalm.reference else psalm.shortReference)
+            } else {
+                PraiseItem.HymnPraise(hymns.at(d / 2 + s * hymns.size / 3))
+            }
         val thanks = library.thanksgiving.at(d + s * library.thanksgiving.size / 3)
         return SessionContent(
             openingPrayer = library.openingPrayers.matching(theme, session).at(d + 2L * s),
             passage = passage,
             meditationPrompt = library.meditationPrompts.matching(theme, session).let { it.at(d + s * (it.size / 3).toLong()) },
-            praise = if (session == SessionType.MORNING) praise.reference else praise.shortReference,
+            praise = praise,
             stillnessIntro = library.stillnessIntros.matching(theme, session).at(d),
             personalPrompt = library.personalPrompts.matching(theme, session).at(d),
             thanksgiving = if (session == SessionType.MORNING) thanks.reference else thanks.shortReference,

@@ -514,7 +514,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Build:** the Canvas cloud, all four visual states, rain, reduced motion, low-RAM mode, TalkBack description, and a debug slider for previewing levels.
 - **Acceptance:** smooth on a mid-range emulator and acceptable on a low-end profile. **Design review with you.**
 
-**M5 — Bible database and launch content library** *(done: WEB and BSB in a read-only database in the no-backup folder; library of 141 passages (12 per theme plus 45 general), 25 praise and 12 thanksgiving Psalms, 74 original prayers and prompts; rotation-based selection engine with no stored history; review document `docs/content/CONTENT_REVIEW.md`. Hymns deferred, see `docs/LICENSES.md`. Opening prayers: 2 per theme shared by all sessions, plus 3 per session for every theme. Awaiting content review.)*
+**M5 — Bible database and launch content library** *(done: WEB and BSB in a read-only database in the no-backup folder; library of 141 passages (12 per theme plus 45 general), 25 praise and 12 thanksgiving Psalms, 23 hymns, 74 original prayers and prompts; rotation-based selection engine with no stored history; review document `docs/content/CONTENT_REVIEW.md`. 23 traditional hymns added to the praise stage alongside the Psalms (see `docs/LICENSES.md`). Opening prayers: 2 per theme shared by all sessions, plus 3 per session for every theme. Awaiting content review.)*
 - **Build:** WEB and BSB imported from verified sources (`docs/LICENSES.md`, checksums), the selection engine, and the launch library.
 - **Launch library target** (D9 amended):
   - About 12 passages per theme, plus a general pool of about 40.
