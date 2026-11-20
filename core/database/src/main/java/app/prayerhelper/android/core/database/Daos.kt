@@ -69,6 +69,9 @@ interface JournalDao {
     @Query("SELECT * FROM journal_entry WHERE id = :id")
     suspend fun byId(id: Long): JournalEntryEntity?
 
+    @Query("SELECT * FROM journal_entry ORDER BY created_at DESC, id DESC")
+    fun observeAll(): Flow<List<JournalEntryEntity>>
+
     @Query("SELECT * FROM journal_entry WHERE prayer_point_id = :prayerPointId ORDER BY created_at DESC, id DESC")
     fun observeForPrayerPoint(prayerPointId: Long): Flow<List<JournalEntryEntity>>
 

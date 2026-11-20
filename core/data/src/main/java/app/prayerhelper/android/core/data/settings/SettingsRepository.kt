@@ -90,6 +90,20 @@ class SettingsRepository(
 
     suspend fun setShortTimersForTesting(enabled: Boolean) = edit { it[Keys.SHORT_TIMERS] = enabled }
 
+    suspend fun setAppLockEnabled(enabled: Boolean) = edit { it[Keys.APP_LOCK] = enabled }
+
+    suspend fun setDndDuringSessions(enabled: Boolean) = edit { it[Keys.DND] = enabled }
+
+    suspend fun setAmbientSoundEnabled(enabled: Boolean) = edit { it[Keys.AMBIENT] = enabled }
+
+    suspend fun setAmbientVolume(volume: Float) {
+        require(volume in 0f..1f) { "Volume out of range: $volume" }
+        edit { it[Keys.AMBIENT_VOLUME] = volume }
+    }
+
+    /** Erases every setting (used by "Delete all my data"). */
+    suspend fun clearAll() { dataStore.edit { it.clear() } }
+
     suspend fun setOnboardingComplete(complete: Boolean) = edit { it[Keys.ONBOARDING_COMPLETE] = complete }
 
     /** Called by the prayer-day repository whenever the schedule changes. */
@@ -114,6 +128,10 @@ class SettingsRepository(
         val TEXT_SCALE = floatPreferencesKey("text_scale")
         val INCLUDE_PRAYER_DATA_IN_BACKUP = booleanPreferencesKey("include_prayer_data_in_backup")
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        val APP_LOCK = booleanPreferencesKey("app_lock_enabled")
+        val DND = booleanPreferencesKey("dnd_during_sessions")
+        val AMBIENT = booleanPreferencesKey("ambient_sound_enabled")
+        val AMBIENT_VOLUME = floatPreferencesKey("ambient_volume")
         val SHORT_TIMERS = booleanPreferencesKey("short_timers_for_testing")
         val MORNING_REMINDER = stringPreferencesKey("schedule_morning_reminder")
         val AFTERNOON_REMINDER = stringPreferencesKey("schedule_afternoon_reminder")
@@ -149,6 +167,10 @@ class SettingsRepository(
                 ?: defaults.textScale,
             includePrayerDataInBackup = this[Keys.INCLUDE_PRAYER_DATA_IN_BACKUP] ?: defaults.includePrayerDataInBackup,
             onboardingComplete = this[Keys.ONBOARDING_COMPLETE] ?: defaults.onboardingComplete,
+            appLockEnabled = this[Keys.APP_LOCK] ?: defaults.appLockEnabled,
+            dndDuringSessions = this[Keys.DND] ?: defaults.dndDuringSessions,
+            ambientSoundEnabled = this[Keys.AMBIENT] ?: defaults.ambientSoundEnabled,
+            ambientVolume = this[Keys.AMBIENT_VOLUME]?.takeIf { it in 0f..1f } ?: defaults.ambientVolume,
             shortTimersForTesting = shortTimers,
             scheduleBackupCopy = runCatching {
                 PrayerSchedule(

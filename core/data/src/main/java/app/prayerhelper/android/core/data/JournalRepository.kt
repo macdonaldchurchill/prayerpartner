@@ -16,6 +16,9 @@ class JournalRepository(
     private val dao = database.journalDao()
     private val prayerPointDao = database.prayerPointDao()
 
+    /** Every reflection from every journey, newest first (the Journal screen). */
+    fun observeAll(): Flow<List<JournalEntry>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
+
     fun observe(prayerPointId: Long): Flow<List<JournalEntry>> =
         dao.observeForPrayerPoint(prayerPointId).map { list -> list.map { it.toDomain() } }
 

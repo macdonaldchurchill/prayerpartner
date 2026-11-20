@@ -29,6 +29,13 @@ data class UserSettings(
     /** Plan section 6.3: only takes effect when backup is encrypted or a direct transfer. */
     val includePrayerDataInBackup: Boolean = true,
     val onboardingComplete: Boolean = false,
+    /** Ask for the phone's screen lock when the app is opened again after being away (Milestone 11). */
+    val appLockEnabled: Boolean = false,
+    /** Turn on Do Not Disturb while a session is on screen (decision D16, needs the user's permission). */
+    val dndDuringSessions: Boolean = false,
+    /** Soft ambient sound during stillness and personal prayer. Off by default. */
+    val ambientSoundEnabled: Boolean = false,
+    val ambientVolume: Float = DEFAULT_AMBIENT_VOLUME,
     /** Test builds only (the repository ignores it in release builds): five-second timers. */
     val shortTimersForTesting: Boolean = false,
     /**
@@ -41,6 +48,7 @@ data class UserSettings(
     companion object {
         const val DEFAULT_SNOOZE_MINUTES = 10
         val ALLOWED_SNOOZE_MINUTES = setOf(10, 15, 30)
+        const val DEFAULT_AMBIENT_VOLUME = 0.5f
         const val MIN_TEXT_SCALE = 0.85f
         const val MAX_TEXT_SCALE = 1.5f
     }
