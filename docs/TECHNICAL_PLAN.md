@@ -534,7 +534,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Acceptance:** reminders arrive with the app closed and after a restart. Tested on an emulator and on your phone.
 
 ### Phase 2 — Engagement (still no network)
-- **M8 — Journey, Answered, Closed, History** (R3, R4, D19, D20).
+- **M8 — Journey, Answered, Closed, History** (R3, R4, D19, D20). *(Done: Journey tab with the request, Day N, gentle milestone messages at Days 7, 30, 60 and 100, sessions this week and the 30-day dot calendar with no streaks; Answered with a testimony form; Closed with an optional note; History list and detail with Answered and Closed badges and delete. Tested in the running app and in the rules tests.)*
 - **M9 — Persistent reminders**, then made the default: re-alerts every 10 min up to 3 times, Snooze, Reschedule (today), Dismiss for today, a follow-up for unfinished sessions, and an off switch. Tested on Android 12, 13, 14 and 15. *The full-screen Alarm style remains deferred pending a separate eligibility check.*
 - **M10 — Motion parallax**, with the art layer ready for commissioned artwork.
 - **M11 — Settings complete, Journal screen, encrypted export and import, backup status screen, app lock, Do Not Disturb option, ambient sound, accessibility pass.**

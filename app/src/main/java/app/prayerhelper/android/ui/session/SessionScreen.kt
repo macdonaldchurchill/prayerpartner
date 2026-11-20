@@ -53,6 +53,7 @@ import app.prayerhelper.android.ui.cloud.isLowRamDevice
 import app.prayerhelper.android.ui.cloud.motionReducedBySystem
 import app.prayerhelper.android.ui.common.labelRes
 import java.time.Duration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -94,7 +95,7 @@ fun SessionRoute(
         onReflection = viewModel::setReflection,
         onToggleTimer = { scope.launch { viewModel.toggleTimer() } },
         onContinue = { scope.launch { viewModel.continueStage() } },
-        onLeave = { scope.launch { viewModel.pauseAndSave(); onLeave() } },
+        onLeave = { scope.launch(Dispatchers.Main) { viewModel.pauseAndSave(); onLeave() } },
         onDone = onDone,
     )
 }

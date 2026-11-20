@@ -69,6 +69,9 @@ class NavigationInstrumentedTest {
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     private fun waitForSessionHub() = composeRule.waitUntilAtLeastOneExists(hasTestTag("hub_MORNING"), 10_000)
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    private fun waitForTag(tag: String) = composeRule.waitUntilAtLeastOneExists(hasTestTag(tag), 10_000)
+
     @After fun close() = scenario.close()
 
     private fun text(resId: Int, vararg args: Any) = context.getString(resId, *args)
@@ -104,8 +107,8 @@ class NavigationInstrumentedTest {
                 // Look inside the screen only: some titles (e.g. "History") match their tab label.
                 val insideScreen = hasAnyAncestor(hasTestTag(AppTestTags.screen(destination)))
                 composeRule.onNode(hasText(text(destination.titleRes)) and insideScreen).assertIsDisplayed()
-                // The Prayer tab is built (the session hub); the others are still placeholders.
-                if (destination != TopLevelDestination.PRAYER) {
+                // Only Settings is still a placeholder; the other tabs are built.
+                if (destination in setOf(TopLevelDestination.SETTINGS)) {
                     composeRule.onNode(hasText(text(R.string.coming_soon)) and insideScreen).assertIsDisplayed()
                 }
             }
@@ -161,7 +164,13 @@ class NavigationInstrumentedTest {
         TopLevelDestination.entries.forEach { destination ->
             composeRule.onNodeWithTag(AppTestTags.tab(destination)).performClick()
             composeRule.waitForIdle()
-            if (destination == TopLevelDestination.PRAYER) waitForSessionHub() // the hub loads from the database
+            // These screens load from the database before they show their content.
+            when (destination) {
+                TopLevelDestination.PRAYER -> waitForSessionHub()
+                TopLevelDestination.JOURNEY -> waitForTag(app.prayerhelper.android.ui.journey.JOURNEY_LOADED_TAG)
+                TopLevelDestination.HISTORY -> waitForTag(app.prayerhelper.android.ui.history.HISTORY_LOADED_TAG)
+                else -> Unit
+            }
             val textNodes = composeRule
                 .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
                 .fetchSemanticsNodes()

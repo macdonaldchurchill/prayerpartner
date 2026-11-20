@@ -29,6 +29,12 @@ import app.prayerhelper.android.ui.common.SkyBackground
 import app.prayerhelper.android.ui.home.HomeRoute
 import app.prayerhelper.android.ui.onboarding.OnboardingRoute
 import app.prayerhelper.android.ui.prayerpoint.PrayerPointEditorRoute
+import app.prayerhelper.android.ui.history.ARG_ID
+import app.prayerhelper.android.ui.history.HistoryDetailRoute
+import app.prayerhelper.android.ui.history.HistoryRoute
+import app.prayerhelper.android.ui.journey.CloseJourneyRoute
+import app.prayerhelper.android.ui.journey.JourneyRoute
+import app.prayerhelper.android.ui.journey.TestimonyRoute
 import app.prayerhelper.android.ui.session.PrayerHubRoute
 import app.prayerhelper.android.ui.session.SessionRoute
 import androidx.navigation.NavType
@@ -43,6 +49,9 @@ object AppTestTags {
 private const val EDIT_REQUEST_ROUTE = "prayer_point/edit"
 private const val CLOUD_PREVIEW_ROUTE = "debug/cloud"
 private const val SESSION_ROUTE = "session/{type}"
+private const val ANSWER_ROUTE = "journey/answer"
+private const val CLOSE_ROUTE = "journey/close"
+private const val HISTORY_DETAIL_ROUTE = "history/{id}"
 
 /** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
@@ -88,7 +97,32 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                     onDone = { navController.navigateToTab(TopLevelDestination.HOME) },
                 )
             }
-            TopLevelDestination.entries.filter { it != TopLevelDestination.HOME && it != TopLevelDestination.PRAYER }.forEach { destination ->
+            composable(TopLevelDestination.JOURNEY.route) {
+                JourneyRoute(
+                    onAnswered = { navController.navigate(ANSWER_ROUTE) },
+                    onClose = { navController.navigate(CLOSE_ROUTE) },
+                    onCreate = { navController.navigate(EDIT_REQUEST_ROUTE) },
+                )
+            }
+            composable(ANSWER_ROUTE) {
+                TestimonyRoute(
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id -> navController.navigate("history/$id") { popUpTo(ANSWER_ROUTE) { inclusive = true } } },
+                )
+            }
+            composable(CLOSE_ROUTE) {
+                CloseJourneyRoute(
+                    onBack = { navController.popBackStack() },
+                    onClosed = { id -> navController.navigate("history/$id") { popUpTo(CLOSE_ROUTE) { inclusive = true } } },
+                )
+            }
+            composable(TopLevelDestination.HISTORY.route) {
+                HistoryRoute(onOpen = { id -> navController.navigate("history/$id") })
+            }
+            composable(HISTORY_DETAIL_ROUTE, arguments = listOf(navArgument(ARG_ID) { type = NavType.LongType })) {
+                HistoryDetailRoute(onBack = { navController.popBackStack() })
+            }
+            TopLevelDestination.entries.filter { it !in setOf(TopLevelDestination.HOME, TopLevelDestination.PRAYER, TopLevelDestination.JOURNEY, TopLevelDestination.HISTORY) }.forEach { destination ->
                 composable(destination.route) {
                     PlaceholderScreen(destination, onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
                 }

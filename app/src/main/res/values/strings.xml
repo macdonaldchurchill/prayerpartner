@@ -101,6 +101,56 @@
     <string name="reminders_battery_settings">Open battery settings</string>
     <string name="reminders_test_button">Send a test reminder in 10 seconds (test builds only)</string>
 
+    <!-- Journey, Answered, Closed and History (Milestone 8) -->
+    <string name="journey_none_title">No active request</string>
+    <string name="journey_none_body">Your journey begins when you add a prayer request. Past requests are kept in History.</string>
+    <string name="journey_day">Day %1$d</string>
+    <string name="journey_started">Began %1$s</string>
+    <string name="journey_this_week">%1$d of %2$d sessions prayed this week</string>
+    <string name="journey_calendar_title">The last 30 days</string>
+    <string name="journey_calendar_legend">A fuller dot means more of that day\'s sessions were prayed. Empty dots are only days you did not pray; there is nothing to catch up on.</string>
+    <string name="journey_answered_button">My prayer has been answered</string>
+    <string name="journey_close_button">Close this journey</string>
+    <plurals name="journey_day_sessions">
+        <item quantity="one">%1$s: %2$d session prayed</item>
+        <item quantity="other">%1$s: %2$d sessions prayed</item>
+    </plurals>
+    <string name="milestone_week">One week of praying for this. God hears every prayer, whether you pray a lot or a little.</string>
+    <string name="milestone_month">Thirty days. Thank you for bringing this to God again and again. Keep going gently.</string>
+    <string name="milestone_sixty">Sixty days of prayer. Keep trusting, and keep telling God what is on your heart.</string>
+    <string name="milestone_hundred">One hundred days. What a faithful journey of prayer. God is with you in it.</string>
+    <string name="testimony_title">Testimony</string>
+    <string name="testimony_intro">Thank God with a few words. Record what you prayed for and what happened. It is saved privately on this phone.</string>
+    <string name="testimony_prayed_for">What I prayed for</string>
+    <string name="testimony_happened">What happened</string>
+    <string name="testimony_required">Please write what happened.</string>
+    <string name="testimony_answered_on">Answered on %1$s</string>
+    <string name="testimony_answered_label">Answered on</string>
+    <string name="testimony_change_date">Change date</string>
+    <string name="testimony_remembrance">A way I will remember this (optional)</string>
+    <string name="testimony_private">Your testimony stays on this phone. You can delete it later from History.</string>
+    <string name="testimony_save">Save testimony</string>
+    <string name="close_title">Close this journey</string>
+    <string name="close_body">Closing ends this journey without recording an answer. It stays in History as Closed, and you can add a new request afterwards.</string>
+    <string name="close_note">A note (optional)</string>
+    <string name="close_note_label">Note</string>
+    <string name="close_confirm">Close journey</string>
+    <string name="history_empty_title">Nothing here yet</string>
+    <string name="history_empty_body">Answered and closed prayer journeys, with their testimonies, will be kept here.</string>
+    <string name="history_private">Kept privately on this phone.</string>
+    <string name="history_answered">Answered</string>
+    <string name="history_closed">Closed</string>
+    <plurals name="history_days_prayed">
+        <item quantity="one">%1$d day of prayer</item>
+        <item quantity="other">%1$d days of prayer</item>
+    </plurals>
+    <string name="history_journey_line">%1$s to %2$s</string>
+    <string name="history_gone">This item is no longer in History.</string>
+    <string name="history_delete">Delete from History</string>
+    <string name="history_delete_title">Delete this journey?</string>
+    <string name="history_delete_body">The request, its testimony or note and your reflections for it will be deleted from this phone. This cannot be undone.</string>
+    <string name="history_delete_confirm">Delete</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>
