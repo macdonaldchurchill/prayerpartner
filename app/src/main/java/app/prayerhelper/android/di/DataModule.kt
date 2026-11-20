@@ -1,6 +1,7 @@
 package app.prayerhelper.android.di
 
 import android.content.Context
+import app.prayerhelper.android.notifications.ReminderScheduler
 import app.prayerhelper.android.core.content.BibleDatabase
 import app.prayerhelper.android.core.content.ContentLibrary
 import app.prayerhelper.android.core.content.ContentSelector
@@ -83,4 +84,5 @@ interface DataEntryPoint {
     fun settings(): SettingsRepository
     fun health(): DatabaseHealth
     fun backupStatus(): BackupStatusStore
+    fun reminders(): ReminderScheduler
 }

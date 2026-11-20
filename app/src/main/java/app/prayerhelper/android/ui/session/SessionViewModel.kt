@@ -9,6 +9,7 @@ import app.prayerhelper.android.core.data.JournalRepository
 import app.prayerhelper.android.core.data.PrayerDayRepository
 import app.prayerhelper.android.core.data.PrayerPointRepository
 import app.prayerhelper.android.core.data.settings.SettingsRepository
+import app.prayerhelper.android.notifications.ReminderScheduler
 import app.prayerhelper.android.core.domain.CompletionOutcome
 import app.prayerhelper.android.core.domain.PrayerTheme
 import app.prayerhelper.android.core.domain.SessionProgress
@@ -78,6 +79,7 @@ class SessionViewModel @Inject constructor(
     private val journal: JournalRepository,
     private val settings: SettingsRepository,
     private val resolver: SessionContentResolver,
+    private val reminders: ReminderScheduler,
 ) : ViewModel() {
 
     private val type = SessionType.valueOf(requireNotNull(savedState.get<String>(ARG_TYPE)) { "Missing session type" })
@@ -195,6 +197,7 @@ class SessionViewModel @Inject constructor(
             }
             is StageResult.SessionFinished -> {
                 progress = null
+                runCatching { reminders.reschedule() } // a prayed session needs no reminder
                 val earned = result.completed?.type?.contributionPercent ?: 0
                 _state.value = _state.value.copy(
                     busy = false,

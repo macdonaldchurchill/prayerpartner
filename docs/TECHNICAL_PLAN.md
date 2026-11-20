@@ -529,7 +529,7 @@ Every milestone produces a debug APK from GitHub Actions and a test report. A mi
 - **Build:** six stages, the required stillness timer, resuming after the app is killed, the reflection box, awarding at thanksgiving, completion animation, TTS.
 - **Acceptance:** CE-21 to CE-23 work in the real app; a debug "short timers" toggle makes quick testing possible.
 
-**M7 — Basic reminders (Gentle style)**
+**M7 — Basic reminders (Gentle style)** *(done: one "Prayer reminders" channel; the next reminder is kept as one alarm and set again after each one, after a session, when the request or schedule changes, at app start, and after a restart, app update, clock change, time-zone change or change of exact-alarm permission; exact alarms where allowed, otherwise within a ten-minute window after the time; no reminder for a session already prayed or in progress; Home card explains the notification permission, exact timing and battery use, and disappears once everything is set; test builds have a "Send a test reminder" button. Verified in automated tests; not yet tried on a real phone. Notification text uses Android's own font; Poppins cannot be applied to system notifications.)*
 - **Build:** notification channels, permission explanation, exact alarms with an inexact fallback, rescheduling after reboot, time change and time-zone change, skipping completed sessions.
 - **Acceptance:** reminders arrive with the app closed and after a restart. Tested on an emulator and on your phone.
 

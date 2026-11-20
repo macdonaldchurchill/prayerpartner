@@ -123,6 +123,7 @@ fun HomeScreen(
                         Text(nextText(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag(NEXT_TAG))
                     }
                 }
+                app.prayerhelper.android.ui.reminders.ReminderStatusCard()
                 Button(onClick = onBeginPrayer, modifier = Modifier.fillMaxWidth().testTag(BEGIN_TAG)) {
                     Text(stringResource(R.string.home_begin_prayer))
                 }

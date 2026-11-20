@@ -1,7 +1,13 @@
 package app.prayerhelper.android
 
 import android.app.Application
+import app.prayerhelper.android.core.data.PrayerPointRepository
+import app.prayerhelper.android.core.data.settings.SettingsRepository
+import app.prayerhelper.android.notifications.ReminderScheduler
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,12 +19,20 @@ import kotlinx.coroutines.launch
 class PrayerHelperApplication : Application() {
 
     @Inject lateinit var dataStartup: DataStartup
+    @Inject lateinit var reminders: ReminderScheduler
+    @Inject lateinit var prayerPoints: PrayerPointRepository
+    @Inject lateinit var settings: SettingsRepository
 
     /** Work that should outlive any single screen. */
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
-        applicationScope.launch { dataStartup.run() }
+        applicationScope.launch {
+            dataStartup.run()
+            // Set the reminders now, and again whenever the request or the schedule changes.
+            combine(prayerPoints.activePrayerPoint, settings.settings.map { it.scheduleBackupCopy }.distinctUntilChanged()) { _, _ -> }
+                .collect { runCatching { reminders.reschedule() } }
+        }
     }
 }

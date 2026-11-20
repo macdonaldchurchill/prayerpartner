@@ -76,6 +76,7 @@ fun PlaceholderScreen(destination: TopLevelDestination, onOpenCloudPreview: () -
             YourDataCard()
             if (BuildConfig.DEBUG) {
                 app.prayerhelper.android.ui.session.ShortTimersToggle()
+                app.prayerhelper.android.ui.reminders.TestReminderButton()
                 androidx.compose.material3.TextButton(
                     onClick = onOpenCloudPreview,
                     modifier = Modifier.testTag(CLOUD_PREVIEW_BUTTON_TAG),

@@ -86,6 +86,21 @@
     <string name="result_back_home">Back to Home</string>
     <string name="settings_short_timers">Short timers (5 seconds, test builds only)</string>
 
+    <!-- Reminders (Milestone 7) -->
+    <string name="channel_gentle_name">Prayer reminders</string>
+    <string name="channel_gentle_description">A gentle reminder when it is time to pray.</string>
+    <string name="reminder_title">%1$s: time to pray</string>
+    <string name="reminder_text">Take a few quiet minutes with God.</string>
+    <string name="reminders_card_title">Prayer reminders</string>
+    <string name="reminders_need_permission">To remind you when it is time to pray, Prayer Helper needs your permission to show notifications. Reminders are created on your phone. Nothing is sent anywhere.</string>
+    <string name="reminders_allow">Allow reminders</string>
+    <string name="reminders_open_settings">Open notification settings</string>
+    <string name="reminders_approximate">Your phone lets Prayer Helper remind you only within about ten minutes of the set time. For reminders at the exact time, allow alarms and reminders for this app.</string>
+    <string name="reminders_allow_exact">Allow exact times</string>
+    <string name="reminders_battery_tip">Some phones close apps in the background, which can stop reminders. If a reminder does not arrive, open the battery settings and let Prayer Helper run in the background.</string>
+    <string name="reminders_battery_settings">Open battery settings</string>
+    <string name="reminders_test_button">Send a test reminder in 10 seconds (test builds only)</string>
+
     <!-- Common -->
     <string name="action_continue">Continue</string>
     <string name="action_back">Back</string>
