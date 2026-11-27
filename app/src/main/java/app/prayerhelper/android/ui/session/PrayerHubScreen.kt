@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import app.prayerhelper.android.R
 import app.prayerhelper.android.core.designsystem.PhBadge
 import app.prayerhelper.android.core.designsystem.PhEmptyState
 import app.prayerhelper.android.core.designsystem.PhIcons
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.core.designsystem.PhSkeleton
 import app.prayerhelper.android.core.designsystem.PhTone
 import app.prayerhelper.android.core.designsystem.phReveal
@@ -126,7 +128,11 @@ fun PrayerHubScreen(state: HubState, onOpenSession: (SessionType) -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.material3.Icon(
+                        when (type) { SessionType.MORNING -> PhIcons.Sunrise; SessionType.AFTERNOON -> PhIcons.Sun; SessionType.EVENING -> PhIcons.Moon },
+                        contentDescription = null, tint = PrayerHelperTheme.extras.yellowDeep, modifier = Modifier.size(32.dp),
+                    )
+                    Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(type.labelRes()), style = MaterialTheme.typography.titleMedium)
                         val label = when (status) {
                             SessionStatus.UPCOMING -> stringResource(R.string.hub_opens_at, state.schedule.openingTime(type).display())
@@ -139,7 +145,7 @@ fun PrayerHubScreen(state: HubState, onOpenSession: (SessionType) -> Unit) {
                             label,
                             when (status) {
                                 SessionStatus.COMPLETED -> PhTone.Gold
-                                SessionStatus.OPEN, SessionStatus.IN_PROGRESS -> PhTone.Blue
+                                SessionStatus.OPEN, SessionStatus.IN_PROGRESS -> PhTone.Accent
                                 else -> PhTone.Silver
                             },
                         )

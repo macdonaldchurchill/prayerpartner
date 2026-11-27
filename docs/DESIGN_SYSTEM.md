@@ -1,52 +1,40 @@
-# Prayer Helper design system (1.0.0-rc2)
+# Prayer Partner design system
 
-White-dominant, blue primary, silver structure, restrained gold. Poppins only.
+Source of truth: the five-screen reference design supplied by the product owner (Home, My journey, Journey details, Morning prayer, Settings). Cream, sunrise yellow, coral and deep navy; Poppins only.
 
-## Audit of the previous design (rc1)
-- Green primary and tinted sky backdrop on every screen competed with the cloud artwork.
-- Mixed Material cards/buttons with inconsistent radii, elevation and press feedback.
-- Motion was ad hoc: some screens animated, most snapped; no shared timing or easing.
-- Loading and empty states were plain text.
-- Settings switches/selected rows relied on colour alone.
-
-## Principles
-1. Calm: white canvas, one blue for actions, nothing competes with the cloud.
-2. Gold is rare: answered prayers, completed sessions, milestones only.
-3. Structure comes from hairline silver borders, not shadows.
-4. Motion is slow-in/soft-out, never bouncy, and optional.
-
-## Tokens (`core/designsystem`)
-| Token | Light | Use |
+## Palette (sampled from the reference)
+| Token | Hex | Use |
 |---|---|---|
-| Canvas | `#F7F9FC` | screen background |
-| Surface | `#FFFFFF` | cards |
-| SilverSurface | `#EEF1F5` | secondary buttons, tracks |
-| Hairline / Silver | `#E1E6EC` / `#C9D0DA` | borders, dividers |
-| Ink / InkSoft | `#0F1B2D` / `#4B5B70` | text |
-| FieldOutline / SwitchOff | `#8A96A8` / `#7A879C` | input outlines, switch track (≥3:1 non-text) |
-| Blue / BlueDeep / BlueTint | `#2563C9` / `#1B4FA3` / `#E8F0FD` | primary, pressed, selection |
-| Gold / GoldTint / GoldText | `#D9B04A` / `#F6E7BE` / `#6B4E0A` | milestones; text uses GoldText |
-Dark variants (NightCanvas `#0B1220` etc.) are defined in `Color.kt`.
-White on Blue ≈ 5.6:1; Ink on Canvas ≈ 16:1; InkSoft on white ≈ 7:1.
+| Cream | `#FAF2E9` | screen background (matches the illustrations' own background) |
+| Card cream | `#FFFDF8` | cards, tab bar, dialogs |
+| Sand / Track | `#EEE6DC` / `#E4DDD2` | request card, progress tracks |
+| Ink / Ink soft | `#171717` / `#6B665E` | text: 17.6:1 and 5.4:1 on cream |
+| Yellow | `#FDBB2F` | primary action, selected tab, progress (ink on it 11.3:1) |
+| Accent text | `#7A5300` | links and labels in the accent colour: 6.3:1 on cream |
+| Coral | `#EB5441` | prayer session screen (white only for large text, 3.6:1) |
+| Navy | `#23232E` | Journey details header |
+Dark appearance follows the phone: navy-black canvas, cream text, the same yellow.
+Yellow is never used for small text on cream (1.7:1); text and icons use Ink or Accent text.
 
 ## Type
-Poppins only (15 styles, enforced by `scripts/check-typography.sh`). Headlines SemiBold with −0.3sp tracking.
+Poppins, three weights only: Light 300 (large numbers), Regular 400 (body), Medium 500 (headings, titles, buttons, labels). No semibold or bold: the files were removed and `scripts/check-typography.sh` fails the build if a heavier weight appears.
 
-## Shape and spacing
-Cards 28dp radius, pills for buttons, 16/20dp gutters, 4dp spacing grid. Touch targets ≥ 48dp (primary button 52dp).
+## Shape, depth, spacing
+Cards 28dp radius, soft shadow, no border. Buttons are pills (56dp minimum). Tab bar: cream card, 28dp, selected tab on a yellow rounded square. 20dp screen margins, 16dp between blocks. Touch targets 48dp or more.
 
-## Components (`Components.kt`)
-`PhCard`, `PhButton` (blue pill), `PhSecondaryButton` (silver pill), `PhTextButton`, `PhBadge`, `PhSegmented` (sliding thumb), `PhProgressRing`, `PhSkeleton`, `PhEmptyState`, `PhRoundButton`, `phPress`, `phReveal`. Icons: `PhIcons` vector set.
+## Illustrations
+Five local images in `drawable-nodpi` (WebP), traced to clean flat shapes from the reference artwork: Jesus with the lamb (Home), sheep on the mountain at sunset (My journey), cross at sunset (Journey details), person praying (Morning prayer), lamb on the mountain (Settings). Backgrounds match the screen colours so no picture box shows; the prayer illustration also fades its edges.
 
-## Motion (`Motion.kt`)
-Durations Quick 140 / Standard 260 / Emphasis 420 / Slow 700 ms. Easing Settle `(0.2,0,0,1)`, Exit `(0.3,0,0.8,0.15)`. No overshoot.
-- Tab switches fade through; deeper screens drift in 24dp; back drifts out.
-- Session tab bar slides away during a guided session; stages cross-fade with a short drift.
-- Lists/cards reveal with a short stagger; presses scale to 0.98.
-- Percent counts to its value; stillness timer is a progress ring; completion uses a gold check.
+## Screens
+- **Home**: logo, bell (dot when a session is open), hero, cream arch with the gauge (today's prayer, from the stored records), session dots, request card (edits the request), the open session with an Open button.
+- **My journey**: yellow header, one card per journey with real progress (sessions prayed this week out of 21).
+- **Journey details**: navy header (Day N, theme, request), weekly ring, last 30 days (faint dots are days before the journey began), Reflections, Answered, Close journey.
+- **Morning prayer**: coral screen. One dot per stage, illustration, session title, the stage in a cream card, play button (read aloud), and the cream action pill ("Mark as prayed" on the last stage).
+- **Settings**: Prayer times (expands to the three times), Day start, Reminders switch; everything else under "More settings".
+- History, Journal, Onboarding, dialogs and the lock screen use the same tokens and components.
 
-### Reduced motion
-`LocalReducedMotion` is true when the in-app setting is on, the phone's remove-animations setting is on, or the device is low-RAM. `phTween` then snaps and transitions become `None`. The cloud artwork and water calculations are unchanged.
+## Motion
+Unchanged from the shared motion language (`PhMotion`): 140/260/420/700 ms, decelerating, no bounce; tabs fade through, deeper screens drift in, stages drift in, gauge and percent sweep, hero shrinks after the first stage. Reduced motion (the app setting, the phone's remove-animations, or a low-RAM phone) makes everything instant.
 
-## Preserved
-Approved illustration, cloud/water engine, prayer-day logic, six-stage flow, content, reminders, export/import, app lock. No new dependencies or permissions.
+## Components (`core/designsystem`, `ui/common`)
+`PhCard`, `PhButton`, `PhSecondaryButton`, `PhTextButton`, `PhBadge`, `PhSegmented`, `PhProgressRing`, `PhSkeleton`, `PhEmptyState`, `PhRoundButton`, `PhIcons`; app side: `PartnerLogo`, `ArcGauge`, `cloudSheetPath`, `Dot`, `featherEdges`, `StatusBarIcons`, tab bar in `PrayerHelperApp`.

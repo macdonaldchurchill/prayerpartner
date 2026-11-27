@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +37,7 @@ fun CloudPreviewScreen() {
     val scene = CloudScenes.of(level.toDouble(), rain, reduced, lowRam)
     val percent = CloudEngine.displayPercent(level.toDouble())
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag(PREVIEW_TAG),
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp).testTag(PREVIEW_TAG),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

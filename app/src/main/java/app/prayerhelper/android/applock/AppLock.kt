@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The app lock (Milestone 11): when switched on, Prayer Helper asks for the phone's own screen lock
+ * The app lock (Milestone 11): when switched on, Prayer Partner asks for the phone's own screen lock
  * (PIN, pattern, password or fingerprint) when it is opened, and again if it has been away for more
  * than [GRACE_MILLIS]. It uses the phone's lock, so there is no separate code to forget, and nothing
  * is stored by the app beyond the on/off switch.

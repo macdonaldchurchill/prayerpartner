@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -82,20 +83,21 @@ fun Modifier.phPress(source: MutableInteractionSource, pressedScale: Float = 0.9
 }
 
 /**
- * The basic container: white, 24dp corners, a one-pixel silver border and no shadow. With [onClick] it
- * is one tappable control that settles slightly when pressed.
+ * The basic container: a warm cream card with 28dp corners and a soft shadow, no border. With [onClick] it is
+ * one tappable control that settles slightly when pressed. [containerColor] tints it; [border] adds an edge.
  */
 @Composable
 fun PhCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    border: Color = PrayerHelperTheme.extras.hairline,
+    border: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = MaterialTheme.shapes.large
+    val shape = PhCardShape
+    val stroke = if (border.isSpecified) BorderStroke(1.dp, border) else null
     if (onClick == null) {
-        Surface(modifier, shape = shape, color = containerColor, border = BorderStroke(1.dp, border)) {
+        Surface(modifier, shape = shape, color = containerColor, shadowElevation = 3.dp, border = stroke) {
             Column(content = content)
         }
     } else {
@@ -105,13 +107,17 @@ fun PhCard(
             modifier = modifier.phPress(source, 0.98f),
             shape = shape,
             color = containerColor,
-            border = BorderStroke(1.dp, border),
+            shadowElevation = 3.dp,
+            border = stroke,
             interactionSource = source,
         ) { Column(content = content) }
     }
 }
 
-/** The main action: a solid blue pill, at least 52dp tall. */
+/** The card corner used everywhere: 28dp. */
+val PhCardShape = RoundedCornerShape(28.dp)
+
+/** The main action: a sunrise-yellow pill with dark text, at least 56dp tall. */
 @Composable
 fun PhButton(
     onClick: () -> Unit,
@@ -122,22 +128,23 @@ fun PhButton(
     val source = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp).phPress(source),
+        modifier = modifier.heightIn(min = 56.dp).phPress(source),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = PrayerHelperTheme.extras.silverSurface,
+            disabledContainerColor = PrayerHelperTheme.extras.sand,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
         interactionSource = source,
         content = content,
     )
 }
 
-/** A quieter action: a silver pill with dark text. */
+/** A quieter action: a cream pill with a soft shadow and dark text. */
 @Composable
 fun PhSecondaryButton(
     onClick: () -> Unit,
@@ -148,22 +155,23 @@ fun PhSecondaryButton(
     val source = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp).phPress(source),
+        modifier = modifier.heightIn(min = 56.dp).phPress(source),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = PrayerHelperTheme.extras.silverSurface,
+            containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = PrayerHelperTheme.extras.silverSurface,
+            disabledContainerColor = PrayerHelperTheme.extras.sand,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
         interactionSource = source,
         content = content,
     )
 }
 
-/** A text action in blue, at least 48dp tall. */
+/** A text action in dark ink, at least 48dp tall. */
 @Composable
 fun PhTextButton(
     onClick: () -> Unit,
@@ -176,22 +184,23 @@ fun PhTextButton(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 48.dp).phPress(source, 0.96f),
         enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         interactionSource = source,
         content = content,
     )
 }
 
-/** Tone of a [PhBadge]. Gold is only for answered prayers and completed moments. */
-enum class PhTone { Blue, Gold, Silver }
+/** Tone of a [PhBadge]. Gold (the sunrise yellow) is for answered prayers and completed moments. */
+enum class PhTone { Accent, Gold, Silver }
 
 /** A small pill label ("Answered", "Completed", "Open"). Its words carry the meaning, not just its colour. */
 @Composable
 fun PhBadge(text: String, tone: PhTone = PhTone.Silver, modifier: Modifier = Modifier) {
     val x = PrayerHelperTheme.extras
     val (bg, fg) = when (tone) {
-        PhTone.Blue -> x.blueTint to MaterialTheme.colorScheme.onPrimaryContainer
-        PhTone.Gold -> x.goldTint to x.goldText
-        PhTone.Silver -> x.silverSurface to MaterialTheme.colorScheme.onSurfaceVariant
+        PhTone.Accent -> x.yellowTint to x.accentText
+        PhTone.Gold -> x.yellow to MaterialTheme.colorScheme.onPrimary
+        PhTone.Silver -> x.sand to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(modifier.clip(CircleShape).background(bg).padding(horizontal = 12.dp, vertical = 4.dp)) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = fg)
@@ -213,7 +222,7 @@ fun PhSegmented(
     val reduced = LocalReducedMotion.current
     val x = PrayerHelperTheme.extras
     BoxWithConstraints(
-        modifier.fillMaxWidth().clip(CircleShape).background(x.silverSurface).padding(4.dp),
+        modifier.fillMaxWidth().clip(CircleShape).background(x.sand).padding(4.dp),
     ) {
         val segment = maxWidth / options.size
         val thumbOffset by animateDpAsState(
@@ -265,7 +274,7 @@ fun PhProgressRing(
         phTween(PhMotion.Slow, reduced = reduced),
         label = "ring",
     )
-    val track = PrayerHelperTheme.extras.silverSurface
+    val track = PrayerHelperTheme.extras.track
     val color = MaterialTheme.colorScheme.primary
     val width = with(LocalDensity.current) { stroke.toPx() }
     Box(
@@ -293,7 +302,7 @@ fun PhSkeleton(modifier: Modifier = Modifier, height: Dp = 96.dp) {
     }
     Box(
         modifier.fillMaxWidth().height(height).graphicsLayer { this.alpha = alpha }
-            .clip(MaterialTheme.shapes.large).background(PrayerHelperTheme.extras.silverSurface),
+            .clip(MaterialTheme.shapes.large).background(PrayerHelperTheme.extras.sand),
     )
 }
 
@@ -313,9 +322,9 @@ fun PhEmptyState(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(64.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint),
+                Modifier.size(64.dp).clip(CircleShape).background(PrayerHelperTheme.extras.yellowTint),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) }
+            ) { Icon(icon, contentDescription = null, tint = PrayerHelperTheme.extras.accentText, modifier = Modifier.size(32.dp)) }
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             if (footer != null) Text(footer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -339,7 +348,7 @@ fun PhRoundButton(
         enabled = enabled,
         shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
-        border = BorderStroke(1.dp, PrayerHelperTheme.extras.silver),
+        border = BorderStroke(1.dp, PrayerHelperTheme.extras.track),
         interactionSource = source,
     ) { content() }
 }

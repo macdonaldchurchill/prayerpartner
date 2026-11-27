@@ -196,6 +196,8 @@ class SettingsAndJournalTest {
         waitForTag(AppTestTags.tab(TopLevelDestination.JOURNEY))
         composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.JOURNEY)).performClick()
         waitForTag(JOURNEY_LOADED_TAG)
+        composeRule.onNodeWithTag(app.prayerhelper.android.ui.journey.JOURNEY_CARD_TAG).performScrollTo().performClick()
+        waitForTag(JOURNEY_JOURNAL_BUTTON_TAG)
         click(JOURNEY_JOURNAL_BUTTON_TAG)
         waitForTag(JOURNAL_LOADED_TAG)
     }

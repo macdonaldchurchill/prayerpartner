@@ -3,6 +3,9 @@ package app.prayerhelper.android
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -69,6 +72,14 @@ class OnboardingAndHomeTest {
 
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     private fun waitForText(value: String) = composeRule.waitUntilAtLeastOneExists(androidx.compose.ui.test.hasText(value), 10_000)
+    /** Home reloads in the background after the editor closes: wait until the request card shows the new words. */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    private fun waitForCardText(value: String) = composeRule.waitUntilAtLeastOneExists(
+        androidx.compose.ui.test.hasTestTag(REQUEST_CARD_TAG).and(hasText(value, substring = true)), 10_000,
+    )
+
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    private fun waitGone(tag: String) = composeRule.waitUntilDoesNotExist(androidx.compose.ui.test.hasTestTag(tag), 10_000)
     private fun next() = composeRule.onNodeWithTag("onboarding_next").performScrollTo().performClick()
 
     @Test
@@ -120,11 +131,13 @@ class OnboardingAndHomeTest {
         composeRule.onNodeWithTag(CLOUD_TAG).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag(PERCENT_TAG).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("0%").assertIsDisplayed()
-        composeRule.onNodeWithText("“$REQUEST”").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("session_MORNING").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("session_AFTERNOON").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("session_EVENING").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag(BEGIN_TAG).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("$REQUEST").performScrollTo().assertIsDisplayed()
+        // The session that is open now (or next) shows with an Open button, or when it opens.
+        val nextSession = androidx.compose.ui.test.hasTestTag("session_MORNING")
+            .or(androidx.compose.ui.test.hasTestTag("session_AFTERNOON")).or(androidx.compose.ui.test.hasTestTag("session_EVENING"))
+        composeRule.onAllNodes(nextSession).onFirst().performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodes(androidx.compose.ui.test.hasTestTag(BEGIN_TAG).or(androidx.compose.ui.test.hasTestTag(app.prayerhelper.android.ui.home.NEXT_TAG)))
+            .onFirst().performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -137,8 +150,8 @@ class OnboardingAndHomeTest {
         composeRule.onNodeWithTag(REQUEST_FIELD_TAG).performTextClearance()
         composeRule.onNodeWithTag(REQUEST_FIELD_TAG).performTextInput("Lord, open the right door for my career")
         composeRule.onNodeWithTag("editor_save").performScrollTo().performClick()
-        waitForText("“Lord, open the right door for my career”")
-        composeRule.onNodeWithText("“Lord, open the right door for my career”").performScrollTo().assertIsDisplayed()
+        waitGone(REQUEST_FIELD_TAG)
+        waitForCardText("Lord, open the right door for my career")
         runBlocking { assertEquals(id, data.prayerPoints().active()!!.id) }
     }
 
@@ -184,8 +197,9 @@ class OnboardingAndHomeTest {
         composeRule.onNodeWithTag(REQUEST_FIELD_TAG).performTextInput("Healing for my mother")
         composeRule.onNodeWithTag("theme_HEALING_AND_HEALTH").performScrollTo().performClick()
         composeRule.onNodeWithTag("editor_save").performScrollTo().performClick()
-        waitForText("“Healing for my mother”")
-        composeRule.onNodeWithText("“Healing for my mother”").performScrollTo().assertIsDisplayed()
+        waitGone(REQUEST_FIELD_TAG)
+        waitForTag(REQUEST_CARD_TAG)
+        waitForCardText("Healing for my mother")
     }
 
     @Test

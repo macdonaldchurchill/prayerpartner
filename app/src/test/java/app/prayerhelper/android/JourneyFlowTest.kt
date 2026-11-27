@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -74,6 +75,12 @@ class JourneyFlowTest {
     @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
     private fun waitForExactText(value: String) = composeRule.waitUntilAtLeastOneExists(hasText(value, substring = false), 10_000)
 
+    /** The Journey tab lists the journey; its card opens the details (the answered, close and reflections actions). */
+    private fun openJourneyDetails() {
+        composeRule.onNodeWithTag(app.prayerhelper.android.ui.journey.JOURNEY_CARD_TAG).performScrollTo().performClick()
+        waitForTag(JOURNEY_CALENDAR_TAG)
+    }
+
     private fun launchTo(tab: TopLevelDestination, loadedTag: String) {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         composeRule.waitForIdle()
@@ -84,14 +91,16 @@ class JourneyFlowTest {
 
     @Test fun the_journey_screen_shows_the_request_day_one_and_a_calendar_without_streaks() {
         launchTo(TopLevelDestination.JOURNEY, JOURNEY_LOADED_TAG)
-        composeRule.onNodeWithText("“$REQUEST”").assertIsDisplayed()
+        openJourneyDetails()
+        composeRule.onNodeWithText("$REQUEST").assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.journey_day, 1)).assertIsDisplayed()
         composeRule.onNodeWithTag(JOURNEY_CALENDAR_TAG).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.journey_this_week, 0, 21)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.journey_this_week, 0, 21)).performScrollTo().assertIsDisplayed()
     }
 
     @Test fun marking_a_prayer_answered_saves_the_testimony_and_ends_the_journey() {
         launchTo(TopLevelDestination.JOURNEY, JOURNEY_LOADED_TAG)
+        openJourneyDetails()
         composeRule.onNodeWithTag(JOURNEY_ANSWERED_BUTTON_TAG).performScrollTo().performClick()
         waitForTag(TESTIMONY_SAVE_TAG)
 
@@ -116,6 +125,7 @@ class JourneyFlowTest {
 
     @Test fun closing_a_journey_keeps_it_in_history_as_closed_with_its_note_and_allows_a_new_request() {
         launchTo(TopLevelDestination.JOURNEY, JOURNEY_LOADED_TAG)
+        openJourneyDetails()
         composeRule.onNodeWithTag(JOURNEY_CLOSE_BUTTON_TAG).performScrollTo().performClick()
         waitForTag(CLOSE_NOTE_TAG)
         composeRule.onNodeWithTag(CLOSE_NOTE_TAG).performTextInput("Entrusting this to God.")
@@ -159,7 +169,7 @@ class JourneyFlowTest {
     @Test fun with_no_active_request_the_journey_screen_offers_to_start_one() {
         runBlocking { data.prayerPoints().close(data.prayerPoints().active()!!.id) }
         launchTo(TopLevelDestination.JOURNEY, JOURNEY_LOADED_TAG)
-        composeRule.onNodeWithText(text(R.string.journey_none_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.journey_none_title)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.HOME)).performClick()
         waitForTag(NO_REQUEST_TAG)
     }

@@ -195,7 +195,7 @@ private fun StepProgress(current: Int, total: Int) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(total) { index ->
             val color by animateColorAsState(
-                if (index < current) MaterialTheme.colorScheme.primary else PrayerHelperTheme.extras.silverSurface,
+                if (index < current) MaterialTheme.colorScheme.primary else PrayerHelperTheme.extras.sand,
                 phTween(PhMotion.Emphasis, reduced = reduced),
                 label = "step",
             )
@@ -217,7 +217,7 @@ private fun Heading(res: Int) {
 @Composable
 private fun Intro(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, body: Int) {
     Box(
-        Modifier.size(72.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint),
+        Modifier.size(72.dp).clip(CircleShape).background(PrayerHelperTheme.extras.yellowTint),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp)) }
     Heading(title)

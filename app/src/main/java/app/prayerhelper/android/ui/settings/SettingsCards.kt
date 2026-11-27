@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import app.prayerhelper.android.BuildConfig
 import app.prayerhelper.android.R
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.rotate
+import app.prayerhelper.android.core.designsystem.PhCard
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import androidx.compose.material3.Icon
 import app.prayerhelper.android.core.designsystem.PhIcons
 import app.prayerhelper.android.core.designsystem.PhRoundButton
@@ -85,28 +88,34 @@ fun ScheduleCard() {
         }
     }
 
-    SettingsSection(stringResource(R.string.settings_schedule_title)) {
-        SessionType.entries.forEach { type ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.settings_session_time, stringResource(type.labelRes()), schedule.reminderTime(type).display(), schedule.openingTime(type).display()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                PhTextButton(onClick = { error = null; editing = type }, Modifier.testTag(SCHEDULE_CHANGE_TAG + type.name).defaultMinSize(minHeight = 48.dp)) {
-                    Text(stringResource(R.string.settings_change_time))
+    var expanded by remember { mutableStateOf(false) }
+    PhCard(Modifier.fillMaxWidth()) {
+        Column {
+            SettingsRow(PhIcons.Calendar, stringResource(R.string.settings_prayer_times), onClick = { expanded = !expanded }, tag = "settings_prayer_times") {
+                Icon(PhIcons.Chevron, contentDescription = null, modifier = Modifier.size(22.dp).rotate(if (expanded) 90f else 0f))
+            }
+            androidx.compose.animation.AnimatedVisibility(expanded) {
+                Column(Modifier.padding(start = 68.dp, end = 12.dp, bottom = 12.dp)) {
+                    SessionType.entries.forEach { type ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.settings_session_time, stringResource(type.labelRes()), schedule.reminderTime(type).display(), schedule.openingTime(type).display()),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            PhTextButton(onClick = { error = null; editing = type }, Modifier.testTag(SCHEDULE_CHANGE_TAG + type.name).defaultMinSize(minHeight = 48.dp)) {
+                                Text(stringResource(R.string.settings_change_time))
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.settings_schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        }
-        Text(stringResource(R.string.settings_schedule_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.settings_advanced_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.settings_day_start, schedule.dayStart.display()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            PhTextButton(onClick = { error = null; editingDayStart = true }, Modifier.testTag(DAY_START_CHANGE_TAG).defaultMinSize(minHeight = 48.dp)) {
-                Text(stringResource(R.string.settings_change_time))
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = PrayerHelperTheme.extras.hairline)
+            SettingsRow(PhIcons.History, stringResource(R.string.settings_day_start_row), onClick = { error = null; editingDayStart = true }, tag = DAY_START_CHANGE_TAG) {
+                Text(schedule.dayStart.display(), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Text(stringResource(R.string.settings_day_start_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     editing?.let { type ->
         TimePickerDialog(stringResource(type.labelRes()), schedule.reminderTime(type), error, onDismiss = { editing = null }) { time ->
@@ -216,7 +225,7 @@ fun AudioCard() {
                 value = volume,
                 onValueChange = { volume = it },
                 onValueChangeFinished = { scope.launch { settings.setAmbientVolume(volume) } },
-                colors = androidx.compose.material3.SliderDefaults.colors(inactiveTrackColor = app.prayerhelper.android.core.designsystem.PrayerHelperTheme.extras.silverSurface),
+                colors = androidx.compose.material3.SliderDefaults.colors(inactiveTrackColor = app.prayerhelper.android.core.designsystem.PrayerHelperTheme.extras.sand),
                 modifier = Modifier.testTag(AMBIENT_VOLUME_TAG),
             )
         }
@@ -233,7 +242,7 @@ fun AboutCard() {
     SettingsSection(stringResource(R.string.about_title)) {
         Text(stringResource(R.string.version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.about_licences_heading), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.about_licences_heading), style = MaterialTheme.typography.labelLarge, color = PrayerHelperTheme.extras.accentText)
         listOf(R.string.about_licence_poppins, R.string.about_licence_bible, R.string.about_licence_hymns, R.string.about_licence_sound, R.string.about_licence_art)
             .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         if (ofl.isNotEmpty()) {

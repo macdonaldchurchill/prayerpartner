@@ -47,14 +47,14 @@ fun ThemeChips(selected: PrayerTheme?, onSelect: (PrayerTheme) -> Unit, modifier
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     labelColor = MaterialTheme.colorScheme.onSurface,
-                    selectedContainerColor = x.blueTint,
+                    selectedContainerColor = x.yellowTint,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
                     selected = isSelected,
-                    borderColor = x.silver,
+                    borderColor = x.track,
                     selectedBorderColor = MaterialTheme.colorScheme.primary,
                     borderWidth = 1.dp,
                     selectedBorderWidth = 1.dp,

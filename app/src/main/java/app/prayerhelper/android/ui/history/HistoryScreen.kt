@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.history
 
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.core.designsystem.PhTextButton
 import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 import app.prayerhelper.android.core.designsystem.PhCard
@@ -195,7 +196,7 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
         val point = entry.point
         StatusBadge(point.status)
         Text("“${point.text}”", style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(point.theme.labelRes()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(point.theme.labelRes()), style = MaterialTheme.typography.labelMedium, color = PrayerHelperTheme.extras.accentText)
         Text(
             stringResource(R.string.history_journey_line, point.journeyStartDay.format(DATE), entry.endedOn.format(DATE)) + " · " +
                 pluralStringResource(R.plurals.history_days_prayed, entry.daysPrayed, entry.daysPrayed),
@@ -241,7 +242,7 @@ fun HistoryDetailRoute(onBack: () -> Unit, viewModel: HistoryDetailViewModel = h
 @Composable
 private fun Labelled(label: Int, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = PrayerHelperTheme.extras.accentText)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }

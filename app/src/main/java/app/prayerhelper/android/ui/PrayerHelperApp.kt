@@ -1,5 +1,9 @@
 package app.prayerhelper.android.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -17,11 +21,17 @@ import androidx.compose.ui.unit.dp
 import app.prayerhelper.android.core.designsystem.LocalReducedMotion
 import app.prayerhelper.android.core.designsystem.PhMotion
 import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Icon
+import app.prayerhelper.android.core.designsystem.phTween
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +61,7 @@ import app.prayerhelper.android.ui.history.ARG_ID
 import app.prayerhelper.android.ui.history.HistoryDetailRoute
 import app.prayerhelper.android.ui.history.HistoryRoute
 import app.prayerhelper.android.ui.journey.CloseJourneyRoute
+import app.prayerhelper.android.ui.journey.JourneyListRoute
 import app.prayerhelper.android.ui.journey.JourneyRoute
 import app.prayerhelper.android.ui.journey.TestimonyRoute
 import app.prayerhelper.android.ui.journal.JournalRoute
@@ -78,6 +89,7 @@ private const val ANSWER_ROUTE = "journey/answer"
 private const val CLOSE_ROUTE = "journey/close"
 private const val HISTORY_DETAIL_ROUTE = "history/{id}"
 private const val JOURNAL_ROUTE = "journal"
+private const val JOURNEY_DETAIL_ROUTE = "journey/detail"
 
 /** Onboarding on first launch; afterwards the five-tab app. */
 @Composable
@@ -105,6 +117,8 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
     val tabRoutes = remember { TopLevelDestination.entries.map { it.route }.toSet() }
     Scaffold(
         containerColor = Color.Transparent,
+        // Screens draw behind the status bar (coloured headers) and add the insets themselves.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             // A guided session fills the screen: the tabs slide away so there is nowhere to wander off to mid-prayer.
             val route by navController.currentBackStackEntryAsState()
@@ -144,6 +158,7 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
             composable(TopLevelDestination.HOME.route) {
                 HomeRoute(
                     onBeginPrayer = { navController.navigateToTab(TopLevelDestination.PRAYER) },
+                    onOpenSession = { navController.navigate("session/${it.name}") },
                     onEditRequest = { navController.navigate(EDIT_REQUEST_ROUTE) },
                     onCreateRequest = { navController.navigate(EDIT_REQUEST_ROUTE) },
                 )
@@ -158,7 +173,14 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(TopLevelDestination.JOURNEY.route) {
+                JourneyListRoute(
+                    onOpenJourney = { navController.navigate(JOURNEY_DETAIL_ROUTE) },
+                    onAdd = { navController.navigate(EDIT_REQUEST_ROUTE) },
+                )
+            }
+            composable(JOURNEY_DETAIL_ROUTE) {
                 JourneyRoute(
+                    onBack = { navController.popBackStack() },
                     onAnswered = { navController.navigate(ANSWER_ROUTE) },
                     onClose = { navController.navigate(CLOSE_ROUTE) },
                     onCreate = { navController.navigate(EDIT_REQUEST_ROUTE) },
@@ -185,7 +207,10 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
                 HistoryDetailRoute(onBack = { navController.popBackStack() })
             }
             composable(TopLevelDestination.SETTINGS.route) {
-                SettingsScreen(onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) })
+                SettingsScreen(
+                    onOpenCloudPreview = { navController.navigate(CLOUD_PREVIEW_ROUTE) },
+                    onBack = { navController.navigateToTab(TopLevelDestination.HOME) },
+                )
             }
             if (BuildConfig.DEBUG) composable(CLOUD_PREVIEW_ROUTE) { CloudPreviewScreen() }
             composable(EDIT_REQUEST_ROUTE) { PrayerPointEditorRoute(onDone = { navController.popBackStack() }) }
@@ -202,33 +227,63 @@ private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
     }
 }
 
+/**
+ * The tab bar: a cream card floating above the bottom edge with five compact tabs. The chosen tab sits on a
+ * rounded sunrise-yellow square; its label stays beside the icon so colour is never the only cue.
+ */
 @Composable
 private fun PrayerHelperBottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-
-    val hairline = PrayerHelperTheme.extras.hairline
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        modifier = Modifier.drawBehind { drawLine(hairline, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) },
+    val route = backStackEntry?.destination?.route
+    val reduced = LocalReducedMotion.current
+    val x = PrayerHelperTheme.extras
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
-        TopLevelDestination.entries.forEach { destination ->
-            val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
-            NavigationBarItem(
-                selected = selected,
-                onClick = { navController.navigateToTab(destination) },
-                icon = { Icon(destination.icon, contentDescription = null) },
-                label = { Text(stringResource(destination.labelRes)) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = PrayerHelperTheme.extras.blueTint,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                modifier = Modifier.testTag(AppTestTags.tab(destination)),
-            )
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp).selectableGroup(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+            ) {
+                TopLevelDestination.entries.forEach { destination ->
+                    val selected = route == destination.route ||
+                        (destination == TopLevelDestination.JOURNEY && route in JOURNEY_ROUTES)
+                    val container by animateColorAsState(
+                        if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        phTween(PhMotion.Standard, reduced = reduced),
+                        label = "tab",
+                    )
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.weight(1f).heightIn(min = 56.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                            .background(container)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { navController.navigateToTab(destination) })
+                            .testTag(AppTestTags.tab(destination))
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    ) {
+                        Icon(
+                            destination.icon, contentDescription = null,
+                            tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Text(
+                            stringResource(destination.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
         }
     }
 }
+
+private val JOURNEY_ROUTES = setOf(JOURNEY_DETAIL_ROUTE, ANSWER_ROUTE, CLOSE_ROUTE, JOURNAL_ROUTE)

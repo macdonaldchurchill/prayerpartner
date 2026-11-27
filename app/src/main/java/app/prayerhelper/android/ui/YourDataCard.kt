@@ -40,7 +40,7 @@ fun YourDataCard(modifier: Modifier = Modifier) {
     val status by produceState<BackupStatus?>(initialValue = null, context) {
         value = withContext(Dispatchers.IO) { BackupStatusStore(context.noBackupFilesDir).read() }
     }
-    PhCard(modifier.fillMaxWidth().testTag(TAG), containerColor = PrayerHelperTheme.extras.silverSurface, border = PrayerHelperTheme.extras.hairline) {
+    PhCard(modifier.fillMaxWidth().testTag(TAG), containerColor = PrayerHelperTheme.extras.sand, border = PrayerHelperTheme.extras.hairline) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.data_card_title),

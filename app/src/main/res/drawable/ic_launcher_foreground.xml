@@ -1,33 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder app icon: a white cloud with three raindrops. Drawn inside the
-     66dp adaptive-icon safe zone so no launcher mask crops it. -->
+<!-- Prayer Partner icon: a white cross (the blue square is the adaptive-icon background).
+     Drawn inside the 66dp adaptive-icon safe zone so no launcher mask crops it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Cloud base -->
     <path
-        android:fillColor="@color/cloud_white"
-        android:pathData="M40,51 H72 A8,8 0 0,1 72,67 H40 A8,8 0 0,1 40,51 Z" />
-    <!-- Cloud puffs -->
-    <path
-        android:fillColor="@color/cloud_white"
-        android:pathData="M36,52 A10,10 0 1,1 56,52 A10,10 0 1,1 36,52 Z" />
-    <path
-        android:fillColor="@color/cloud_white"
-        android:pathData="M46,47 A13,13 0 1,1 72,47 A13,13 0 1,1 46,47 Z" />
-    <path
-        android:fillColor="@color/cloud_white"
-        android:pathData="M62,56 A9,9 0 1,1 80,56 A9,9 0 1,1 62,56 Z" />
-    <!-- Raindrops -->
-    <path
-        android:fillColor="@color/rain_drop"
-        android:pathData="M48,71 Q45,75 45,77 A3,3 0 0,0 51,77 Q51,75 48,71 Z" />
-    <path
-        android:fillColor="@color/rain_drop"
-        android:pathData="M56,73 Q53,77 53,79 A3,3 0 0,0 59,79 Q59,77 56,73 Z" />
-    <path
-        android:fillColor="@color/rain_drop"
-        android:pathData="M64,71 Q61,75 61,77 A3,3 0 0,0 67,77 Q67,75 64,71 Z" />
+        android:fillColor="@color/logo_white"
+        android:pathData="M50,32 H58 V50 H76 V58 H58 V76 H50 V58 H32 V50 H50 Z" />
 </vector>

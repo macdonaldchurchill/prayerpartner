@@ -8,9 +8,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Poppins is the ONLY typeface in Prayer Helper (permanent design rule R21).
+ * Poppins is the ONLY typeface in Prayer Partner (permanent design rule R21), in three weights only: Light, Regular and Medium.
  *
- * The five weights are bundled in the app (res/font), so text never depends on
+ * The three weights are bundled in the app (res/font), so text never depends on
  * the network or on the phone's system fonts. Every text style in
  * [PrayerHelperTypography] uses this family, and [PrayerHelperTheme] provides it
  * to Material 3, so all current and future screens inherit Poppins automatically.
@@ -22,17 +22,13 @@ val PoppinsFontFamily: FontFamily = FontFamily(
     Font(R.font.poppins_light, FontWeight.Light),
     Font(R.font.poppins_regular, FontWeight.Normal),
     Font(R.font.poppins_medium, FontWeight.Medium),
-    Font(R.font.poppins_semibold, FontWeight.SemiBold),
-    Font(R.font.poppins_bold, FontWeight.Bold),
 )
 
-/** The bundled Poppins weights, lightest to boldest. */
+/** The bundled Poppins weights, lightest to heaviest. */
 val PoppinsWeights: List<FontWeight> = listOf(
     FontWeight.Light,
     FontWeight.Normal,
     FontWeight.Medium,
-    FontWeight.SemiBold,
-    FontWeight.Bold,
 )
 
 private val MaterialDefaults = Typography()
@@ -45,21 +41,19 @@ private fun TextStyle.tight() = copy(letterSpacing = (-0.3).sp)
 /**
  * The app's complete type scale. Sizes follow Material 3; every style is Poppins.
  *
- * - Display (large numbers such as the cloud percentage): Light
- * - Headlines: SemiBold
- * - Title large: SemiBold; other titles: Medium
+ * - Display (large numbers such as the percentage): Light
+ * - Headlines, titles and labels (buttons, tabs, captions): Medium
  * - Body text: Regular
- * - Labels (buttons, tabs, captions): Medium
- * - Bold is available for emphasis via FontWeight.Bold.
+ * No bold or semibold anywhere.
  */
 val PrayerHelperTypography: Typography = Typography(
     displayLarge = MaterialDefaults.displayLarge.poppins(FontWeight.Light).tight(),
     displayMedium = MaterialDefaults.displayMedium.poppins(FontWeight.Light).tight(),
     displaySmall = MaterialDefaults.displaySmall.poppins(FontWeight.Light).tight(),
-    headlineLarge = MaterialDefaults.headlineLarge.poppins(FontWeight.SemiBold).tight(),
-    headlineMedium = MaterialDefaults.headlineMedium.poppins(FontWeight.SemiBold).tight(),
-    headlineSmall = MaterialDefaults.headlineSmall.poppins(FontWeight.SemiBold).tight(),
-    titleLarge = MaterialDefaults.titleLarge.poppins(FontWeight.SemiBold),
+    headlineLarge = MaterialDefaults.headlineLarge.poppins(FontWeight.Medium).tight(),
+    headlineMedium = MaterialDefaults.headlineMedium.poppins(FontWeight.Medium).tight(),
+    headlineSmall = MaterialDefaults.headlineSmall.poppins(FontWeight.Medium).tight(),
+    titleLarge = MaterialDefaults.titleLarge.poppins(FontWeight.Medium),
     titleMedium = MaterialDefaults.titleMedium.poppins(FontWeight.Medium),
     titleSmall = MaterialDefaults.titleSmall.poppins(FontWeight.Medium),
     bodyLarge = MaterialDefaults.bodyLarge.poppins(FontWeight.Normal),

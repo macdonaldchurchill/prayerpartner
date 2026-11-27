@@ -33,16 +33,16 @@ class PoppinsTypographyTest {
     }
 
     @Test
-    fun `Poppins bundles exactly Light, Regular, Medium, SemiBold and Bold`() {
+    fun `Poppins bundles exactly Light, Regular and Medium`() {
         val fonts = (PoppinsFontFamily as FontListFontFamily).fonts.map { it as ResourceFont }
         assertEquals(
-            listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
+            listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium),
             fonts.map { it.weight },
         )
         assertEquals(PoppinsWeights, fonts.map { it.weight })
         fonts.forEach { assertEquals(FontStyle.Normal, it.style) }
         assertEquals(
-            listOf(R.font.poppins_light, R.font.poppins_regular, R.font.poppins_medium, R.font.poppins_semibold, R.font.poppins_bold),
+            listOf(R.font.poppins_light, R.font.poppins_regular, R.font.poppins_medium),
             fonts.map { it.resId },
         )
     }
@@ -55,11 +55,11 @@ class PoppinsTypographyTest {
     }
 
     @Test
-    fun `the only font files in the design system are the five Poppins weights`() {
+    fun `the only font files in the design system are the three Poppins weights`() {
         val fontDir = File("src/main/res/font")
         val fontFiles = fontDir.listFiles().orEmpty().map { it.name }.filter { it.endsWith(".ttf") || it.endsWith(".otf") }.sorted()
         assertEquals(
-            listOf("poppins_bold.ttf", "poppins_light.ttf", "poppins_medium.ttf", "poppins_regular.ttf", "poppins_semibold.ttf"),
+            listOf("poppins_light.ttf", "poppins_medium.ttf", "poppins_regular.ttf"),
             fontFiles,
         )
     }

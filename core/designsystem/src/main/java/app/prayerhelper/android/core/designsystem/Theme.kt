@@ -14,51 +14,51 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
-    primary = Blue,
-    onPrimary = Surface,
-    primaryContainer = BlueTint,
-    onPrimaryContainer = BlueDeep,
-    secondary = Gold,
-    onSecondary = GoldInk,
-    secondaryContainer = GoldTint,
-    onSecondaryContainer = GoldText,
-    tertiary = Silver,
-    onTertiary = Ink,
-    background = Canvas,
+    primary = Yellow,
+    onPrimary = Ink,
+    primaryContainer = YellowTint,
+    onPrimaryContainer = AccentText,
+    secondary = Coral,
+    onSecondary = CardCream,
+    secondaryContainer = YellowTint,
+    onSecondaryContainer = AccentText,
+    tertiary = Navy,
+    onTertiary = CardCream,
+    background = Cream,
     onBackground = Ink,
-    surface = Surface,
+    surface = CardCream,
     onSurface = Ink,
-    surfaceVariant = SilverSurface,
+    surfaceVariant = Sand,
     onSurfaceVariant = InkSoft,
     outline = FieldOutline,
     outlineVariant = Hairline,
     error = ErrorRed,
-    onError = Surface,
+    onError = CardCream,
     errorContainer = ErrorTint,
     onErrorContainer = ErrorRed,
-    surfaceContainerLowest = Surface,
-    surfaceContainerLow = Surface,
-    surfaceContainer = SilverSurface,
-    surfaceContainerHigh = Surface,
-    surfaceContainerHighest = Surface,
+    surfaceContainerLowest = CardCream,
+    surfaceContainerLow = CardCream,
+    surfaceContainer = Sand,
+    surfaceContainerHigh = CardCream,
+    surfaceContainerHighest = CardCream,
 )
 
 private val NightColors = darkColorScheme(
-    primary = NightBlue,
-    onPrimary = NightCanvas,
-    primaryContainer = NightBlueTint,
-    onPrimaryContainer = NightBlue,
-    secondary = NightGold,
-    onSecondary = NightCanvas,
-    secondaryContainer = NightGoldTint,
-    onSecondaryContainer = NightGoldText,
-    tertiary = NightSilver,
-    onTertiary = NightInk,
+    primary = Yellow,
+    onPrimary = Ink,
+    primaryContainer = NightYellowTint,
+    onPrimaryContainer = NightAccentText,
+    secondary = Coral,
+    onSecondary = CardCream,
+    secondaryContainer = NightYellowTint,
+    onSecondaryContainer = NightAccentText,
+    tertiary = Navy,
+    onTertiary = CardCream,
     background = NightCanvas,
     onBackground = NightInk,
     surface = NightSurface,
     onSurface = NightInk,
-    surfaceVariant = NightSilverSurface,
+    surfaceVariant = NightSand,
     onSurfaceVariant = NightInkSoft,
     outline = NightFieldOutline,
     outlineVariant = NightHairline,
@@ -68,7 +68,7 @@ private val NightColors = darkColorScheme(
     onErrorContainer = NightErrorRed,
     surfaceContainerLowest = NightSurface,
     surfaceContainerLow = NightSurface,
-    surfaceContainer = NightSilverSurface,
+    surfaceContainer = NightSand,
     surfaceContainerHigh = NightSurface,
     surfaceContainerHighest = NightSurface,
 )
@@ -84,7 +84,7 @@ val PrayerHelperShapes = Shapes(
 
 private val LocalExtras = staticCompositionLocalOf { LightExtras }
 
-/** Access to Prayer Helper-specific design values that Material 3 has no slot for. */
+/** Access to Prayer Partner-specific design values that Material 3 has no slot for. */
 object PrayerHelperTheme {
     val extras: PhExtras
         @Composable @ReadOnlyComposable
@@ -92,7 +92,7 @@ object PrayerHelperTheme {
 }
 
 /**
- * The app theme. Dynamic (wallpaper) colour is deliberately not used so the white, blue, silver and gold
+ * The app theme. Dynamic (wallpaper) colour is deliberately not used so the cream, yellow, coral and navy
  * identity stays the same on every phone. Typography is Poppins only (R21).
  *
  * @param reducedMotion removes movement everywhere (see [PhMotion]).

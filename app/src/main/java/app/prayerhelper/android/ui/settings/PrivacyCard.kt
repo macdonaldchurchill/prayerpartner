@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.settings
 
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.core.designsystem.PhTextButton
 import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 import app.prayerhelper.android.core.designsystem.PhButton
@@ -138,7 +139,7 @@ fun PrivacyCard() {
                 Text(stringResource(R.string.settings_dnd_open))
             }
         }
-        Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.labelLarge, color = PrayerHelperTheme.extras.accentText)
         Text(stringResource(R.string.transfer_note), style = MaterialTheme.typography.bodySmall)
         PhButton(onClick = { message = null; importResult = null; step = Step.EXPORT_PASSPHRASE }, Modifier.fillMaxWidth().testTag(EXPORT_BUTTON_TAG)) {
             Text(stringResource(R.string.transfer_export))

@@ -5,7 +5,7 @@ import android.content.Context
 
 /**
  * The optional Do Not Disturb during a session (decision D16). It needs the user's permission
- * ("Do Not Disturb access" in Android settings). Prayer Helper only turns it on if it was off,
+ * ("Do Not Disturb access" in Android settings). Prayer Partner only turns it on if it was off,
  * and puts it back as soon as the session is left. The previous state is remembered on disk,
  * so even if the app is closed in the middle, the next start puts it back.
  */

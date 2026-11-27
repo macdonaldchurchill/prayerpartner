@@ -9,7 +9,7 @@ import app.prayerhelper.android.R
 
 /**
  * The official channel (permanent requirement R22). It is only a stored link:
- * Prayer Helper has no internet permission. The YouTube app or the browser
+ * Prayer Partner has no internet permission. The YouTube app or the browser
  * fetches the content when, and only if, the user chooses to open it.
  */
 object YouTubeChannel {

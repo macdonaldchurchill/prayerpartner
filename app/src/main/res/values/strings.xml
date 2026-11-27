@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Prayer Helper</string>
+    <string name="app_name">Prayer Partner</string>
 
     <!-- Bottom navigation tabs -->
     <string name="tab_home">Home</string>
@@ -10,16 +10,16 @@
     <string name="tab_settings">Settings</string>
 
     <!-- Screens that are still being built -->
-    <string name="home_title">Your prayer cloud</string>
-    <string name="home_body">Your prayer request, today\'s sessions and the cloud that fills with rain will appear here.</string>
+    <string name="home_title">Today\'s prayer</string>
+    <string name="home_body">Your request, today\'s sessions and your progress will appear here.</string>
     <string name="prayer_title">Today\'s prayer</string>
-    <string name="prayer_body">Morning, afternoon and evening sessions will guide you through prayer, Scripture, praise, stillness, personal prayer and thanksgiving.</string>
-    <string name="journey_title">Your prayer journey</string>
-    <string name="journey_body">How long you have been praying, your week of prayer, and the moment you record an answer will appear here.</string>
+    <string name="prayer_body">Morning, afternoon and evening sessions guide you through prayer, Scripture, praise, stillness and thanksgiving.</string>
+    <string name="journey_title">My journey</string>
+    <string name="journey_body">Your days of prayer and answers will appear here.</string>
     <string name="history_title">History</string>
-    <string name="history_body">Completed prayer journeys and your testimonies will be kept here, privately on your phone.</string>
+    <string name="history_body">Answered and closed journeys are kept here, privately.</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_body">Prayer times, reminders, timers, Bible translation, motion and privacy settings will be here.</string>
+    <string name="settings_body">Prayer times, reminders and privacy settings.</string>
 
     <string name="coming_soon">Coming soon</string>
     <string name="version_label">Version %1$s · build %2$d</string>
@@ -28,7 +28,7 @@
 
     <!-- Settings: your data (Milestone 2) -->
     <string name="data_card_title">Your data</string>
-    <string name="data_stored_on_phone">Your prayer requests, journal and testimonies are stored only on this phone. Prayer Helper has no internet access.</string>
+    <string name="data_stored_on_phone">Your prayer requests, journal and testimonies are stored only on this phone. Prayer Partner has no internet access.</string>
     <string name="backup_none_yet">No device backup has run yet.</string>
     <string name="backup_included_encrypted">Last device backup (%1$s): prayer data included, end-to-end encrypted.</string>
     <string name="backup_included_transfer">Last transfer to a new phone (%1$s): prayer data included.</string>
@@ -43,16 +43,16 @@
     <string name="hub_begin">Begin</string>
     <string name="hub_resume">Resume</string>
     <string name="hub_pray_again">Pray again</string>
-    <string name="hub_pray_again_note">Praying again is for devotion. It does not change your cloud.</string>
+    <string name="hub_pray_again_note">Praying again is for devotion and does not change today\'s prayer.</string>
     <string name="hub_opens_at">Opens at %1$s</string>
     <string name="hub_not_prayed">Not prayed</string>
     <string name="hub_completed">Completed</string>
     <string name="session_step">Step %1$d of 6</string>
     <string name="session_leave">Leave session</string>
     <string name="session_leave_note">Your place is saved. You can resume later.</string>
-    <string name="session_repeat_note">You have already prayed this session today. This time is for devotion and will not change your cloud.</string>
+    <string name="session_repeat_note">Already prayed today. This time is for devotion and does not change your progress.</string>
     <string name="session_not_open">This session has not opened yet. It opens at the time set in your prayer schedule.</string>
-    <string name="session_clock_problem">Your phone\'s clock is earlier than your last recorded prayer, so this session cannot start. Please check your date and time settings.</string>
+    <string name="session_clock_problem">Your phone\'s clock is earlier than your last prayer. Please check your date and time.</string>
     <string name="stage_opening">Opening prayer</string>
     <string name="stage_scripture">Scripture</string>
     <string name="stage_praise">Praise</string>
@@ -76,14 +76,14 @@
     <string name="stillness_done">Stillness complete</string>
     <string name="stillness_remaining">%1$s remaining</string>
     <string name="stillness_ring_description">Stillness timer, %1$s remaining</string>
-    <string name="stillness_hint">The timer must finish before you continue. You can pause at any time.</string>
+    <string name="stillness_hint">Finish the timer to continue. You can pause any time.</string>
     <string name="personal_timer_start">Start timer (optional)</string>
     <string name="reflection_label">Reflection (optional, private)</string>
-    <string name="reflection_hint">Write anything you would like to remember. It stays on this phone.</string>
+    <string name="reflection_hint">Anything you want to remember. Stays on this phone.</string>
     <string name="result_title_awarded">%1$s prayer complete</string>
     <string name="result_added">Added %1$d%% to today\'s prayer.</string>
     <string name="result_repeat">Thank you for praying again.</string>
-    <string name="result_late">This session was finished after the prayer day ended, so it does not count towards the cloud. Thank you for praying.</string>
+    <string name="result_late">This session finished after the prayer day ended, so it is not counted. Thank you for praying.</string>
     <string name="result_back_home">Back to Home</string>
     <string name="settings_short_timers">Short timers (5 seconds, test builds only)</string>
 
@@ -93,35 +93,35 @@
     <string name="reminder_title">%1$s: time to pray</string>
     <string name="reminder_text">Take a few quiet minutes with God.</string>
     <string name="reminders_card_title">Prayer reminders</string>
-    <string name="reminders_need_permission">To remind you when it is time to pray, Prayer Helper needs your permission to show notifications. Reminders are created on your phone. Nothing is sent anywhere.</string>
+    <string name="reminders_need_permission">Prayer Partner needs permission to show notifications so it can remind you to pray.</string>
     <string name="reminders_allow">Allow reminders</string>
     <string name="reminders_open_settings">Open notification settings</string>
-    <string name="reminders_approximate">Your phone lets Prayer Helper remind you only within about ten minutes of the set time. For reminders at the exact time, allow alarms and reminders for this app.</string>
+    <string name="reminders_approximate">Your phone delivers reminders within about ten minutes of the set time. Allow alarms and reminders for exact times.</string>
     <string name="reminders_allow_exact">Allow exact times</string>
-    <string name="reminders_battery_tip">Some phones close apps in the background, which can stop reminders. If a reminder does not arrive, open the battery settings and let Prayer Helper run in the background.</string>
+    <string name="reminders_battery_tip">Some phones close apps in the background and stop reminders. If one does not arrive, let Prayer Partner run in the background.</string>
     <string name="reminders_battery_settings">Open battery settings</string>
     <string name="reminders_test_button">Send a test reminder in 10 seconds (test builds only)</string>
 
     <!-- Journey, Answered, Closed and History (Milestone 8) -->
     <string name="journey_none_title">No active request</string>
-    <string name="journey_none_body">Your journey begins when you add a prayer request. Past requests are kept in History.</string>
+    <string name="journey_none_body">Add a prayer request to begin. Past requests are in History.</string>
     <string name="journey_day">Day %1$d</string>
     <string name="journey_started">Began %1$s</string>
     <string name="journey_this_week">%1$d of %2$d sessions prayed this week</string>
-    <string name="journey_calendar_title">The last 30 days</string>
-    <string name="journey_calendar_legend">A fuller dot means more of that day\'s sessions were prayed. Empty dots are only days you did not pray; there is nothing to catch up on.</string>
+    <string name="journey_calendar_title">Last 30 days</string>
+    <string name="journey_calendar_legend">Yellow days were prayed. Grey days were not; nothing to catch up on.</string>
     <string name="journey_answered_button">My prayer has been answered</string>
     <string name="journey_close_button">Close this journey</string>
     <plurals name="journey_day_sessions">
         <item quantity="one">%1$s: %2$d session prayed</item>
         <item quantity="other">%1$s: %2$d sessions prayed</item>
     </plurals>
-    <string name="milestone_week">One week of praying for this. God hears every prayer, whether you pray a lot or a little.</string>
+    <string name="milestone_week">One week of praying for this. God hears every prayer.</string>
     <string name="milestone_month">Thirty days. Thank you for bringing this to God again and again. Keep going gently.</string>
     <string name="milestone_sixty">Sixty days of prayer. Keep trusting, and keep telling God what is on your heart.</string>
     <string name="milestone_hundred">One hundred days. What a faithful journey of prayer. God is with you in it.</string>
     <string name="testimony_title">Testimony</string>
-    <string name="testimony_intro">Thank God with a few words. Record what you prayed for and what happened. It is saved privately on this phone.</string>
+    <string name="testimony_intro">Thank God in a few words: what you prayed for and what happened. Saved privately.</string>
     <string name="testimony_prayed_for">What I prayed for</string>
     <string name="testimony_happened">What happened</string>
     <string name="testimony_required">Please write what happened.</string>
@@ -137,7 +137,7 @@
     <string name="close_note_label">Note</string>
     <string name="close_confirm">Close journey</string>
     <string name="history_empty_title">Nothing here yet</string>
-    <string name="history_empty_body">Answered and closed prayer journeys, with their testimonies, will be kept here.</string>
+    <string name="history_empty_body">Answered and closed journeys, with their testimonies, are kept here.</string>
     <string name="history_private">Kept privately on this phone.</string>
     <string name="history_answered">Answered</string>
     <string name="history_closed">Closed</string>
@@ -172,19 +172,19 @@
 
     <!-- Motion (Milestone 10) -->
     <string name="motion_title">Motion</string>
-    <string name="motion_reduce">Reduce motion: the cloud and sky stay still</string>
+    <string name="motion_reduce">Reduce motion</string>
     <string name="motion_effects">Tilt effect: layers shift gently as you tilt the phone</string>
-    <string name="motion_note">Prayer Helper also follows your phone\'s own setting for removing animations. The tilt effect uses the phone\'s motion sensor only while the cloud is on screen. Nothing is recorded.</string>
+    <string name="motion_note">Prayer Partner also follows your phone\'s setting for removing animations. Tilt uses the motion sensor only while it shows. Nothing is recorded.</string>
 
     <!-- Settings, Journal, export and import, app lock, Do Not Disturb, ambient sound (Milestone 11) -->
     <string name="settings_schedule_title">Prayer times</string>
-    <string name="settings_schedule_note">Each session opens a little before its reminder time (the afternoon and evening sessions 30 minutes before). Sessions you have already prayed are not affected.</string>
+    <string name="settings_schedule_note">Sessions open a little before their reminder (afternoon and evening 30 minutes before).</string>
     <string name="settings_session_time">%1$s: reminder at %2$s, opens at %3$s</string>
     <string name="settings_time_clash">That time does not fit with the other sessions. Each session needs to come after the one before it, within the prayer day.</string>
     <string name="settings_change_time">Change</string>
     <string name="settings_advanced_title">Advanced</string>
     <string name="settings_day_start">The prayer day starts at %1$s</string>
-    <string name="settings_day_start_note">Your cloud empties and a new prayer day begins at this time. Most people never need to change it.</string>
+    <string name="settings_day_start_note">Today\'s prayer resets and a new prayer day begins at this time.</string>
     <string name="settings_timers_title">Timers</string>
     <string name="settings_stillness_row">%1$s stillness: %2$d min</string>
     <string name="settings_personal_row">%1$s personal prayer: %2$d min</string>
@@ -195,7 +195,7 @@
     <string name="settings_audio_title">Sound</string>
     <string name="settings_ambient_on">Soft ambient sound during stillness and personal prayer</string>
     <string name="settings_ambient_volume">Volume</string>
-    <string name="settings_audio_note">The sound was made for Prayer Helper and plays only while you are in those two stages. Reading aloud uses your phone\'s own voice, which you can change in Android\'s text-to-speech settings.</string>
+    <string name="settings_audio_note">Plays only during stillness and personal prayer. Reading aloud uses your phone\'s voice.</string>
     <string name="settings_text_title">Text size</string>
     <string name="settings_text_small">Smaller</string>
     <string name="settings_text_standard">Standard</string>
@@ -204,18 +204,18 @@
     <string name="settings_text_note">This adds to your phone\'s own font size setting.</string>
     <string name="settings_privacy_title">Privacy and backup</string>
     <string name="settings_backup_switch">Include my prayer data in my phone\'s backup, but only when that backup is encrypted</string>
-    <string name="settings_lock_switch">Lock Prayer Helper with my phone\'s screen lock</string>
+    <string name="settings_lock_switch">Lock Prayer Partner with my phone\'s screen lock</string>
     <string name="settings_lock_needs_secure">Set a screen lock (PIN, pattern, password or fingerprint) in Android\'s settings first.</string>
     <string name="settings_dnd_switch">Turn on Do Not Disturb while I am in a session</string>
-    <string name="settings_dnd_needs_access">Android needs your permission for this. Allow Prayer Helper under Do Not Disturb access.</string>
+    <string name="settings_dnd_needs_access">Android needs your permission for this. Allow Prayer Partner under Do Not Disturb access.</string>
     <string name="settings_dnd_open">Open Do Not Disturb access</string>
-    <string name="lock_title">Prayer Helper is locked</string>
+    <string name="lock_title">Prayer Partner is locked</string>
     <string name="lock_body">Your prayers are private. Unlock with your phone\'s screen lock.</string>
     <string name="lock_unlock">Unlock</string>
-    <string name="lock_prompt_title">Unlock Prayer Helper</string>
+    <string name="lock_prompt_title">Unlock Prayer Partner</string>
     <string name="lock_prompt_description">Use your phone\'s screen lock.</string>
     <string name="transfer_title">Export and import</string>
-    <string name="transfer_note">Make an encrypted copy of your prayers, journal, testimonies and settings to keep somewhere safe, or restore from one. The file never leaves your phone unless you move it yourself.</string>
+    <string name="transfer_note">Make an encrypted copy of your prayers, journal and settings, or restore from one. The file stays on your phone unless you move it.</string>
     <string name="transfer_export">Export an encrypted copy</string>
     <string name="transfer_import">Import from an encrypted copy</string>
     <string name="transfer_passphrase">Passphrase</string>
@@ -231,26 +231,26 @@
     <string name="transfer_export_failed">The file could not be saved.</string>
     <string name="transfer_imported">Imported: %1$d prayer requests and %2$d journal entries.</string>
     <string name="transfer_wrong_passphrase">That passphrase does not open this file, or the file has been changed.</string>
-    <string name="transfer_not_export">This is not a Prayer Helper export file.</string>
+    <string name="transfer_not_export">This is not a Prayer Partner export file.</string>
     <string name="transfer_unsupported">This file cannot be imported: %1$s.</string>
     <string name="erase_button">Delete all my data</string>
     <string name="erase_title">Delete everything?</string>
     <string name="erase_body">This permanently deletes your requests, journal, testimonies, history and settings from this phone. It cannot be undone. Consider making an encrypted copy first.</string>
     <string name="erase_confirm">Delete everything</string>
     <string name="about_title">About and licences</string>
-    <string name="about_privacy">Prayer Helper has no internet access. Everything stays on this phone.</string>
+    <string name="about_privacy">Prayer Partner has no internet access. Everything stays on this phone.</string>
     <string name="about_licences_heading">Licences</string>
     <string name="about_licence_poppins">Poppins typeface: SIL Open Font License 1.1.</string>
     <string name="about_licence_bible">World English Bible and Berean Standard Bible: public domain.</string>
     <string name="about_licence_hymns">Hymns: traditional hymns in the public domain.</string>
-    <string name="about_licence_sound">Ambient sound: made for Prayer Helper.</string>
-    <string name="about_licence_art">Artwork of Jesus carrying a sheep: supplied by the app\'s owner.</string>
+    <string name="about_licence_sound">Ambient sound: made for Prayer Partner.</string>
+    <string name="about_licence_art">Illustrations: supplied by the app\'s owner.</string>
     <string name="about_show_ofl">Show the Poppins licence text</string>
     <string name="about_hide_ofl">Hide the Poppins licence text</string>
     <string name="journal_title">Journal</string>
     <string name="journal_button">My reflections</string>
     <string name="journal_empty_title">No reflections yet</string>
-    <string name="journal_empty_body">Anything you write in the reflection box during personal prayer is kept here, privately on this phone.</string>
+    <string name="journal_empty_body">Reflections you write during personal prayer are kept here, privately.</string>
     <string name="journal_edit">Edit</string>
     <string name="journal_delete">Delete</string>
     <string name="journal_save">Save</string>
@@ -262,18 +262,18 @@
     <!-- Optional AI features (Milestone 12) -->
     <string name="ai_prayer_label">AI-generated prayer</string>
     <string name="ai_question_label">AI-generated question</string>
-    <string name="ai_scripture_note">This passage was chosen by AI from Prayer Helper\'s approved list. The words are from the Bible, never written by AI.</string>
+    <string name="ai_scripture_note">This passage was chosen by AI from Prayer Partner\'s approved list. The words are from the Bible, never written by AI.</string>
     <string name="ai_disclaimer">Parts of this session were written by AI and may not be perfect. Pray as you feel led.</string>
     <string name="ai_title">AI prayers (optional)</string>
-    <string name="ai_unavailable">AI features are not part of this version of Prayer Helper. Everything else works fully without them.</string>
-    <string name="ai_intro">AI can write an opening prayer and a reflection question for each session, and choose your Scripture from Prayer Helper\'s approved list. It is off unless you turn it on. Prayer Helper works fully without it, and offline.</string>
+    <string name="ai_unavailable">AI features are not part of this version.</string>
+    <string name="ai_intro">AI can write an opening prayer and a reflection question for each session, and choose your Scripture from Prayer Partner\'s approved list. It is off unless you turn it on. Prayer Partner works fully without it, and offline.</string>
     <string name="ai_mode_off">Off: nothing is ever sent</string>
     <string name="ai_mode_theme">Theme only: send the theme of my request and the session type</string>
     <string name="ai_mode_request">Theme and request: also send the words of my prayer request</string>
     <string name="ai_never_sent">Your journal, testimonies, reflections and name are never sent.</string>
     <string name="ai_consent_title">Allow AI prayers?</string>
-    <string name="ai_consent_theme">To write a prayer, Prayer Helper will send the theme of your request (for example Healing and health) and which session you are in to an AI service through Prayer Helper\'s own server. The AI service processes it to write the text.</string>
-    <string name="ai_consent_request">To write a prayer, Prayer Helper will send the words of your current prayer request, its theme and which session you are in to an AI service through Prayer Helper\'s own server. The AI service processes it to write the text. Your request may be personal, so only choose this if you are comfortable with that.</string>
+    <string name="ai_consent_theme">To write a prayer, Prayer Partner will send the theme of your request (for example Healing and health) and which session you are in to an AI service through Prayer Partner\'s own server. The AI service processes it to write the text.</string>
+    <string name="ai_consent_request">To write a prayer, Prayer Partner will send the words of your current prayer request, its theme and which session you are in to an AI service through Prayer Partner\'s own server. The AI service processes it to write the text. Your request may be personal, so only choose this if you are comfortable with that.</string>
     <string name="ai_consent_never">Your journal, testimonies, reflections and name are never sent. AI never writes or changes Bible text. You can turn this off at any time, and the prayers it writes are always labelled.</string>
     <string name="ai_consent_allow">Allow</string>
 
@@ -285,14 +285,14 @@
     <string name="action_ok">OK</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Prayer Helper</string>
-    <string name="onboarding_welcome_body">Inspired by Ecclesiastes 11:3. Just as clouds fill with rain, your cloud fills as you spend time with God each day.</string>
+    <string name="onboarding_welcome_title">Welcome to Prayer Partner</string>
+    <string name="onboarding_welcome_body">Inspired by Ecclesiastes 11:3. As clouds fill with rain, your day fills as you spend time with God.</string>
     <string name="onboarding_one_request_title">One prayer request</string>
     <string name="onboarding_one_request_body">Sometimes, we have so many things on our minds that we struggle to focus. This is your opportunity to bring one matter before God and remain consistent in prayer.</string>
     <string name="onboarding_sessions_title">Three times a day</string>
-    <string name="onboarding_sessions_body">Morning prayer fills your cloud to 60%, afternoon prayer to 85% and evening prayer to 100%. The cloud shows your daily prayer routine. It never measures your faith or God\'s attention.</string>
+    <string name="onboarding_sessions_body">Morning prayer takes today\'s prayer to 60%, afternoon to 85% and evening to 100%. It shows your routine, never your faith.</string>
     <string name="onboarding_privacy_title">Private to you</string>
-    <string name="onboarding_privacy_body">Your prayer request, journal and testimonies stay on this phone. Prayer Helper has no internet access. Phone backups include your prayer data only when the backup is end-to-end encrypted.</string>
+    <string name="onboarding_privacy_body">Your prayer request, journal and testimonies stay on this phone. Prayer Partner has no internet access. Phone backups include your prayer data only when the backup is end-to-end encrypted.</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
 
     <!-- Prayer request -->
@@ -334,8 +334,8 @@
 
     <!-- Home -->
     <string name="home_journey_day">Your prayer journey · Day %1$d</string>
-    <string name="home_cloud_description">Your cloud is %1$d percent full</string>
-    <string name="cloud_description_raining">Your cloud is %1$d percent full and gently releasing its rain</string>
+    <string name="home_cloud_description">Today\'s prayer is %1$d percent complete</string>
+    <string name="cloud_description_raining">Today\'s prayer is %1$d percent complete</string>
     <string name="home_cloud_caption">Today\'s prayer: %1$d%%</string>
     <string name="home_request_hint">Tap to edit</string>
     <string name="home_request_label">Your prayer request</string>
@@ -345,7 +345,7 @@
     <string name="home_no_request_body">Choose one request to bring before God each day.</string>
     <string name="home_create_request">Write my prayer request</string>
     <string name="status_completed">Completed</string>
-    <string name="status_open">Open now</string>
+    <string name="status_open">Open</string>
     <string name="status_in_progress">In progress</string>
     <string name="status_upcoming">Opens %1$s</string>
     <string name="status_missed">Not prayed</string>
@@ -362,7 +362,7 @@
     <string name="youtube_point_devotionals">Daily devotionals and Christian teachings</string>
     <string name="youtube_channel_name">YouTube · @prayer.partner</string>
     <string name="youtube_button">Open our YouTube channel</string>
-    <string name="youtube_note">Opens the YouTube app or your browser. Watching needs an internet connection; Prayer Helper itself works offline.</string>
+    <string name="youtube_note">Opens the YouTube app or your browser. Watching needs internet; Prayer Partner works offline.</string>
     <string name="youtube_unavailable">No app is available to open YouTube on this phone.</string>
 
     <!-- Cloud preview (test builds only, Milestone 4 design review) -->
@@ -373,4 +373,33 @@
     <string name="cloud_preview_reduced_motion">Reduced motion</string>
     <string name="cloud_preview_low_ram">Entry-level phone mode</string>
     <string name="cloud_preview_state">State: %1$s</string>
+    <!-- Prayer Partner redesign -->
+    <string name="home_caption_today">Today\'s prayer</string>
+    <string name="home_open">Open</string>
+    <string name="home_edit_request">Edit your prayer request</string>
+    <string name="home_notifications">Prayer reminders</string>
+    <string name="home_session_done">Done</string>
+    <string name="home_session_tomorrow">Tomorrow</string>
+    <string name="home_dot_description">Today: %1$s</string>
+    <string name="journey_card_line">Day %1$d \u00B7 %2$d/%3$d</string>
+    <string name="journey_card_percent">%1$d%%</string>
+    <string name="journey_add">Add a prayer request</string>
+    <string name="journey_open_card">Open %1$s journey</string>
+    <string name="journey_reflections">Reflections</string>
+    <string name="journey_answered_short">Answered</string>
+    <string name="journey_close_short">Close journey</string>
+    <string name="journey_week_value">%1$d / %2$d</string>
+    <string name="journey_week_label">this week</string>
+    <string name="journey_more">More options</string>
+    <string name="action_back_desc">Back</string>
+    <string name="session_mark_prayed">Mark as prayed</string>
+    <string name="session_play">Read aloud</string>
+    <string name="session_pause">Stop reading</string>
+    <string name="settings_prayer_times">Prayer times</string>
+    <string name="settings_day_start_row">Day start</string>
+    <string name="settings_more_title">More settings</string>
+    <string name="session_short_morning">Morning</string>
+    <string name="session_short_afternoon">Afternoon</string>
+    <string name="session_short_evening">Evening</string>
+    <string name="reminder_options_title">Reminder options</string>
 </resources>

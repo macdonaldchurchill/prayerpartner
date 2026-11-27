@@ -93,7 +93,7 @@ class NavigationTest {
         composeRule.onNodeWithTag(AppTestTags.screen(TopLevelDestination.HOME)).assertIsDisplayed()
         composeRule.onNodeWithTag(AppTestTags.tab(TopLevelDestination.HOME)).assertIsSelected()
         composeRule.onNodeWithTag(REQUEST_CARD_TAG).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("“$REQUEST”").assertIsDisplayed()
+        composeRule.onNodeWithText("$REQUEST").assertIsDisplayed()
     }
 
     @Test

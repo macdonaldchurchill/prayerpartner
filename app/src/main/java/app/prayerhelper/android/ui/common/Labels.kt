@@ -29,3 +29,19 @@ fun SessionType.labelRes(): Int = when (this) {
 
 /** Local time in the phone's own style (12- or 24-hour, by locale). */
 fun LocalTime.display(): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).format(this)
+
+/** The short form used on Home: "Morning". */
+fun SessionType.shortLabelRes(): Int = when (this) {
+    SessionType.MORNING -> R.string.session_short_morning
+    SessionType.AFTERNOON -> R.string.session_short_afternoon
+    SessionType.EVENING -> R.string.session_short_evening
+}
+
+/** The category icon of a prayer request's theme. */
+fun PrayerTheme.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
+    PrayerTheme.HEALING_AND_HEALTH -> app.prayerhelper.android.core.designsystem.PhIcons.Heart
+    PrayerTheme.FAMILY_AND_RELATIONSHIPS -> app.prayerhelper.android.core.designsystem.PhIcons.Family
+    PrayerTheme.PROVISION_AND_WORK -> app.prayerhelper.android.core.designsystem.PhIcons.Briefcase
+    PrayerTheme.PEACE_AND_ANXIETY -> app.prayerhelper.android.core.designsystem.PhIcons.Peace
+    else -> app.prayerhelper.android.core.designsystem.PhIcons.Star
+}

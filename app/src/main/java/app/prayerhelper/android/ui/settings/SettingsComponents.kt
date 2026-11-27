@@ -4,6 +4,7 @@ import app.prayerhelper.android.core.designsystem.PhTextButton
 import app.prayerhelper.android.core.designsystem.PhCard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -60,7 +61,7 @@ fun SettingsSection(title: String, content: @Composable () -> Unit) {
  * the whole row (at least 48dp tall) can be tapped.
  */
 @Composable
-fun SettingSwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+fun SettingSwitchRow(label: String, checked: Boolean, tag: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
             .toggleable(value = checked, onValueChange = onChange, role = Role.Switch)
@@ -68,7 +69,8 @@ fun SettingSwitchRow(label: String, checked: Boolean, tag: String, onChange: (Bo
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 18.dp).size(30.dp))
+        Text(label, style = if (icon != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -79,7 +81,7 @@ fun SettingSwitchRow(label: String, checked: Boolean, tag: String, onChange: (Bo
             colors = SwitchDefaults.colors(
                 checkedTrackColor = MaterialTheme.colorScheme.primary,
                 checkedThumbColor = MaterialTheme.colorScheme.surface,
-                checkedIconColor = MaterialTheme.colorScheme.primary,
+                checkedIconColor = MaterialTheme.colorScheme.onPrimary,
                 checkedBorderColor = Color.Transparent,
                 uncheckedTrackColor = PrayerHelperTheme.extras.switchOff,
                 uncheckedThumbColor = MaterialTheme.colorScheme.surface,
@@ -121,7 +123,7 @@ fun TimePickerDialog(title: String, initial: LocalTime, error: String?, onDismis
 fun SelectableRow(label: String, selected: Boolean, tag: String, onSelect: () -> Unit) {
     val reduced = LocalReducedMotion.current
     val x = PrayerHelperTheme.extras
-    val container by animateColorAsState(if (selected) x.blueTint else MaterialTheme.colorScheme.surface, phTween(PhMotion.Standard, reduced = reduced), label = "row")
+    val container by animateColorAsState(if (selected) x.yellowTint else MaterialTheme.colorScheme.surface, phTween(PhMotion.Standard, reduced = reduced), label = "row")
     val border by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else x.hairline, phTween(PhMotion.Standard, reduced = reduced), label = "rowBorder")
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -130,8 +132,29 @@ fun SelectableRow(label: String, selected: Boolean, tag: String, onSelect: () ->
         modifier = Modifier.fillMaxWidth().selectable(selected = selected, onClick = onSelect, role = Role.RadioButton).testTag(tag),
     ) {
         Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = selected, onClick = null)
+            RadioButton(selected = selected, onClick = null, colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = x.accentText))
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
         }
     }
 }
+
+/** One row of the main Settings card: an icon, a label and something on the right (a value, an arrow). The whole row is tappable. */
+@Composable
+fun SettingsRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    tag: String,
+    trailing: @Composable () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp)
+            .clickable(onClick = onClick, role = Role.Button).testTag(tag).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(30.dp))
+        Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 18.dp))
+        trailing()
+    }
+}
+

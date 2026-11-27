@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.journal
 
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import app.prayerhelper.android.core.designsystem.PhTextButton
 import app.prayerhelper.android.core.designsystem.PhSecondaryButton
 import app.prayerhelper.android.core.designsystem.PhCard
@@ -108,7 +109,7 @@ fun JournalRoute(onBack: () -> Unit, viewModel: JournalViewModel = hiltViewModel
                     Text(
                         if (session != null) stringResource(R.string.journal_entry_line, date, stringResource(session.labelRes())) else stringResource(R.string.journal_entry_plain, date),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = PrayerHelperTheme.extras.accentText,
                     )
                     Text(entry.text, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

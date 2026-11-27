@@ -1,5 +1,6 @@
 package app.prayerhelper.android.ui.youtube
 
+import app.prayerhelper.android.core.designsystem.PrayerHelperTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,7 +57,7 @@ fun JoinLivePrayerCard(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.youtube_channel_name),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = PrayerHelperTheme.extras.accentText,
             )
             PhSecondaryButton(
                 onClick = { YouTubeChannel.open(context) },

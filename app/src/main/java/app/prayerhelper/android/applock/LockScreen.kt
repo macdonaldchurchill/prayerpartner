@@ -60,7 +60,7 @@ fun LockScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         ) {
-            Box(Modifier.size(88.dp).clip(CircleShape).background(PrayerHelperTheme.extras.blueTint), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(88.dp).clip(CircleShape).background(PrayerHelperTheme.extras.yellowTint), contentAlignment = Alignment.Center) {
                 Icon(PhIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
             }
             Text(

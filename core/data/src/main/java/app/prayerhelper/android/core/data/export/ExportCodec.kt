@@ -14,8 +14,8 @@ import javax.crypto.spec.SecretKeySpec
 /** The passphrase was wrong, or the file has been damaged or changed. */
 class WrongPassphraseException : Exception("Wrong passphrase, or the file is damaged")
 
-/** The file is not a Prayer Helper export. */
-class NotAnExportException : Exception("This is not a Prayer Helper export file")
+/** The file is not a Prayer Partner export. */
+class NotAnExportException : Exception("This is not a Prayer Partner export file")
 
 /**
  * The encrypted export file format (plan section 6.4):

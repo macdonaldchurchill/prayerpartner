@@ -5,13 +5,13 @@
     <style name="Theme.PrayerHelper" parent="android:Theme.Material.Light.NoActionBar">
         <!-- Poppins only (rule R21), also for any text drawn by Android views. -->
         <item name="android:fontFamily">@font/poppins</item>
-        <item name="android:windowBackground">@color/sky_mist</item>
+        <item name="android:windowBackground">@color/cream</item>
     </style>
 
-    <!-- Launch (splash) theme: a sky-blue screen with the cloud icon. -->
+    <!-- Launch (splash) theme: a cream screen with the Prayer Partner logo. -->
     <style name="Theme.PrayerHelper.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/sky_mid</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenBackground">@color/cream</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.PrayerHelper</item>
     </style>
 </resources>

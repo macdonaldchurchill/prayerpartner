@@ -64,7 +64,7 @@ class DataTransfer(
         }
         if (document.optString("format") != FORMAT) return ImportResult.NotAnExport
         if (document.optInt("databaseVersion", Int.MAX_VALUE) > PrayerHelperDatabase.VERSION) {
-            return ImportResult.Unsupported("This file was made by a newer version of Prayer Helper")
+            return ImportResult.Unsupported("This file was made by a newer version of Prayer Partner")
         }
         val tables = document.optJSONObject("tables") ?: return ImportResult.Unsupported("No data in the file")
         val active = tables.optJSONArray("prayer_point")?.let { rows ->
@@ -90,7 +90,7 @@ class DataTransfer(
         )
     }
 
-    /** "Delete all my data": every prayer record and every setting. Prayer Helper then starts as new. */
+    /** "Delete all my data": every prayer record and every setting. Prayer Partner then starts as new. */
     suspend fun eraseEverything() {
         database.withTransaction {
             val db = database.openHelper.writableDatabase
