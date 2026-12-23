@@ -7,6 +7,10 @@ A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer req
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Approved plan, product rules and roadmap: [`docs/TECHNICAL_PLAN.md`](docs/TECHNICAL_PLAN.md)
 
+## The web app (hosted on GitHub)
+
+`web/` holds the Prayer Partner web app: pray, and a sheep fills with rain. GitHub Pages builds and hosts it. There is no Supabase, no Render, no server and no account. See [`web/README.md`](web/README.md).
+
 ## Install the latest test build on your Android phone
 
 Every push builds a test APK automatically.
