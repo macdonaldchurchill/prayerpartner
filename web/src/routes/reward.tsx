@@ -45,7 +45,8 @@ function Reward() {
 
   useEffect(() => {
     stop.current = rainSound(full ? 8 : 4.5);
-    const id = window.setTimeout(() => setSettled(true), 3700);
+    // When the day is full, the words wait for the water (onFull), not for a clock.
+    const id = full ? 0 : window.setTimeout(() => setSettled(true), 3700);
     return () => {
       window.clearTimeout(id);
       stop.current();
