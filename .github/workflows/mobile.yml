@@ -31,7 +31,7 @@ jobs:
         run: cd web && npm ci && npm test && npm run build
       - name: Test and build the app
         run: cd mobile && ../gradlew --stacktrace testDebugUnitTest lintRelease assembleRelease
-      - run: cp mobile/build/outputs/apk/release/mobile-release.apk PrayerPartner.apk || cp mobile/build/outputs/apk/release/*.apk PrayerPartner.apk
+      - run: cp mobile/build/outputs/apk/release/*.apk PrayerPartner.apk
       - uses: actions/upload-artifact@v4
         with: { name: PrayerPartner, path: PrayerPartner.apk, if-no-files-found: error }
 
@@ -63,7 +63,10 @@ jobs:
           script: python3 mobile/scripts/device_check.py PrayerPartner.apk phone
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: phone-${{ matrix.api }}, path: phone, if-no-files-found: ignore }
+        with:
+          name: phone-${{ matrix.api }}
+          path: phone
+          if-no-files-found: ignore
 
   release:
     needs: [build, phone]
