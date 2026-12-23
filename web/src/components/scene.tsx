@@ -165,9 +165,40 @@ function shepherd(f: Frame, p: Place, level = 0) {
     const cw = 520;
     const ch = 660;
     // the held sheep runs from 32% to 86% of the cut-out
-    const wet = water(wool, cw, ch, ch * (0.87 - 0.57 * level), t, 6);
-    soak(ctx, wet, x, y, w, h);
+    const top = 0.87 - 0.57 * level;
+    soak(ctx, water(wool, cw, ch, ch * top, t, 6), x, y, w, h);
+    // the held wool is painted very pale, so its curls are brought back over the water
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y + h * top, w, h);
+    ctx.clip();
+    ctx.globalCompositeOperation = "hard-light";
+    ctx.globalAlpha *= 0.5;
+    ctx.drawImage(curls(img, wool, cw, ch), x, y, w, h);
+    ctx.restore();
   }
+}
+
+let curlsOf: HTMLCanvasElement | undefined;
+/** The brush strokes of the held wool alone, in strong greys. Made once. */
+function curls(img: CanvasImageSource, wool: CanvasImageSource, w: number, h: number) {
+  if (curlsOf) return curlsOf;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.drawImage(img, 0, 0, w, h);
+  x.globalCompositeOperation = "destination-in";
+  x.drawImage(wool, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h);
+  const d = px.data;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum += d[i] + d[i + 1] + d[i + 2]; n += 3; }
+  const mean = sum / Math.max(1, n);
+  for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 135 + ((d[i] + d[i + 1] + d[i + 2]) / 3 - mean) * 2.6;
+  x.putImageData(px, 0, 0);
+  return (curlsOf = c);
 }
 
 function hopper(f: Frame, p: Place, x: number, y: number, size: number, phase: number, o: { flip?: boolean; high?: number; night?: number; id?: string } = {}) {

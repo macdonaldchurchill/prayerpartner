@@ -98,7 +98,7 @@ function ReminderBanner() {
   const navigate = useNavigate();
   const snooze = usePrayer((s) => s.snooze);
   const dismissToday = usePrayer((s) => s.dismissToday);
-  if (!banner || path.startsWith("/session") || path.startsWith("/welcome") || path.startsWith("/reward")) return null;
+  if (!banner || path.startsWith("/session") || path.startsWith("/welcome") || path.startsWith("/reward") || path.startsWith("/settings")) return null;
   const slot = banner.slot;
   return (
     <div className="mx-3 mb-2 flex items-center gap-2 bg-ink px-2 py-1 text-on-ink shadow-card">
