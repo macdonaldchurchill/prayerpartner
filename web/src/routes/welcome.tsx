@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { SheepScene, SheepStill } from "@/components/sheep-scene";
+import { Logo } from "@/components/logo";
+import { Scene } from "@/components/scene";
+import { SheepStill } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { goalPatch } from "@/lib/flock";
 import { haptic } from "@/lib/haptics";
@@ -25,7 +27,7 @@ function Welcome() {
   useEffect(() => {
     if (step !== 0) return;
     const steps = [0, 34, 67, 100];
-    const wait = [900, 1700, 1700, 6500];
+    const wait = [1400, 2000, 2000, 7000];
     let i = 0;
     let id = 0;
     const go = () => {
@@ -50,14 +52,18 @@ function Welcome() {
     <main className="flex h-full flex-col px-5 pb-6 pt-6">
       {step === 0 && (
         <>
-          <p className="text-center text-sm text-muted">Prayer Partner</p>
-          <h1 className="mt-2 text-balance text-center text-2xl font-medium">Pray, and watch your sheep fill</h1>
-          <div className="-mx-5 min-h-0 flex-1 py-2">
-            <SheepScene percent={demo} />
+          <div className="relative -mx-5 -mt-6 min-h-0 flex-1">
+            <Scene id="splash" percent={demo} className="h-full" />
+            <div className="sky-veil absolute inset-x-0 top-0 px-6 pb-14 pt-8 text-center text-white">
+              <Logo className="mx-auto h-14 w-14" />
+              <h1 className="mt-4 text-balance text-[22px] font-medium leading-snug">
+                When the clouds be full of rain, they empty themselves upon the earth.
+              </h1>
+              <p className="mt-2 text-sm">Ecclesiastes 11:3</p>
+            </div>
           </div>
-          <p className="mb-4 text-center text-sm text-muted">When it is full, it rains.</p>
           <Btn
-            className="h-14 w-full text-base"
+            className="mt-5 h-14 w-full text-base"
             onClick={() => {
               haptic("tap");
               setStep(1);

@@ -31,24 +31,26 @@ function Home() {
   };
 
   return (
-    <main className="flex h-full flex-col px-5 pb-3 pt-4">
-      <header className="flex items-center justify-between">
-        <Link to="/history" aria-label="Prayer streak" className="press">
-          <StreakBadge percent={percent} />
-        </Link>
-        <Link to="/flock" aria-label="Your flock" className="press block h-12 w-12 bg-cloud p-1 ring-1 ring-line">
-          <SheepStill sheep={settings.activeSheep} />
-        </Link>
-      </header>
-      <div className="-mt-3 text-center">
-        <p className="text-5xl font-medium leading-none text-water">
-          {kept} of {slots.length}
-        </p>
-        <p className="mt-2 text-sm text-muted">{done ? "Your sheep is full of rain" : `Prayers today · ${percent}% full`}</p>
+    <main className="flex h-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <SheepScene percent={percent} sheep={settings.activeSheep} night={settings.appearance === "dusk"} top={118} onTap={() => haptic("select")} />
+        <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44" />
+        <header className="pointer-events-none absolute inset-x-5 top-4 flex items-start justify-between">
+          <Link to="/history" aria-label="Prayer streak" className="press pointer-events-auto">
+            <StreakBadge percent={percent} />
+          </Link>
+          <div className="pt-1 text-center text-white">
+            <p className="text-5xl font-medium leading-none">
+              {kept} of {slots.length}
+            </p>
+            <p className="mt-2 text-sm">{done ? "Your sheep is full of rain" : `Prayers today · ${percent}% full`}</p>
+          </div>
+          <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 bg-cloud p-1">
+            <SheepStill sheep={settings.activeSheep} />
+          </Link>
+        </header>
       </div>
-      <div className="-mx-5 min-h-0 flex-1">
-        <SheepScene percent={percent} sheep={settings.activeSheep} onTap={() => haptic("select")} />
-      </div>
+      <div className="px-5 pb-2 pt-1">
       <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${slots.length}, 1fr)` }}>
         {slots.map((slot) => {
           const has = isKept(completions, today, slot);
@@ -70,6 +72,7 @@ function Home() {
         {done ? "Celebrate today" : `Begin ${SLOT_LABEL[open].toLowerCase()} prayer`}
         <ArrowRight className="size-5" aria-hidden="true" />
       </Btn>
+      </div>
     </main>
   );
 }

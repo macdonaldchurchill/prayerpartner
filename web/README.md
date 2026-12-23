@@ -1,7 +1,7 @@
 # Prayer Partner, web app
 
 Pray, and your sheep fills with rain. When it is full, it rains, the sheep hops and flowers grow.
-"If the clouds are full of rain, they empty themselves on the earth." Ecclesiastes 11:3
+"If the clouds be full of rain, they empty themselves upon the earth." Ecclesiastes 11:3 (KJV)
 
 Everything lives on GitHub. The app is static files on GitHub Pages. Prayers stay on the phone (IndexedDB).
 
@@ -20,7 +20,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 ## Rules to keep
 
 1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640.
-2. Square corners, Poppins (400 and 500), cream, gold and ink. Blue is only for the water and what it counts.
+2. Square corners, Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
 3. Few words on screen.
 4. Prayer cannot be skipped. Stillness must finish before Continue works.
 5. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
@@ -31,11 +31,13 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 
 | File | What it does |
 |---|---|
-| `src/lib/sheep-art.ts` | Draws the sheep, cloud and flowers in code. The `WATER` colours are here (and `--color-water` in `styles.css`). |
+| `public/art/` | The paintings, split into layers (sky, land, shepherd, sheep, cloud) so they can move and change with the time of day. All come from the one shepherd picture. |
+| `src/lib/sheep-art.ts` | Water inside the painted sheep, hopping, and what each sheep wears. |
+| `src/lib/stage.ts` | Shared motion: rain, sun rays, petals, stars, fireflies. |
+| `src/components/scene.tsx` | The shepherd scenes: splash, morning, afternoon, night, scripture, praise, amen, journey. |
 | `src/components/sheep-scene.tsx` | The motion: water, rain, splashes, hopping. `home`, `pour` and `still` modes. |
 | `src/lib/flock.ts` | The 12 sheep and how each is earned. |
 | `src/routes/` | One file per screen. |
-| `scripts/make-icons.py` | Redraws the app icons from the sheep code. |
 
 People who turn on "reduce motion" on their phone get still pictures.
 

@@ -346,8 +346,8 @@ function TimeRing({
   const dash = (c - gap * 3) / 3;
   const arcs: { id: SessionSlot; color: string; on: boolean }[] = [
     { id: "morning", color: "var(--color-primary)", on: morningOn },
-    { id: "afternoon", color: "var(--color-pasture-deep)", on: afternoonOn },
-    { id: "night", color: "var(--color-ink)", on: nightOn },
+    { id: "afternoon", color: "var(--color-water)", on: afternoonOn },
+    { id: "night", color: "#8cb8ea", on: nightOn },
   ];
 
   return (

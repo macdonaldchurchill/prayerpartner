@@ -1,5 +1,5 @@
 // Network first, then the saved copy, so the app opens without internet.
-const CACHE = "prayer-partner-v2";
+const CACHE = "prayer-partner-v3";
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest"])).then(() => self.skipWaiting()));
 });

@@ -1,19 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
-import { ArtSlot } from "@/components/art-slot";
-import { enabledSlots, isKept, localDate } from "@/lib/dates";
+import { Check, MoonStar, Sun, Sunrise } from "lucide-react";
+import { Scene, SLOT_SCENE } from "@/components/scene";
+import { enabledSlots, isKept, localDate, nextOpenSlot } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
 import { slotTime } from "@/lib/reminders";
 import { usePrayer } from "@/lib/store";
 import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
 
 export const Route = createFileRoute("/prayer")({ component: PrayerHome });
-
-const scene: Record<SessionSlot, "morning" | "afternoon" | "night"> = {
-  morning: "morning",
-  afternoon: "afternoon",
-  night: "night",
-};
 
 function PrayerHome() {
   const navigate = useNavigate();
@@ -31,7 +25,7 @@ function PrayerHome() {
   return (
     <main className="flex h-full flex-col px-5 pt-5">
       <h1 className="text-xl font-medium">Today</h1>
-      <ArtSlot id="prayer-art" scene="praying" className="mt-3 min-h-28 flex-1" />
+      <Scene id={SLOT_SCENE[nextOpenSlot(completions, today, enabledSlots(settings))]} className="-mx-5 mt-3 min-h-28 flex-1" />
       <div className="mt-3 grid shrink-0 gap-2 pb-3">
         {enabledSlots(settings).map((slot) => {
           const kept = isKept(completions, today, slot);
@@ -42,7 +36,7 @@ function PrayerHome() {
               onClick={() => open(slot)}
               className="press flex h-16 items-center gap-3 bg-cloud px-3 text-left shadow-card ring-1 ring-line"
             >
-              <ArtSlot id={`prayer-${slot}`} scene={scene[slot]} className="h-12 w-12 shrink-0" />
+              <SlotIcon slot={slot} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{SLOT_LABEL[slot]}</span>
                 <span className="mt-1 block text-sm text-muted">{kept ? "Prayed" : slotTime(settings, slot)}</span>
@@ -55,5 +49,14 @@ function PrayerHome() {
         })}
       </div>
     </main>
+  );
+}
+
+function SlotIcon({ slot }: { slot: SessionSlot }) {
+  const Icon = slot === "morning" ? Sunrise : slot === "afternoon" ? Sun : MoonStar;
+  return (
+    <span className="grid h-11 w-11 shrink-0 place-items-center bg-water-soft text-water">
+      <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+    </span>
   );
 }

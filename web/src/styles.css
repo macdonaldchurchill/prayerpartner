@@ -7,24 +7,21 @@
 
 @theme {
   --font-sans: "Poppins", sans-serif;
-  --color-sky: #faf2e9;
-  --color-mist: #faf2e9;
-  --color-cloud: #fffdf8;
-  --color-ink: #171717;
-  --color-muted: #6b665e;
-  --color-line: #e6ddd0;
-  --color-primary: #fdbb2f;
-  --color-primary-deep: #f4b91f;
-  --color-on-primary: #171717;
-  --color-on-ink: #fffdf8;
-  --color-accent: #7a5300;
-  --color-sun: #f58a2e;
-  --color-pasture: #fdbb2f;
-  --color-pasture-deep: #eb5441;
-  --color-water: #2384c4;
-  --color-water-soft: #e2f1fa;
+  --color-sky: #eef5fc;
+  --color-mist: #f5f9fe;
+  --color-cloud: #ffffff;
+  --color-ink: #0a1f44;
+  --color-muted: #54657f;
+  --color-line: #d5e1f0;
+  /* The blue of the Prayer Partner logo */
+  --color-primary: #012c6f;
+  --color-on-primary: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-accent: #1b62b8;
+  --color-water: #1f6fc4;
+  --color-water-soft: #dcebfa;
   --radius-card: 0px;
-  --shadow-card: 0 8px 20px rgb(20 50 74 / 0.06);
+  --shadow-card: 0 8px 20px rgb(1 44 111 / 0.08);
 }
 
 @layer base {
@@ -69,22 +66,18 @@
 }
 
 [data-tone="dusk"] {
-  --color-sky: #1b1c26;
-  --color-mist: #1b1c26;
-  --color-cloud: #262735;
-  --color-ink: #f4eee6;
-  --color-muted: #b5b0a8;
-  --color-line: #3b3c4c;
-  --color-primary: #fdbb2f;
-  --color-primary-deep: #f4b91f;
-  --color-on-primary: #171717;
-  --color-on-ink: #171717;
-  --color-accent: #f4c95d;
-  --color-sun: #f58a2e;
-  --color-pasture: #f4c95d;
-  --color-pasture-deep: #eb5441;
-  --color-water: #7cc8f0;
-  --color-water-soft: #25384a;
+  --color-sky: #06142e;
+  --color-mist: #081a3a;
+  --color-cloud: #10264d;
+  --color-ink: #eef5ff;
+  --color-muted: #a9bbd6;
+  --color-line: #274069;
+  --color-primary: #8cc4ff;
+  --color-on-primary: #061532;
+  --color-on-ink: #061532;
+  --color-accent: #8cc4ff;
+  --color-water: #8cc4ff;
+  --color-water-soft: #16325f;
 }
 
 .safe-bottom {
@@ -97,21 +90,6 @@
 
 .chip-row::-webkit-scrollbar {
   display: none;
-}
-
-.art-drift {
-  animation: art-drift 16s ease-in-out infinite;
-  transform-origin: center 30%;
-}
-
-@keyframes art-drift {
-  0%,
-  100% {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.08) translate3d(0, -1.5%, 0);
-  }
 }
 
 .press {
@@ -155,8 +133,22 @@
   }
 }
 
+/* Words stay readable on a painted sky. */
+.sky-veil {
+  background: linear-gradient(rgb(1 44 111 / 0.72), rgb(1 44 111 / 0.42) 55%, transparent);
+}
+
+.splash-out {
+  animation: splash-out 420ms ease-in forwards;
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .art-drift,
   .screen-in,
   .rise,
   .pop {

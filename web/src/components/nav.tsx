@@ -14,8 +14,8 @@ const items = [
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav className="safe-bottom px-3 pb-3" aria-label="Main">
-      <div className="flex h-14 items-center justify-between bg-ink px-1 text-on-ink shadow-card">
+    <nav className="safe-bottom px-3 pb-3 pt-1" aria-label="Main">
+      <div className="flex h-14 items-center justify-between bg-cloud px-1 text-muted shadow-card ring-1 ring-line">
         {items.map((item) => {
           const active = item.exact ? path === item.to : path.startsWith(item.to);
           const Icon = item.icon;

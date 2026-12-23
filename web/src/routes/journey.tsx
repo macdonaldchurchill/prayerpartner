@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArtSlot } from "@/components/art-slot";
+import { Scene } from "@/components/scene";
 import { SheepStill } from "@/components/sheep-scene";
 import { enabledSlots, goalPercent, lastDays, localDate, shortDay } from "@/lib/dates";
 import { flockStats, nextSheep } from "@/lib/flock";
@@ -24,7 +24,7 @@ function Journey() {
   return (
     <main className="flex h-full flex-col px-5 pb-3 pt-5">
       <h1 className="text-xl font-medium">Journey</h1>
-      <ArtSlot id="journey-sheep" scene="sheep" className="mt-3 min-h-28 flex-1" />
+      <Scene id="journey" className="-mx-5 mt-3 min-h-28 flex-1" />
       <div className="mt-3 grid grid-cols-3 gap-2">
         {totals.map(([n, name]) => (
           <div key={name} className="bg-cloud py-3 text-center ring-1 ring-line">

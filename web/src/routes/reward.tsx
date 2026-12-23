@@ -42,6 +42,7 @@ function Reward() {
   const [gift, setGift] = useState(false);
   const stop = useRef<() => void>(() => undefined);
   const full = percent >= 100;
+  const night = settings.appearance === "dusk";
 
   useEffect(() => {
     stop.current = rainSound(full ? 8 : 4.5);
@@ -61,13 +62,15 @@ function Reward() {
   if (gift && won.length) {
     const sheep = sheepById(won[won.length - 1]);
     return (
-      <main className="flex h-full flex-col bg-water-soft px-5 pb-6 pt-8">
-        <p className="rise text-center text-sm text-water">A new sheep joins your flock</p>
-        <h1 className="rise mt-1 text-center text-3xl font-medium" style={{ animationDelay: "80ms" }}>
-          {sheep.name}
-        </h1>
-        <div className="pop -mx-5 min-h-0 flex-1" style={{ animationDelay: "160ms" }}>
-          <SheepScene percent={percent} sheep={sheep.id} onTap={() => haptic("select")} label={sheep.name} />
+      <main className="flex h-full flex-col px-5 pb-5">
+        <div className="relative -mx-5 mb-4 min-h-0 flex-1">
+          <SheepScene percent={percent} sheep={sheep.id} night={night} top={110} onTap={() => haptic("select")} label={sheep.name} />
+          <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-40 pt-8 text-center text-white">
+            <p className="rise text-sm">A new sheep joins your flock</p>
+            <h1 className="pop mt-1 text-4xl font-medium" style={{ animationDelay: "120ms" }}>
+              {sheep.name}
+            </h1>
+          </div>
         </div>
         <Btn
           className="h-14 w-full text-base"
@@ -86,19 +89,15 @@ function Reward() {
   }
 
   return (
-    <main className="flex h-full flex-col px-5 pb-6 pt-8">
-      <div className="text-center">
-        <p className="text-6xl font-medium leading-none tabular-nums text-water">{shown}%</p>
-        <p className="mt-2 text-sm text-muted">
-          {full && settled ? "Full. Today is kept." : `${SLOT_LABEL[slot]} prayer · ${kept} of ${slots.length} today`}
-        </p>
-      </div>
-      <div className="-mx-5 min-h-0 flex-1">
+    <main className="flex h-full flex-col px-5 pb-5">
+      <div className="relative -mx-5 min-h-0 flex-1">
         <SheepScene
           percent={percent}
           from={from}
           mode={fresh ? "pour" : "home"}
           sheep={settings.activeSheep}
+          night={night}
+          top={118}
           onLevel={setShown}
           onFull={() => {
             haptic("rain");
@@ -106,12 +105,16 @@ function Reward() {
           }}
           onTap={() => haptic("select")}
         />
+        <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44 pt-7 text-center text-white">
+          <p className="text-6xl font-medium leading-none tabular-nums">{shown}%</p>
+          <p className="mt-2 text-sm">{full && settled ? "Full. Today is kept." : `${SLOT_LABEL[slot]} prayer · ${kept} of ${slots.length} today`}</p>
+        </div>
       </div>
-      <div className="min-h-16 py-2 text-center">
+      <div className="flex min-h-20 flex-col justify-center py-2 text-center">
         {settled ? (
           full ? (
             <p className="rise text-sm leading-relaxed">
-              “If the clouds are full of rain, they empty themselves on the earth.”
+              “If the clouds be full of rain, they empty themselves upon the earth.”
               <span className="mt-1 block text-xs text-muted">Ecclesiastes 11:3</span>
             </p>
           ) : (

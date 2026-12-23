@@ -5,15 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Prayer Partner</title>
     <meta name="description" content="Pray, and watch your sheep fill with rain. A quiet companion for daily prayer." />
-    <meta name="theme-color" content="#faf2e9" />
+    <meta name="theme-color" content="#012c6f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Prayer Partner" />
-    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown while the app loads -->
+      <div style="height: 100dvh; display: grid; place-items: center; background: #012c6f">
+        <svg width="120" height="120" viewBox="0 0 1182 1182" role="img" aria-label="Prayer Partner"><path fill="#fff" d="M538 227h110v201h204v108H648v434H538V536H330V428h208z" /></svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

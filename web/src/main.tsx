@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { artUrls } from "./lib/art";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
@@ -25,8 +26,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     .then(() => navigator.serviceWorker.ready)
     .then((reg) => {
       const loaded = performance.getEntriesByType("resource").map((r) => r.name).filter((u) => u.startsWith(location.origin));
-      const art = ["art_cross", "art_home_hero", "art_journey_sheep", "art_praying"].map((n) => new URL(`./art/${n}.webp`, location.href).href);
-      reg.active?.postMessage({ type: "keep", urls: [...new Set([...loaded, ...art])] });
+      reg.active?.postMessage({ type: "keep", urls: [...new Set([...loaded, ...artUrls()])] });
     })
     .catch(() => undefined);
 }

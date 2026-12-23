@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Scene } from "@/components/scene";
 import { Btn } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import { usePrayer } from "@/lib/store";
@@ -39,7 +40,7 @@ function RequestScreen() {
           className="h-24 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
         />
       </div>
-      <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-hidden">
+      <div className="mt-3 grid shrink-0 grid-cols-2 gap-2">
         {CATEGORIES.map((item) => (
           <button
             key={item.id}
@@ -57,6 +58,7 @@ function RequestScreen() {
           </button>
         ))}
       </div>
+      <Scene id="embrace" className="-mx-5 mt-3 min-h-0 flex-1" />
       <div className="mb-3 mt-3">
         <Btn
           className="w-full"

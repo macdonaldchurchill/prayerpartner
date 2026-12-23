@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Pause, Play } from "lucide-react";
-import { ArtSlot } from "@/components/art-slot";
+import { Scene, SLOT_SCENE, type SceneId } from "@/components/scene";
 import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
@@ -141,6 +141,7 @@ function SessionScreen() {
       <section className="mt-3 flex min-h-0 flex-1 flex-col">
         {stage === "prayer" && (
           <PrayerStage
+            scene={SLOT_SCENE[slot]}
             text={pages[page] ?? ""}
             page={page}
             pages={pages.length}
@@ -160,6 +161,7 @@ function SessionScreen() {
         )}
         {stage === "scripture" && passage && (
           <CopyStage
+            scene="scripture"
             kicker={passage.ref}
             body={passage.text}
             note={passage.reflection}
@@ -176,6 +178,7 @@ function SessionScreen() {
         )}
         {stage === "praise" && (
           <CopyStage
+            scene="praise"
             kicker={praise.kicker}
             body={praise.text}
             action="Continue"
@@ -192,6 +195,7 @@ function SessionScreen() {
         {stage === "still" && (
           <StillStage
             sheep={settings.activeSheep}
+            night={slot === "night" || settings.appearance === "dusk"}
             total={duration}
             remaining={remaining}
             running={Boolean(activeStill?.running)}
@@ -272,6 +276,7 @@ function StageDots({ stage }: { stage: Stage }) {
 }
 
 function PrayerStage({
+  scene,
   text,
   page,
   pages,
@@ -280,6 +285,7 @@ function PrayerStage({
   onPrev,
   onNext,
 }: {
+  scene: SceneId;
   text: string;
   page: number;
   pages: number;
@@ -293,7 +299,7 @@ function PrayerStage({
       <div className="mt-2">
         <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
       </div>
-      <ArtSlot id="session-prayer" scene="praying" className="mt-3 min-h-28 flex-1" />
+      <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />
       <div className="mb-3 mt-3 flex items-center gap-2">
         {onVoice ? <PlayButton playing={voice === "playing"} onClick={onVoice} /> : null}
         {page > 0 && (
@@ -310,6 +316,7 @@ function PrayerStage({
 }
 
 function CopyStage({
+  scene,
   kicker,
   body,
   note,
@@ -318,6 +325,7 @@ function CopyStage({
   onPlay,
   onAction,
 }: {
+  scene: SceneId;
   kicker: string;
   body: string;
   note?: string;
@@ -331,7 +339,7 @@ function CopyStage({
       <p className="text-xs font-medium text-accent">{kicker}</p>
       <p className="mt-3 text-[15px] leading-relaxed">{body}</p>
       {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
-      <ArtSlot id="session-reading" scene="praying" className="mt-3 min-h-28 flex-1" />
+      <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />
       <div className="mb-3 mt-3 flex items-center gap-2">
         {onPlay ? <PlayButton playing={playing} onClick={onPlay} /> : null}
         <Btn className="flex-1" onClick={onAction}>
@@ -357,6 +365,7 @@ function PlayButton({ playing, onClick }: { playing: boolean; onClick: () => voi
 
 function StillStage({
   sheep,
+  night,
   total: whole,
   remaining,
   running,
@@ -368,6 +377,7 @@ function StillStage({
   onComplete,
 }: {
   sheep: string;
+  night: boolean;
   total: number;
   remaining: number;
   running: boolean;
@@ -383,8 +393,8 @@ function StillStage({
   const s = total % 60;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="-mx-5 min-h-0 flex-1">
-        <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} label="Your sheep rests while the cloud fills" />
+      <div className="relative -mx-5 min-h-0 flex-1">
+        <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} night={night} label="Your sheep rests while the cloud fills" />
       </div>
       <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water">
         {finished ? "Full" : `${m}:${String(s).padStart(2, "0")}`}
@@ -426,7 +436,7 @@ function DoneStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="text-sm font-normal leading-relaxed">Your prayer is kept. The cloud is full.</p>
-      <ArtSlot id="session-done" scene="sheep" className="mt-3 min-h-28 flex-1" />
+      <Scene id="amen" className="-mx-5 mt-3 min-h-28 flex-1" />
       <label className="mt-3 block text-sm font-medium" htmlFor="note">
         A note
       </label>

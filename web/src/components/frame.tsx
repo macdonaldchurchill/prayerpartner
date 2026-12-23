@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/nav";
+import { Splash } from "@/components/splash";
 import { Btn } from "@/components/ui";
 import { dueSlot } from "@/lib/reminders";
 import { haptic } from "@/lib/haptics";
@@ -33,6 +34,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
         <div key={path} className="screen-in min-h-0 flex-1 overflow-hidden">{ready ? children : null}</div>
         <ReminderBanner />
         {!hideNav && <BottomNav />}
+        {onboarded && <Splash />}
       </div>
     </div>
   );

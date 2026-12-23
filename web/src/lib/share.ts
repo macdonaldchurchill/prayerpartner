@@ -1,40 +1,48 @@
-import { drawCloud, drawFlower, drawSheep, GROUND, WATER } from "@/lib/sheep-art";
+import { loadArt, SHEEP_ART } from "@/lib/art";
+import { drawCloud, drawSheep, GROUND, WATER } from "@/lib/sheep-art";
+import { layer } from "@/lib/stage";
 
 /** Makes a square picture of today's sheep. It never includes the prayer request. */
 export async function shareSheep(o: { sheep: string; percent: number; title: string }) {
-  await document.fonts.ready;
+  await Promise.all([document.fonts.ready, loadArt([...SHEEP_ART, "bigcloud", "rain-sky", "rain-land", "meadow-sky", "meadow-land"])]);
   const c = document.createElement("canvas");
   c.width = c.height = 1080;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#faf2e9";
-  x.fillRect(0, 0, 1080, 1080);
-  x.textAlign = "center";
-  x.fillStyle = "#171717";
-  x.font = "500 64px Poppins";
-  x.fillText(o.title, 540, 130);
+  const full = o.percent >= 100;
+  const p = { s: 1, x: 0, y: -560 };
+  layer(x, full ? "rain-sky" : "meadow-sky", p);
+  layer(x, full ? "rain-land" : "meadow-land", p);
   x.save();
-  x.translate(150, 90);
-  x.scale(1.95, 1.95);
-  if (o.percent >= 100) {
-    drawCloud(x, { x: 190, y: 98, scale: 0.72, wet: 1 });
-    x.strokeStyle = WATER.main;
-    x.lineWidth = 3;
+  x.translate(540, 985);
+  x.scale(1.75, 1.75);
+  x.translate(-200, -GROUND);
+  if (full) {
+    drawCloud(x, { x: 190, y: 30, width: 330, wet: 0.8 });
+    x.strokeStyle = WATER.drop;
+    x.lineWidth = 2.6;
     x.lineCap = "round";
-    for (let i = 0; i < 34; i++) {
-      const px = -40 + ((i * 67) % 480);
-      const py = 140 + ((i * 97) % 280);
+    for (let i = 0; i < 60; i++) {
+      const px = -100 + ((i * 67) % 600);
+      const py = -60 + ((i * 97) % 480);
       x.beginPath();
       x.moveTo(px, py);
-      x.lineTo(px, py + 14);
+      x.lineTo(px, py + 15);
       x.stroke();
     }
-    [20, 62, 338, 380].forEach((fx, i) => drawFlower(x, fx, GROUND + 6, 1, ["#ef8fa9", "#fdbb2f", "#fffdf8", "#ef8fa9"][i], 0));
   }
-  drawSheep(x, { level: o.percent / 100, t: 1, sheep: o.sheep, eyes: "happy", mouth: "open" });
+  drawSheep(x, { level: o.percent / 100, t: 1, sheep: o.sheep, eyes: "happy" });
   x.restore();
-  x.fillStyle = "#6b665e";
-  x.font = "400 34px Poppins";
-  x.fillText("Prayer Partner", 540, 1035);
+  const g = x.createLinearGradient(0, 0, 0, 230);
+  g.addColorStop(0, "rgba(1,44,111,0.85)");
+  g.addColorStop(1, "rgba(1,44,111,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 1080, 230);
+  x.textAlign = "center";
+  x.fillStyle = "#fff";
+  x.font = "500 58px Poppins";
+  x.fillText(o.title, 540, 98);
+  x.font = "400 32px Poppins";
+  x.fillText("Prayer Partner", 540, 150);
   const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
   if (!blob) return;
   const url = location.href.split("#")[0];
