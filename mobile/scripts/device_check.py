@@ -100,6 +100,10 @@ def set_clock(hour, minute, second=0, days=0):
     print("clock:", sh(f"cmd alarm set-time {ms}").strip(), sh("date").strip())
 
 
+# Slow test machines: the launcher may freeze while starting, and its message would cover the app.
+sh("settings put global hide_error_dialogs 1")
+sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+time.sleep(20)
 adb("install", "-r", APK)
 info = sh(f"dumpsys package {PKG}")
 ok("asks for no internet permission", "android.permission.INTERNET" not in info)
