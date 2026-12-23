@@ -31,7 +31,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 
 | File | What it does |
 |---|---|
-| `public/art/` | The paintings, split into layers (sky, land, shepherd, sheep, cloud) so they can move and change with the time of day. All come from the one shepherd picture. |
+| `public/art/` | The paintings, split into layers (sky, land, shepherd, sheep, cloud) so they can move and change with the time of day. All follow the one shepherd picture. `name.webp` is a scene with its figures removed; `name-fig.webp` is the figure, so it can breathe and sway. |
 | `src/lib/sheep-art.ts` | Water inside the painted sheep, hopping, and what each sheep wears. |
 | `src/lib/stage.ts` | Shared motion: rain, sun rays, petals, stars, fireflies. |
 | `src/components/scene.tsx` | The shepherd scenes: splash, morning, afternoon, night, scripture, praise, amen, journey. |

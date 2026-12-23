@@ -1,7 +1,9 @@
 /** The painted pictures. Every scene in the app is built from these layers. */
 const NAMES = [
   "sheep-open", "sheep-happy", "sheep-sleep", "sheep-water", "meadow-sky", "meadow-land", "night-sky", "night-land",
-  "rain-sky", "rain-land", "splash-sky", "splash-land", "shepherd", "shepherd-night", "held-wool", "bigcloud", "morning",
+  "rain-sky", "rain-land", "splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud", "morning",
+  "afternoon", "afternoon-fig", "night", "night-fig", "scripture", "scripture-fig", "praise", "praise-fig", "listen", "listen-fig",
+  "journey", "journey-fig", "journey-sheep",
 ] as const;
 export type ArtName = (typeof NAMES)[number];
 
