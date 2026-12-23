@@ -5,7 +5,7 @@ name: Android CI
 
 on:
   push:
-    paths-ignore: ["web/**", ".github/workflows/pages.yml"]
+    paths-ignore: ["web/**", "mobile/**", ".github/workflows/pages.yml", ".github/workflows/mobile.yml"]
   pull_request:
   workflow_dispatch:
 

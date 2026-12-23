@@ -63,7 +63,7 @@ export function guidedPrayer(input: {
   const close = closes[input.slot][h % closes[input.slot].length];
   return [
     opener,
-    `I am praying about ${categoryLabel(input.category).toLowerCase()}. You see what I am carrying: ${ask}`,
+    `I am praying about ${categoryLabel(input.category).toLowerCase()}. You see what I am carrying: ${/[.!?…]$/.test(ask) ? ask : `${ask}.`}`,
     focus[input.category],
     close,
   ].join("\n\n");

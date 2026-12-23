@@ -3,7 +3,9 @@
 @import "tailwindcss";
 
 /* Phones whose browser bars leave little room. */
+@custom-variant mid (@media (max-height: 860px));
 @custom-variant short (@media (max-height: 740px));
+@custom-variant tiny (@media (max-height: 600px));
 
 @theme {
   --font-sans: "Poppins", sans-serif;

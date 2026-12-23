@@ -1,5 +1,6 @@
 import { loadArt, SHEEP_ART } from "@/lib/art";
 import { drawCloud, drawSheep, GROUND, WATER } from "@/lib/sheep-art";
+import { native, SITE } from "@/lib/native";
 import { layer } from "@/lib/stage";
 
 /** Makes a square picture of today's sheep. It never includes the prayer request. */
@@ -43,13 +44,13 @@ export async function shareSheep(o: { sheep: string; percent: number; title: str
   x.fillText(o.title, 540, 98);
   x.font = "400 32px Poppins";
   x.fillText("Prayer Partner", 540, 150);
+  if (native) return native.sharePicture(c.toDataURL("image/png").split(",")[1], `Pray with me on Prayer Partner. ${SITE}`);
   const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
   if (!blob) return;
-  const url = location.href.split("#")[0];
   const file = new File([blob], "my-sheep.png", { type: "image/png" });
   try {
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], text: `Pray with me on Prayer Partner. ${url}` });
+      await navigator.share({ files: [file], text: `Pray with me on Prayer Partner. ${SITE}` });
       return;
     }
   } catch (err) {

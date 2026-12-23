@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Btn } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
+import { APK, native, nativeStatus, onNative } from "@/lib/native";
 import { usePrayer } from "@/lib/store";
 import type { SessionSlot, Settings } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -84,7 +85,7 @@ function SettingsScreen() {
 
       <section className="mt-3 flex min-h-0 flex-1 flex-col pb-3" role="tabpanel">
         {tab === "Reminders" && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 short:gap-2">
             <div className="grid grid-cols-3">
               {MODES.map((mode) => (
                 <button
@@ -100,7 +101,7 @@ function SettingsScreen() {
                 </button>
               ))}
             </div>
-            <div className="bg-cloud p-4 shadow-card ring-1 ring-line">
+            <div className="bg-cloud p-4 shadow-card ring-1 ring-line short:p-3">
               <div className="flex items-end justify-between gap-3">
                 <p className="text-sm font-medium">{current.label}</p>
                 <p className="text-sm font-medium tabular-nums">{current.time}</p>
@@ -141,7 +142,7 @@ function SettingsScreen() {
                 </div>
               )}
             </div>
-            <div className="grid gap-2">
+            <div className="grid gap-2 tiny:grid-cols-2">
               {(["morning", "afternoon", "night"] as const)
                 .filter((item) => item !== slot)
                 .map((item) => {
@@ -154,10 +155,10 @@ function SettingsScreen() {
                         haptic("select");
                         setSlot(item);
                       }}
-                      className="flex h-12 items-center gap-3 bg-cloud px-3 text-left ring-1 ring-line"
+                      className="flex h-12 items-center gap-3 bg-cloud px-3 text-left ring-1 short:h-11 tiny:justify-between ring-line"
                     >
-                      <span className="w-24 text-sm font-medium">{other.label}</span>
-                      <span className="relative h-1.5 min-w-0 flex-1 bg-line">
+                      <span className="w-24 text-sm font-medium tiny:w-auto">{other.label}</span>
+                      <span className="relative h-1.5 min-w-0 flex-1 bg-line tiny:hidden">
                         <span className="absolute inset-y-0 left-0 bg-primary" style={{ width: `${dayShare(other.time)}%` }} />
                       </span>
                       <span className="w-12 text-right text-xs tabular-nums text-muted">{other.time}</span>
@@ -169,7 +170,8 @@ function SettingsScreen() {
               <Toggle label="Sound" on={settings.sound} onToggle={() => set({ sound: !settings.sound })} />
               <Toggle label="Vibrate" on={settings.vibrate} onToggle={() => set({ vibrate: !settings.vibrate })} />
             </div>
-            {permission !== "granted" && permission !== "unknown" && (
+            {native ? <PhoneReminders /> : null}
+            {!native && permission !== "granted" && permission !== "unknown" && (
               <Btn
                 tone="ink"
                 onClick={() => {
@@ -248,24 +250,23 @@ function SettingsScreen() {
         {tab === "Privacy" && (
           <Panel>
             <p className="text-sm leading-relaxed">
-              Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere. Reminders work while the app is open.
+              Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere.{native ? "" : " Reminders work while the app is open."}
             </p>
           </Panel>
         )}
 
         {tab === "General" && (
           <Panel>
-            <p className="text-3xl font-medium">2.0</p>
+            <p className="text-3xl font-medium">{nativeStatus()?.version ?? "2.0"}</p>
             <p className="mt-1 text-sm text-muted">Prayer Partner</p>
             <button
               type="button"
               className="mt-4 flex h-11 w-full items-center justify-center bg-ink text-sm text-on-ink"
               onClick={() => {
                 const snap = usePrayer.getState();
-                const blob = new Blob(
-                  [JSON.stringify({ request: snap.request, completions: snap.completions, settings: snap.settings }, null, 2)],
-                  { type: "application/json" },
-                );
+                const copy = JSON.stringify({ request: snap.request, completions: snap.completions, settings: snap.settings }, null, 2);
+                if (native) return native.saveText("prayer-partner.json", copy);
+                const blob = new Blob([copy], { type: "application/json" });
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
                 link.download = "prayer-partner.json";
@@ -294,6 +295,11 @@ function SettingsScreen() {
                 }}
               />
             </label>
+            {!native && /android/i.test(navigator.userAgent) ? (
+              <a href={APK} className="press mt-2 flex h-11 items-center justify-center bg-water-soft text-sm text-water">
+                Get the Android app
+              </a>
+            ) : null}
             <div className="mt-4">
               {!confirm ? (
                 <Btn tone="ghost" onClick={() => setConfirm(true)}>
@@ -351,7 +357,7 @@ function TimeRing({
   ];
 
   return (
-    <div className="short:hidden relative mx-auto mt-1 h-52 w-52 shrink-0">
+    <div className="short:hidden relative mx-auto mt-1 h-52 w-52 shrink-0 mid:h-40 mid:w-40">
       <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
         {arcs.map((arc, index) => (
           <circle
@@ -459,4 +465,41 @@ function slotFields(settings: Settings, slot: SessionSlot) {
     patchTime: (morningTime: string) => ({ morningTime }),
     patchOn: (morningOn: boolean) => ({ morningOn }),
   };
+}
+
+/** In the Android app: make sure the phone may ring, and let the person hear it. */
+function PhoneReminders() {
+  const [status, setStatus] = useState(nativeStatus);
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => onNative("status", () => setStatus(nativeStatus())), []);
+  useEffect(() => {
+    if (!waiting) return;
+    const id = window.setTimeout(() => setWaiting(false), 12000);
+    return () => window.clearTimeout(id);
+  }, [waiting]);
+  if (!status) return null;
+  if (!status.notify || !status.exact) {
+    return (
+      <Btn className="w-full" onClick={() => native?.askReminders()}>
+        {status.notify ? "Ring on the exact minute" : "Allow reminders"}
+      </Btn>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Btn
+        disabled={waiting}
+        onClick={() => {
+          haptic("tap");
+          setWaiting(true);
+          native?.testReminder(10);
+        }}
+      >
+        {waiting ? "Close the app now" : "Test the ring"}
+      </Btn>
+      <Btn tone="ghost" onClick={() => native?.appSettings()}>
+        Not ringing?
+      </Btn>
+    </div>
+  );
 }

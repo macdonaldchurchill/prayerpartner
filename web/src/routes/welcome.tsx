@@ -6,6 +6,7 @@ import { SheepStill } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { goalPatch } from "@/lib/flock";
 import { haptic } from "@/lib/haptics";
+import { native } from "@/lib/native";
 import { usePrayer } from "@/lib/store";
 
 export const Route = createFileRoute("/welcome")({ component: Welcome });
@@ -41,7 +42,8 @@ function Welcome() {
 
   const finish = (remind: boolean) => {
     haptic("success");
-    if (remind && typeof Notification !== "undefined") {
+    if (remind && native) native.askReminders();
+    else if (remind && typeof Notification !== "undefined") {
       void Notification.requestPermission().catch(() => undefined);
     }
     patchSettings({ ...goalPatch(goal), onboarded: true });
@@ -127,7 +129,7 @@ function Welcome() {
             </button>
           </div>
           <h1 className="mt-4 text-center text-2xl font-medium">Reminders</h1>
-          <p className="mt-2 text-center text-sm leading-relaxed text-muted">A quiet nudge while the app is open.</p>
+          <p className="mt-2 text-center text-sm leading-relaxed text-muted">{native ? "Your phone will ring when it is time to pray, even when the app is closed." : "A quiet nudge while the app is open."}</p>
           <div className="mx-auto mt-8 w-full max-w-xs bg-cloud p-4 shadow-card ring-1 ring-line">
             <p className="text-sm font-medium">Time to pray</p>
             <p className="mt-1 text-sm text-muted">Your sheep is waiting.</p>

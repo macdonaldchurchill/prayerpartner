@@ -43,4 +43,4 @@ People who turn on "reduce motion" on their phone get still pictures.
 
 ## Limits of a website
 
-Reminders only work while the app is open. Reminders at an exact time with the app closed need the Android app in this repository.
+Reminders only work while the app is open. The Android app in [`../mobile`](../mobile) carries these same screens and rings with the app closed. `src/lib/native.ts` is the only link between the two.

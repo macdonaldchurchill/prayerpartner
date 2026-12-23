@@ -11,7 +11,11 @@ A private Android prayer companion inspired by Ecclesiastes 11:3: one prayer req
 
 `web/` holds the Prayer Partner web app: pray, and a sheep fills with rain. GitHub Pages builds and hosts it. There is no Supabase, no Render, no server and no account. See [`web/README.md`](web/README.md).
 
-## Install the latest test build on your Android phone
+## Prayer Partner for Android
+
+On an Android phone, open [PrayerPartner.apk](https://github.com/macdonaldchurchill/prayerpartner/releases/latest/download/PrayerPartner.apk) and install it. It has the same screens as the web app, kept inside the phone, and its reminders ring with the app closed. See [`mobile/README.md`](mobile/README.md).
+
+## The first app (Prayer Helper): install the latest test build
 
 Every push builds a test APK automatically.
 

@@ -43,7 +43,7 @@ function History() {
         </div>
       </div>
       <h1 className="mt-2 text-center text-base font-medium">{title}</h1>
-      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px] text-muted">
+      <div className="mt-2 tiny:mt-1 grid grid-cols-7 gap-1 text-center text-[11px] text-muted">
         {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
           <span key={`${day}${index}`}>{day}</span>
         ))}
@@ -73,7 +73,7 @@ function History() {
           );
         })}
       </div>
-      <div className="mt-3 flex items-center gap-3 bg-cloud p-2 ring-1 ring-line">
+      <div className="mt-3 tiny:mt-1 flex items-center gap-3 bg-cloud p-2 ring-1 ring-line">
         <div className="h-20 w-20 short:h-14 short:w-14 shrink-0">
           <SheepStill percent={percent} sheep={settings.activeSheep} />
         </div>

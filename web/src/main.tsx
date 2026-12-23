@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { artUrls } from "./lib/art";
+import { native } from "./lib/native";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
@@ -20,7 +21,7 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && !native && "serviceWorker" in navigator) {
   void navigator.serviceWorker
     .register("./sw.js")
     .then(() => navigator.serviceWorker.ready)

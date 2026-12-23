@@ -6,6 +6,7 @@ import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
+import { native } from "@/lib/native";
 import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
 import { pauseSpeech, resumeSpeech, speak, speechSupported, stopSpeech } from "@/lib/speech";
@@ -55,7 +56,8 @@ function SessionScreen() {
   useEffect(() => {
     setActiveSlot(slot);
     let lock: WakeLockSentinel | null = null;
-    if (focus && navigator.wakeLock) {
+    native?.keepAwake(true);
+    if (!native && focus && navigator.wakeLock) {
       void navigator.wakeLock.request("screen").then((s) => {
         lock = s;
       }).catch(() => undefined);
@@ -63,6 +65,7 @@ function SessionScreen() {
     return () => {
       setActiveSlot(null);
       stopSpeech();
+      native?.keepAwake(false);
       void lock?.release();
     };
   }, [slot, focus, setActiveSlot]);

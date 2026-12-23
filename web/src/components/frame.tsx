@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/nav";
 import { Splash } from "@/components/splash";
 import { Btn } from "@/components/ui";
 import { dueSlot } from "@/lib/reminders";
+import { native, syncReminders } from "@/lib/native";
 import { haptic } from "@/lib/haptics";
 import { usePrayer } from "@/lib/store";
 import { SLOT_LABEL } from "@/lib/types";
@@ -27,6 +28,13 @@ export function Frame({ children }: { children: React.ReactNode }) {
   }, [ready, onboarded, path, navigate]);
 
   useReminders(ready);
+
+  useEffect(() => {
+    if (!ready || !native) return;
+    syncReminders(usePrayer.getState());
+    return usePrayer.subscribe(syncReminders);
+  }, [ready]);
+  useEffect(() => native?.dusk(tone === "dusk"), [tone]);
 
   return (
     <div data-tone={tone} className="h-dvh overflow-hidden bg-sky text-ink">
@@ -59,7 +67,7 @@ function useReminders(ready: boolean) {
       } else {
         fresh.setBanner({ slot });
       }
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      if (!native && typeof Notification !== "undefined" && Notification.permission === "granted") {
         const options: NotificationOptions & { vibrate?: number[] } = {
           body: `${SLOT_LABEL[slot]} prayer`,
           tag: `prayer-${slot}`,
