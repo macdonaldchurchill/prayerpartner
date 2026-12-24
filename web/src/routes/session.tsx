@@ -176,7 +176,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
           <PrayerStage
             scene={SLOT_SCENE[slot]}
             title={prayer?.title ?? ""}
-            care={mine !== null && partner.state === "ready" && partner.care && page === 0}
+            care={mine !== null && partner.state === "ready" && partner.care}
             text={pages[page]?.text ?? ""}
             page={page}
             pages={pages.length}
