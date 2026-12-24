@@ -32,7 +32,7 @@ FAITH
 
 FORMAT, for each of morning, afternoon and night
 - title: at most 10 words, personal, something this person would say.
-- prayer: LONG and unhurried. Between 360 and 440 words in total, never under 300, in 10 or 11 paragraphs. Each paragraph is 2 to 4 short sentences, 30 to 45 words, at most 250 characters. First person.
+- prayer: LONG and unhurried. Between 400 and 480 words in total, in any language, never under 300, in 11 or 12 paragraphs. Each paragraph is 2 to 4 short sentences, 30 to 45 words, at most 250 characters. First person.
   Use the length to go deeper, never to repeat. Move slowly through it: coming to God; what is happening; what it feels like inside; what they are afraid of or ashamed of; where God has been kind or near; the Bible words and what they mean here; the exact help they need; the other people in it; how they themselves want to change; letting go and trusting. Every paragraph must say something new about THIS request. No filler, no lists of general blessings.
    Exactly one paragraph contains the marker {verse} once, where the Bible words belong, after naming the reference, like: Your word says in John 14:27, {verse} Then say what those words mean for this request. Write only the marker, never the Bible words themselves. The last paragraph ends with "Amen."
 - verse: the reference for that marker. One verse, short, truly about this request. Example: "John 14:27".
@@ -48,11 +48,11 @@ const slotSchema = {
   properties: { title: text, prayer: { type: "array", items: text }, verse: text, passage: text, reflection: text, praise: text },
   required: ["title", "prayer", "verse", "passage", "reflection", "praise"],
 };
-export const schema = {
+export const schemaFor = (slots) => ({
   type: "object",
-  properties: { morning: slotSchema, afternoon: slotSchema, night: slotSchema, care: { type: "boolean" } },
-  required: [...SLOTS, "care"],
-};
+  properties: { ...Object.fromEntries(slots.map((s) => [s, slotSchema])), care: { type: "boolean" } },
+  required: [...slots, "care"],
+});
 
 /** Keeps only the agreed fields. Returns null for anything else. */
 export function readRequest(body) {
@@ -123,8 +123,8 @@ export async function finish(slot, p, site, fetcher) {
   if (!p || !Array.isArray(p.prayer) || ![p.title, p.verse, p.passage, p.reflection, p.praise, ...p.prayer].every((t) => typeof t === "string" && t.trim())) return bad("a field is missing");
   const lines = p.prayer.map((l) => l.trim());
   const count = lines.join(" ").split(/\s+/).length;
-  if (count < MIN_WORDS) return bad(`the prayer has only ${count} words; write 360 to 440 words in 10 or 11 paragraphs`);
-  if (lines.length < 7 || lines.length > 16) return bad("write 10 or 11 paragraphs");
+  if (count < MIN_WORDS) return bad(`the prayer has only ${count} words; write 400 to 480 words in 11 or 12 paragraphs`);
+  if (lines.length < 7 || lines.length > 16) return bad("write 11 or 12 paragraphs");
   if (lines.join("\n").split("{verse}").length !== 2) return bad("use the {verse} marker exactly once");
   if (lines.some((l) => l.length > 420)) return bad("a paragraph is too long");
   if (!/amen[.!]?$/i.test(lines[lines.length - 1])) return bad("end with Amen.");
@@ -146,15 +146,15 @@ export async function finish(slot, p, site, fetcher) {
   };
 }
 
-async function ask(env, prompt, problem, fetcher) {
+async function ask(env, prompt, slots, problem, fetcher) {
   const model = env.GEMINI_MODEL || "gemini-3.8-flash";
   const res = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: prompt.system }] },
-      contents: [{ role: "user", parts: [{ text: problem ? `${prompt.user}\n\nYour last answer had problems. Fix them:\n${problem}` : prompt.user }] }],
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "low" } },
+      contents: [{ role: "user", parts: [{ text: problem ? `${prompt.user}\n\nNow write only: ${slots.join(", ")}. Your last answer had these problems, so fix them:\n${problem}` : prompt.user }] }],
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: schemaFor(slots), thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "low" } },
     }),
     signal: AbortSignal.timeout(55000),
   });
@@ -172,19 +172,26 @@ async function ask(env, prompt, problem, fetcher) {
 export async function writeDay(req, env, fetcher) {
   const site = env.SITE || "https://macdonaldchurchill.github.io/prayerpartner/";
   const prompt = buildPrompt(req, env.HOW_TO_PRAY);
+  const day = {};
+  let care = false;
   let problem = "";
-  for (let turn = 0; turn < 2; turn++) {
+  const started = Date.now();
+  // A prayer that passes is kept. Only the ones that did not are written again.
+  for (let turn = 0; turn < 3 && Date.now() - started < 65000; turn++) {
+    const left = SLOTS.filter((s) => !day[s]);
     let answer;
     try {
-      answer = await ask(env, prompt, problem, fetcher);
+      answer = await ask(env, prompt, left, problem, fetcher);
     } catch (e) {
-      if (turn || !(e instanceof SyntaxError)) throw e;
+      if (turn === 2 || !(e instanceof SyntaxError)) throw e;
       problem = "The answer was not valid JSON.";
       continue;
     }
-    const done = await Promise.all(SLOTS.map((s) => finish(s, answer?.[s], site, fetcher)));
+    care ||= answer?.care === true;
+    const done = await Promise.all(left.map((s) => finish(s, answer?.[s], site, fetcher)));
+    left.forEach((s, n) => typeof done[n] !== "string" && (day[s] = done[n]));
     problem = done.filter((d) => typeof d === "string").join("\n");
-    if (!problem) return { ...Object.fromEntries(SLOTS.map((s, i) => [s, done[i]])), care: answer.care === true };
+    if (!problem) return { ...day, care };
   }
   throw new Error(`rejected ${problem}`);
 }
@@ -229,7 +236,7 @@ export function makeHandler(env, fetcher = fetch, takeTurn = async () => true) {
       return reply(200, await writeDay(req, env, fetcher));
     } catch (e) {
       // Only what kind of failure it was. Never the person's words or the prayer.
-      console.error("prayer failed:", /^gemini \d+/.test(e?.message) ? e.message : String(e?.message ?? e?.name).startsWith("rejected") ? "answer rejected twice" : e?.name);
+      console.error("prayer failed:", /^gemini \d+/.test(e?.message) ? e.message : String(e?.message ?? e?.name).startsWith("rejected") ? `rejected, ${/has only \d+ words/.exec(e.message)?.[0] ?? "a rule was broken"}` : e?.name);
       return reply(502, { error: "unavailable" });
     }
   };

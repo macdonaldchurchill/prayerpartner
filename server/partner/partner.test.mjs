@@ -45,10 +45,12 @@ test("a bad answer is sent back once to be fixed", async () => {
   const { sent, handler } = world(wrong, good());
   assert.equal((await handler(post(body()))).status, 200);
   assert.match(JSON.stringify(sent[1].body), /Psalm 200:1 does not exist/);
+  // the two good prayers were kept, so only the night was asked for again
+  assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["night", "care"]);
   for (const broken of [{ prayer: slot(1).prayer.slice(0, 5).concat("Amen.") }, { prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
     const w = world({ ...good(), morning: slot(1, broken) });
     assert.equal((await w.handler(post(body()))).status, 502);
-    assert.equal(w.sent.length, 2);
+    assert.equal(w.sent.length, 3);
   }
 });
 
