@@ -40,7 +40,8 @@ FORMAT, for each of morning, afternoon and night
 - reflection: one gentle sentence, at most 90 characters, linking the passage to their request.
 - praise: a short prayer of thanks and praise, at most 320 characters, that fits their situation. No Bible quotation. Do not thank God as if the request was already granted.
 And once for the day:
-- care: true only if the words suggest the person may be in danger, being hurt, or thinking of ending their life. Otherwise false.`;
+- care: true only if the words suggest the person may be in danger, being hurt, or thinking of ending their life. Otherwise false.
+- gently: only when care is true, one short sentence in the first person that says what they are going through, with every word about dying, hopelessness, or having no reason or point left out. Example: "I am very tired, and I miss my wife." When care is false, an empty string.`;
 
 const text = { type: "string" };
 const slotSchema = {
@@ -50,8 +51,8 @@ const slotSchema = {
 };
 export const schemaFor = (slots) => ({
   type: "object",
-  properties: { ...Object.fromEntries(slots.map((s) => [s, slotSchema])), care: { type: "boolean" } },
-  required: [...slots, "care"],
+  properties: { ...Object.fromEntries(slots.map((s) => [s, slotSchema])), care: { type: "boolean" }, gently: text },
+  required: [...slots, "care", "gently"],
 });
 
 /** Keeps only the agreed fields. Returns null for anything else. */
@@ -112,7 +113,7 @@ export async function bible(ref, site, fetcher) {
 }
 
 /** For someone in danger: their hopeless words must never be handed back to them as a prayer. */
-const HOPELESS = /reasons? (?:to|for) (?:be here|being here|stay|live|living|go on|going on|exist|continue)|(?:want|wanted|wish) to (?:die|disappear|be gone|end)|end (?:it all|my life)|(?:not|don't|don’t) want to (?:be here|live|exist|wake)|no point|better off without|(?:be|am|being) (?:a burden|useless|worthless)|nobody needs me|done with (?:life|living)|tired of (?:life|living|everything)/i;
+const HOPELESS = /\breasons?\b|(?:want|wanted|wish) to (?:die|disappear|be gone|end)|end (?:it all|my life)|(?:not|don't|don’t) want to (?:be here|live|exist|wake)|no point|better off without|(?:be|am|being) (?:a burden|useless|worthless)|nobody needs me|done with (?:life|living)|tired of (?:life|living|everything)/i;
 
 /** The owner's rule: nobody gets a prayer shorter than this. */
 const MIN_WORDS = 300;
@@ -174,26 +175,37 @@ async function ask(env, prompt, slots, problem, fetcher) {
 
 export async function writeDay(req, env, fetcher) {
   const site = env.SITE || "https://macdonaldchurchill.github.io/prayerpartner/";
-  const prompt = buildPrompt(req, env.HOW_TO_PRAY);
+  let prompt = buildPrompt(req, env.HOW_TO_PRAY);
   const day = {};
   let care = false;
+  let turns = 3;
   let problem = "";
   const started = Date.now();
   // A prayer that passes is kept. Only the ones that did not are written again.
-  for (let turn = 0; turn < 3 && Date.now() - started < 65000; turn++) {
+  for (let turn = 0; turn < turns && Date.now() - started < 75000; turn++) {
     const left = SLOTS.filter((s) => !day[s]);
     let answer;
     try {
       answer = await ask(env, prompt, left, problem, fetcher);
     } catch (e) {
-      if (turn === 2 || !(e instanceof SyntaxError)) throw e;
+      if (turn === turns - 1 || !(e instanceof SyntaxError)) throw e;
       problem = "The answer was not valid JSON.";
       continue;
     }
-    care ||= answer?.care === true;
+    if (!care && answer?.care === true) {
+      // Start again from a gentle account of what they are going through. From here Gemini never sees the hopeless words.
+      care = true;
+      const told = typeof answer.gently === "string" ? answer.gently.trim().slice(0, 200) : "";
+      const request = told && !HOPELESS.test(told) ? told : "I am hurting very deeply, and I am very tired.";
+      prompt = buildPrompt({ ...req, request }, env.HOW_TO_PRAY);
+      prompt.user += "\nThis person may be in danger, so care is true. Follow the rule for that with great tenderness.";
+      SLOTS.forEach((s) => delete day[s]);
+      problem = "";
+      turns++;
+      continue;
+    }
     const done = await Promise.all(left.map((s) => finish(s, answer?.[s], site, fetcher)));
     if (care) {
-      SLOTS.forEach((s) => day[s] && HOPELESS.test([day[s].title, day[s].praise, ...day[s].lines].join("\n")) && delete day[s]);
       done.forEach((d, n) => {
         const found = typeof d !== "string" && HOPELESS.exec([d.title, d.praise, ...d.lines].join("\n"));
         if (found) done[n] = `${left[n]}: this person may be in danger. Do not write "${found[0]}" or anything like it. Say only that they are hurting, then speak of being held, loved, safe and helped`;

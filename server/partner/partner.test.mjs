@@ -46,7 +46,7 @@ test("a bad answer is sent back once to be fixed", async () => {
   assert.equal((await handler(post(body()))).status, 200);
   assert.match(JSON.stringify(sent[1].body), /Psalm 200:1 does not exist/);
   // the two good prayers were kept, so only the night was asked for again
-  assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["night", "care"]);
+  assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["night", "care", "gently"]);
   for (const broken of [{ prayer: slot(1).prayer.slice(0, 5).concat("Amen.") }, { prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
     const w = world({ ...good(), morning: slot(1, broken) });
     assert.equal((await w.handler(post(body()))).status, 502);
@@ -66,8 +66,16 @@ test("refuses strangers, junk and too many asks, and says when it is not ready",
 });
 
 test("someone in danger never gets their hopeless words back", async () => {
-  const dark = { ...good(), care: true, morning: slot(1, { praise: "I see no reason to live, but thank You." }) };
-  const { sent, handler } = world(dark, { ...good(), care: true });
+  const kept = { ...good(), care: true, gently: "I am very tired, and I miss my wife." };
+  const dark = { ...kept, morning: slot(1, { praise: "I see no reason left, but thank You." }) };
+  const { sent, handler } = world(kept, dark, kept);
+  const day = await (await handler(post(body({ request: "I want to die, my wife is gone" })))).json();
+  assert.equal(day.care, true);
+  assert.ok(!JSON.stringify(day).includes("no reason"));
+  const later = sent.slice(1).map((s) => s.body.contents[0].parts[0].text).join();
+  assert.ok(later.includes("I miss my wife") && !later.includes("want to die"));
+  assert.deepEqual(sent[2].body.generationConfig.responseJsonSchema.required, ["morning", "care", "gently"]);
+});
   const day = await (await handler(post(body({ request: "I am tired of everything" })))).json();
   assert.equal(day.care, true);
   assert.ok(!JSON.stringify(day).includes("no reason to live"));
