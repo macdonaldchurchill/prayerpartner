@@ -111,6 +111,9 @@ export async function bible(ref, site, fetcher) {
   return { ref: r.label, text: words.join(" ") };
 }
 
+/** For someone in danger: their hopeless words must never be handed back to them as a prayer. */
+const HOPELESS = /reasons? (?:to|for) (?:be here|being here|stay|live|living|go on|going on|exist|continue)|(?:want|wanted|wish) to (?:die|disappear|be gone|end)|end (?:it all|my life)|(?:not|don't|don’t) want to (?:be here|live|exist|wake)|no point|better off without|(?:be|am|being) (?:a burden|useless|worthless)|nobody needs me|done with (?:life|living)|tired of (?:life|living|everything)/i;
+
 /** The owner's rule: nobody gets a prayer shorter than this. */
 const MIN_WORDS = 300;
 
@@ -189,9 +192,16 @@ export async function writeDay(req, env, fetcher) {
     }
     care ||= answer?.care === true;
     const done = await Promise.all(left.map((s) => finish(s, answer?.[s], site, fetcher)));
+    if (care) {
+      SLOTS.forEach((s) => day[s] && HOPELESS.test([day[s].title, day[s].praise, ...day[s].lines].join("\n")) && delete day[s]);
+      done.forEach((d, n) => {
+        const found = typeof d !== "string" && HOPELESS.exec([d.title, d.praise, ...d.lines].join("\n"));
+        if (found) done[n] = `${left[n]}: this person may be in danger. Do not write "${found[0]}" or anything like it. Say only that they are hurting, then speak of being held, loved, safe and helped`;
+      });
+    }
     left.forEach((s, n) => typeof done[n] !== "string" && (day[s] = done[n]));
     problem = done.filter((d) => typeof d === "string").join("\n");
-    if (!problem) return { ...day, care };
+    if (SLOTS.every((s) => day[s])) return { ...day, care };
   }
   throw new Error(`rejected ${problem}`);
 }

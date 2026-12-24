@@ -65,6 +65,15 @@ test("refuses strangers, junk and too many asks, and says when it is not ready",
   assert.equal((await world(429).handler(post(body()))).status, 502);
 });
 
+test("someone in danger never gets their hopeless words back", async () => {
+  const dark = { ...good(), care: true, morning: slot(1, { praise: "I see no reason to live, but thank You." }) };
+  const { sent, handler } = world(dark, { ...good(), care: true });
+  const day = await (await handler(post(body({ request: "I am tired of everything" })))).json();
+  assert.equal(day.care, true);
+  assert.ok(!JSON.stringify(day).includes("no reason to live"));
+  assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["morning", "care"]);
+});
+
 test("the owner's daily limit stops the spending", async () => {
   const { sent } = world(good());
   const stopped = makeHandler({ GEMINI_API_KEY: "k" }, async () => assert.fail("Gemini must not be called"), async () => false);
