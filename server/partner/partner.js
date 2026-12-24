@@ -32,7 +32,9 @@ FAITH
 
 FORMAT, for each of morning, afternoon and night
 - title: at most 10 words, personal, something this person would say.
-- prayer: 5 or 6 paragraphs, each at most 240 characters. First person. Exactly one paragraph contains the marker {verse} once, where the Bible words belong, after naming the reference, like: Your word says in John 14:27, {verse} Then say what those words mean for this request. Write only the marker, never the Bible words themselves. The last paragraph ends with "Amen."
+- prayer: LONG and unhurried. Between 360 and 440 words in total, never under 300, in 10 or 11 paragraphs. Each paragraph is 2 to 4 short sentences, 30 to 45 words, at most 250 characters. First person.
+  Use the length to go deeper, never to repeat. Move slowly through it: coming to God; what is happening; what it feels like inside; what they are afraid of or ashamed of; where God has been kind or near; the Bible words and what they mean here; the exact help they need; the other people in it; how they themselves want to change; letting go and trusting. Every paragraph must say something new about THIS request. No filler, no lists of general blessings.
+   Exactly one paragraph contains the marker {verse} once, where the Bible words belong, after naming the reference, like: Your word says in John 14:27, {verse} Then say what those words mean for this request. Write only the marker, never the Bible words themselves. The last paragraph ends with "Amen."
 - verse: the reference for that marker. One verse, short, truly about this request. Example: "John 14:27".
 - passage: a different reading for them today, 1 to 3 verses in a row. Example: "Isaiah 43:1-2".
 - reflection: one gentle sentence, at most 90 characters, linking the passage to their request.
@@ -109,6 +111,9 @@ export async function bible(ref, site, fetcher) {
   return { ref: r.label, text: words.join(" ") };
 }
 
+/** The owner's rule: nobody gets a prayer shorter than this. */
+const MIN_WORDS = 300;
+
 const PROMISES = /\b(guarantee|you will be (healed|cured)|god told me|thus says the lord)\b/i;
 const NOISE = /https?:|www\.|[<>{}\[\]`#*_|\\]/;
 
@@ -117,9 +122,11 @@ export async function finish(slot, p, site, fetcher) {
   const bad = (why) => `${slot}: ${why}`;
   if (!p || !Array.isArray(p.prayer) || ![p.title, p.verse, p.passage, p.reflection, p.praise, ...p.prayer].every((t) => typeof t === "string" && t.trim())) return bad("a field is missing");
   const lines = p.prayer.map((l) => l.trim());
-  if (lines.length < 4 || lines.length > 8) return bad("write 5 or 6 paragraphs");
+  const count = lines.join(" ").split(/\s+/).length;
+  if (count < MIN_WORDS) return bad(`the prayer has only ${count} words; write 360 to 440 words in 10 or 11 paragraphs`);
+  if (lines.length < 7 || lines.length > 16) return bad("write 10 or 11 paragraphs");
   if (lines.join("\n").split("{verse}").length !== 2) return bad("use the {verse} marker exactly once");
-  if (lines.some((l) => l.length > 330)) return bad("a paragraph is too long");
+  if (lines.some((l) => l.length > 420)) return bad("a paragraph is too long");
   if (!/amen[.!]?$/i.test(lines[lines.length - 1])) return bad("end with Amen.");
   if (p.title.split(/\s+/).length > 12 || p.reflection.length > 140 || p.praise.length > 450) return bad("title, reflection or praise is too long");
   const all = [p.title, p.reflection, p.praise, ...lines].join("\n").replace("{verse}", "");
@@ -149,7 +156,7 @@ async function ask(env, prompt, problem, fetcher) {
       contents: [{ role: "user", parts: [{ text: problem ? `${prompt.user}\n\nYour last answer had problems. Fix them:\n${problem}` : prompt.user }] }],
       generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "low" } },
     }),
-    signal: AbortSignal.timeout(40000),
+    signal: AbortSignal.timeout(55000),
   });
   if (!res.ok) {
     // Google's own reason (a bad key, no credit, a wrong model). It never contains the person's words.

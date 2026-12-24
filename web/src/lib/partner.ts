@@ -52,7 +52,7 @@ async function write(key: string, request: PrayerRequest, date: string) {
       day: dayNumber(request, date),
       recent: saved.used.slice(-24),
     }),
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(130000),
   });
   if (!res.ok) throw new Error(String(res.status));
   const day = (await res.json()) as PersonalDay;

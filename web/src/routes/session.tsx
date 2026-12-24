@@ -98,7 +98,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     if (mine) return { title: mine.title, shown: mine.lines, spoken: [] as string[] };
     return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null;
   }, [mine, request, slot, today]);
-  const pages = useMemo(() => pagesOf(prayer?.shown ?? []), [prayer]);
+  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], window.innerHeight >= 740 ? 420 : 262), [prayer]);
   const passage = mine
     ? mine.passage
     : request

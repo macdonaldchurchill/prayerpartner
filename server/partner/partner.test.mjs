@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { bible, buildPrompt, makeHandler, parseRef, readRequest } from "./partner.js";
 
 const ORIGIN = "https://macdonaldchurchill.github.io";
+const long = Array.from({ length: 7 }, (_, i) => `Lord, part ${i}. ${"I am still here and I need You. ".repeat(6)}`.trim());
 const slot = (n, extra = {}) => ({
   title: `Father, My Exam ${n}`,
-  prayer: ["Lord, I am afraid of this exam.", "Your word says in John 14:27, {verse} I need that.", "Help me remember what I read.", "I leave it with You. Amen."],
+  prayer: ["Lord, I am afraid of this exam.", "Your word says in John 14:27, {verse} I need that.", "Help me remember what I read.", ...long, "I leave it with You. Amen."],
   verse: "Psalm 56:3", passage: "Isaiah 43:1-2", reflection: "He knows your name.", praise: "Thank You for being near.", ...extra,
 });
 const good = () => ({ morning: slot(1), afternoon: slot(2), night: slot(3), care: false });
@@ -44,7 +45,7 @@ test("a bad answer is sent back once to be fixed", async () => {
   const { sent, handler } = world(wrong, good());
   assert.equal((await handler(post(body()))).status, 200);
   assert.match(JSON.stringify(sent[1].body), /Psalm 200:1 does not exist/);
-  for (const broken of [{ prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
+  for (const broken of [{ prayer: slot(1).prayer.slice(0, 5).concat("Amen.") }, { prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
     const w = world({ ...good(), morning: slot(1, broken) });
     assert.equal((await w.handler(post(body()))).status, 502);
     assert.equal(w.sent.length, 2);
