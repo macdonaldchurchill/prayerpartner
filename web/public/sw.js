@@ -1,5 +1,5 @@
 // Network first, then the saved copy, so the app opens without internet.
-const CACHE = "prayer-partner-v4";
+const CACHE = "prayer-partner-v5";
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest"])).then(() => self.skipWaiting()));
 });
@@ -16,7 +16,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok) {
+        if (res.status === 200) {
           const copy = res.clone();
           event.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
         }

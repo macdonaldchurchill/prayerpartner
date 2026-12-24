@@ -34,7 +34,6 @@ import java.io.File
 
 /** Shows the app's screens, which are packed inside the APK, and connects them to the phone. */
 class MainActivity : ComponentActivity() {
-    lateinit var speech: Speech
         private set
     private lateinit var web: WebView
     private lateinit var room: FrameLayout
@@ -60,7 +59,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.light(0, 0), SystemBarStyle.light(0, 0))
         super.onCreate(savedInstanceState)
-        speech = Speech(this) { tell("speech-end") }
 
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web = WebView(this).apply {
@@ -151,7 +149,6 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        speech.close()
         web.destroy()
         super.onDestroy()
     }

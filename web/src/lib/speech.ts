@@ -1,44 +1,73 @@
-import { native, onNative } from "@/lib/native";
+import { native } from "@/lib/native";
+import { clipId } from "@/lib/voice";
 
-let ended: (() => void) | undefined;
-if (native) onNative("speech-end", () => ended?.());
+/**
+ * The natural voice. Every line was recorded once and ships with the app: no AI runs here,
+ * nothing is sent anywhere, and it costs nothing however many people listen.
+ */
+type Listener = { onLine?: (index: number) => void; onPause?: () => void; onEnd?: () => void };
 
-export function speechSupported() {
-  if (native) return true;
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+// Safari only lets a sound start inside the tap itself, so this moment of silence opens the way for the voice.
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+let player: HTMLAudioElement | undefined;
+let turn = 0;
+let listener: Listener = {};
+
+async function load(line: string) {
+  const res = await fetch(`./voice/${clipId(line)}.mp3`);
+  if (!res.ok) throw new Error("missing recording");
+  return URL.createObjectURL(await res.blob());
 }
 
-export function speak(text: string, onend?: () => void) {
-  if (!speechSupported()) return;
-  if (native) {
-    ended = onend;
-    native.speak(text.replace(/\s+/g, " ").trim());
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text.replace(/\s+/g, " ").trim());
-  utter.rate = 0.92;
-  utter.pitch = 1;
-  utter.onend = () => {
-    onend?.();
+export function speak(lines: string[], next: Listener = {}, from = 0) {
+  const mine = ++turn;
+  listener = next;
+  player ??= new Audio();
+  const audio = player;
+  audio.onended = audio.onpause = null;
+  audio.src = SILENCE;
+  void audio.play().catch(() => undefined);
+  const finish = () => {
+    if (mine === turn) listener.onEnd?.();
   };
-  window.speechSynthesis.speak(utter);
+  const say = async (index: number, ready: Promise<string>): Promise<void> => {
+    const url = await ready;
+    if (mine !== turn) return URL.revokeObjectURL(url);
+    const after = index + 1 < lines.length ? load(lines[index + 1]) : undefined;
+    after?.catch(() => undefined);
+    audio.onpause = null;
+    audio.src = url;
+    audio.onended = () => {
+      URL.revokeObjectURL(url);
+      if (mine !== turn) return;
+      if (after) say(index + 1, after).catch(finish);
+      else finish();
+    };
+    listener.onLine?.(index);
+    await audio.play();
+    // A phone call or another app can stop the sound too, and the button should show it.
+    audio.onpause = () => {
+      if (mine === turn && !audio.ended) listener.onPause?.();
+    };
+  };
+  if (from < lines.length) say(from, load(lines[from])).catch(finish);
 }
 
 export function pauseSpeech() {
-  if (!speechSupported()) return;
-  if (native) return native.pauseSpeech();
-  window.speechSynthesis.pause();
+  player?.pause();
 }
 
 export function resumeSpeech() {
-  if (!speechSupported()) return;
-  if (native) return native.resumeSpeech();
-  window.speechSynthesis.resume();
+  void player?.play().catch(() => undefined);
 }
 
 export function stopSpeech() {
-  if (!speechSupported()) return;
-  if (native) return native.stopSpeech();
-  window.speechSynthesis.cancel();
+  turn++;
+  if (!player) return;
+  player.onended = player.onpause = null;
+  player.pause();
 }
+
+// In the Android app there is no button in sight once the app is left, so the voice waits.
+if (native) document.addEventListener("visibilitychange", () => document.hidden && pauseSpeech());

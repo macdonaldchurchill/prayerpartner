@@ -9,10 +9,6 @@ type PrayerNative = {
   askReminders(): void;
   appSettings(): void;
   testReminder(seconds: number): void;
-  speak(text: string): void;
-  pauseSpeech(): void;
-  resumeSpeech(): void;
-  stopSpeech(): void;
   saveText(name: string, text: string): void;
   sharePicture(base64: string, text: string): void;
   keepAwake(on: boolean): void;
@@ -32,7 +28,7 @@ export const APK = "https://github.com/macdonaldchurchill/prayerpartner/releases
 export type NativeStatus = { notify: boolean; exact: boolean; version: string };
 export const nativeStatus = (): NativeStatus | null => (native ? (JSON.parse(native.status()) as NativeStatus) : null);
 
-export function onNative(event: "status" | "speech-end", run: () => void) {
+export function onNative(event: "status", run: () => void) {
   window.addEventListener(`native:${event}`, run);
   return () => window.removeEventListener(`native:${event}`, run);
 }

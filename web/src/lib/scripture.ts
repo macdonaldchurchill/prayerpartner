@@ -1,4 +1,4 @@
-import type { CategoryId, SessionSlot } from "@/lib/types";
+import type { CategoryId, SessionSlot } from "./types.ts";
 
 export type Passage = {
   ref: string;
@@ -8,7 +8,7 @@ export type Passage = {
 
 type Pair = { web: Passage; brenton: Passage };
 
-const library: Record<CategoryId, Pair> = {
+export const library: Record<CategoryId, Pair> = {
   provision: {
     web: {
       ref: "Matthew 6:31–33",
@@ -107,7 +107,7 @@ const library: Record<CategoryId, Pair> = {
   },
 };
 
-const slotVerse: Record<SessionSlot, Pair> = {
+export const slotVerse: Record<SessionSlot, Pair> = {
   morning: {
     web: {
       ref: "Psalm 5:3",

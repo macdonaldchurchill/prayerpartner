@@ -44,3 +44,9 @@ People who turn on "reduce motion" on their phone get still pictures.
 ## Limits of a website
 
 Reminders only work while the app is open. The Android app in [`../mobile`](../mobile) carries these same screens and rings with the app closed. `src/lib/native.ts` is the only link between the two.
+
+## Prayers and voice
+
+- `src/lib/prayer-book.ts` holds every prayer, with the owner's rules for writing them. Each has a title and one exact Bible verse. Verses are from the World English Bible.
+- The person's own request is shown but never read aloud. The voice says "This is what I am carrying." and leaves seven quiet seconds for them.
+- `public/voice/` holds the recordings (Kokoro voice "Heart", Apache 2.0). No AI runs in the app and listening costs nothing. After changing any words, run `python3 scripts/voice.py <model folder>`; the tests fail if a recording is missing.

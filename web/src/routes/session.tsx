@@ -9,8 +9,9 @@ import { haptic } from "@/lib/haptics";
 import { native } from "@/lib/native";
 import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
-import { pauseSpeech, resumeSpeech, speak, speechSupported, stopSpeech } from "@/lib/speech";
+import { pauseSpeech, resumeSpeech, speak, stopSpeech } from "@/lib/speech";
 import { usePrayer } from "@/lib/store";
+import { readingLine } from "@/lib/voice";
 import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
 
 export const Route = createFileRoute("/session")({
@@ -82,11 +83,11 @@ function SessionScreen() {
     return () => window.clearInterval(id);
   }, [stage]);
 
-  const prayerText = useMemo(
-    () => (request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : ""),
+  const prayer = useMemo(
+    () => (request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null),
     [request, slot, today],
   );
-  const pages = useMemo(() => pagesOf(prayerText), [prayerText]);
+  const pages = useMemo(() => pagesOf(prayer?.shown ?? []), [prayer]);
   const passage = request
     ? passageFor(request.category, slot, settings.bible, today)
     : null;
@@ -106,8 +107,20 @@ function SessionScreen() {
   const stillnessDone = Boolean(activeStill) && remaining <= 0;
 
   const praise = praiseFor(slot, today);
-  const speakStage = (text: string) => {
-    if (!speechSupported()) return;
+  const speakLines = (lines: string[], from = 0, onLine?: (index: number) => void) =>
+    speak(lines, { onLine, onPause: () => setVoice("paused"), onEnd: () => setVoice("idle") }, from);
+  // The pages turn by themselves as the voice reads
+  const readPrayer = (from: number) =>
+    speakLines(prayer?.spoken ?? [], from, (line) => setPage(pages.reduce((at, p, i) => (p.first <= line ? i : at), 0)));
+  const turnTo = (next: number) => {
+    setPage(next);
+    if (voice === "playing") readPrayer(pages[next].first);
+    else if (voice === "paused") {
+      stopSpeech();
+      setVoice("idle");
+    }
+  };
+  const voiceButton = (start: () => void) => {
     if (voice === "playing") {
       pauseSpeech();
       setVoice("paused");
@@ -119,7 +132,7 @@ function SessionScreen() {
       return;
     }
     haptic("tap");
-    speak(text, () => setVoice("idle"));
+    start();
     setVoice("playing");
   };
 
@@ -145,15 +158,16 @@ function SessionScreen() {
         {stage === "prayer" && (
           <PrayerStage
             scene={SLOT_SCENE[slot]}
-            text={pages[page] ?? ""}
+            title={prayer?.title ?? ""}
+            text={pages[page]?.text ?? ""}
             page={page}
             pages={pages.length}
             voice={voice}
-            onVoice={settings.narration ? () => speakStage(prayerText) : undefined}
-            onPrev={() => setPage((n) => Math.max(0, n - 1))}
+            onVoice={settings.narration ? () => voiceButton(() => readPrayer(pages[page]?.first ?? 0)) : undefined}
+            onPrev={() => turnTo(Math.max(0, page - 1))}
             onNext={() => {
               haptic("tap");
-              if (page < pages.length - 1) setPage((n) => n + 1);
+              if (page < pages.length - 1) turnTo(page + 1);
               else {
                 stopSpeech();
                 setVoice("idle");
@@ -170,7 +184,7 @@ function SessionScreen() {
             note={passage.reflection}
             action="Continue"
             playing={voice === "playing"}
-            onPlay={settings.narration ? () => speakStage(`${passage.ref}. ${passage.text}`) : undefined}
+            onPlay={settings.narration ? () => voiceButton(() => speakLines([readingLine(passage.ref, passage.text)])) : undefined}
             onAction={() => {
               stopSpeech();
               setVoice("idle");
@@ -186,7 +200,7 @@ function SessionScreen() {
             body={praise.text}
             action="Continue"
             playing={voice === "playing"}
-            onPlay={settings.narration ? () => speakStage(`${praise.kicker}. ${praise.text}`) : undefined}
+            onPlay={settings.narration ? () => voiceButton(() => speakLines([readingLine(praise.kicker, praise.text)])) : undefined}
             onAction={() => {
               stopSpeech();
               setVoice("idle");
@@ -280,6 +294,7 @@ function StageDots({ stage }: { stage: Stage }) {
 
 function PrayerStage({
   scene,
+  title,
   text,
   page,
   pages,
@@ -289,6 +304,7 @@ function PrayerStage({
   onNext,
 }: {
   scene: SceneId;
+  title: string;
   text: string;
   page: number;
   pages: number;
@@ -300,6 +316,7 @@ function PrayerStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mt-2">
+        <p className="mb-2 text-xs font-medium text-accent">{title}</p>
         <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
       </div>
       <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />
