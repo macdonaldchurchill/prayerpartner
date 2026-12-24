@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Btn } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import { APK, native, nativeStatus, onNative } from "@/lib/native";
+import { PARTNER_URL } from "@/lib/partner";
 import { usePrayer } from "@/lib/store";
 import type { SessionSlot, Settings } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -250,7 +251,9 @@ function SettingsScreen() {
         {tab === "Privacy" && (
           <Panel>
             <p className="text-sm leading-relaxed">
-              Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere.{native ? "" : " Reminders work while the app is open."}
+              {PARTNER_URL
+                ? "Your request goes to our prayer service and Google Gemini only to write your prayers. We do not store it. Your notes and history stay on this phone. There is no account."
+                : "Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere."}{native ? "" : " Reminders work while the app is open."}
             </p>
           </Panel>
         )}

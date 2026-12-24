@@ -53,7 +53,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 val webDist = file("../web/dist")
 val packWeb by tasks.registering(Sync::class) {
     description = "Packs the built web app into the APK."
-    from(webDist) { exclude("sw.js", "manifest.webmanifest", "**/*.woff", "icon-*.png") }
+    from(webDist) { exclude("bible/**", "sw.js", "manifest.webmanifest", "**/*.woff", "icon-*.png") }
     into(layout.buildDirectory.dir("webAssets/www"))
     doFirst { require(File(webDist, "index.html").exists()) { "Build the web app first: cd web && npm ci && npm run build" } }
 }

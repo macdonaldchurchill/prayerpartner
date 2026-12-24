@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { bible, buildPrompt, makeHandler, parseRef, readRequest } from "./partner.js";
+
+const ORIGIN = "https://macdonaldchurchill.github.io";
+const slot = (n, extra = {}) => ({
+  title: `Father, My Exam ${n}`,
+  prayer: ["Lord, I am afraid of this exam.", "Your word says in John 14:27, {verse} I need that.", "Help me remember what I read.", "I leave it with You. Amen."],
+  verse: "Psalm 56:3", passage: "Isaiah 43:1-2", reflection: "He knows your name.", praise: "Thank You for being near.", ...extra,
+});
+const good = () => ({ morning: slot(1), afternoon: slot(2), night: slot(3), care: false });
+const body = (o = {}) => ({ v: 1, install: "abc-12345", date: "2026-12-24", request: "My JAMB exam on Saturday", category: "Guidance", day: 3, recent: ["Psalm 23:1"], ...o });
+const post = (b, origin = ORIGIN) => new Request("https://x/", { method: "POST", headers: { origin }, body: typeof b === "string" ? b : JSON.stringify(b) });
+
+function world(...answers) {
+  const sent = [];
+  const fetcher = async (url, init) => {
+    if (url.includes("/bible/")) return new Response(await readFile(new URL(`../../web/public/bible/${url.split("/").pop()}`, import.meta.url)));
+    sent.push({ url, init, body: JSON.parse(init.body) });
+    const a = answers[Math.min(sent.length, answers.length) - 1];
+    return typeof a === "number" ? new Response("{}", { status: a }) : Response.json({ candidates: [{ content: { parts: [{ text: typeof a === "string" ? a : JSON.stringify(a) }] } }] });
+  };
+  return { sent, handler: makeHandler({ GEMINI_API_KEY: "secret-key", HOW_TO_PRAY: "STYLE GUIDE" }, fetcher) };
+}
+
+test("writes a day from the person's own words, with real Bible text", async () => {
+  const { sent, handler } = world(good());
+  const res = await handler(post(body()));
+  const day = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(day.morning.lines[1], /“When I am afraid, I will put my trust in you\.”/);
+  assert.equal(day.night.passage.ref, "Isaiah 43:1–2");
+  assert.match(day.night.passage.text, /I have called you by your name/);
+  const said = JSON.stringify(sent[0].body);
+  for (const part of ["My JAMB exam on Saturday", "day 3", "Psalm 23:1", "STYLE GUIDE"]) assert.ok(said.includes(part), part);
+  assert.ok(!said.includes("abc-12345") && !JSON.stringify(day).includes("secret-key"));
+  assert.equal(sent[0].init.headers["x-goog-api-key"], "secret-key");
+});
+
+test("a bad answer is sent back once to be fixed", async () => {
+  const wrong = good();
+  wrong.night.verse = "Psalm 200:1";
+  const { sent, handler } = world(wrong, good());
+  assert.equal((await handler(post(body()))).status, 200);
+  assert.match(JSON.stringify(sent[1].body), /Psalm 200:1 does not exist/);
+  for (const broken of [{ prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
+    const w = world({ ...good(), morning: slot(1, broken) });
+    assert.equal((await w.handler(post(body()))).status, 502);
+    assert.equal(w.sent.length, 2);
+  }
+});
+
+test("refuses strangers, junk and too many asks, and says when it is not ready", async () => {
+  const { sent, handler } = world(good());
+  assert.equal((await handler(post(body(), "https://evil.example"))).status, 403);
+  for (const junk of ["nope", body({ request: "" }), body({ request: "x".repeat(401) }), body({ date: "today" }), "x".repeat(7000)]) assert.equal((await handler(post(junk))).status, 400);
+  assert.equal(sent.length, 0);
+  for (let i = 0; i < 12; i++) assert.equal((await handler(post(body()))).status, 200);
+  assert.equal((await handler(post(body()))).status, 429);
+  assert.equal((await makeHandler({})(post(body()))).status, 503);
+  assert.equal((await world(429).handler(post(body()))).status, 502);
+});
+
+test("references", async () => {
+  assert.equal(parseRef("1 John 1:9").label, "1 John 1:9");
+  assert.equal(parseRef("Psalms 23:1-3").label, "Psalm 23:1–3");
+  for (const no of ["John 3", "Hezekiah 1:1", "John 3:9-4", "Psalm 119:1-30", undefined]) assert.equal(parseRef(no), null);
+  assert.equal(readRequest(body({ day: -4, recent: "x" })).day, 1);
+  assert.ok(!buildPrompt(readRequest(body()), "").system.includes("HOW TO PRAY"));
+});

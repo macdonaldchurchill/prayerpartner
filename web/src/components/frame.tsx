@@ -4,6 +4,8 @@ import { BottomNav } from "@/components/nav";
 import { Splash } from "@/components/splash";
 import { Btn } from "@/components/ui";
 import { dueSlot } from "@/lib/reminders";
+import { prepare } from "@/lib/partner";
+import { localDate } from "@/lib/dates";
 import { native, syncReminders } from "@/lib/native";
 import { haptic } from "@/lib/haptics";
 import { usePrayer } from "@/lib/store";
@@ -34,6 +36,11 @@ export function Frame({ children }: { children: React.ReactNode }) {
     syncReminders(usePrayer.getState());
     return usePrayer.subscribe(syncReminders);
   }, [ready]);
+  const request = usePrayer((s) => s.request);
+  const prayedToday = usePrayer((s) => s.completions.some((c) => c.date === localDate()));
+  useEffect(() => {
+    if (ready) prepare(request, prayedToday);
+  }, [ready, request, prayedToday]);
   useEffect(() => native?.dusk(tone === "dusk"), [tone]);
 
   return (

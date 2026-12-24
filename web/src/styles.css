@@ -161,3 +161,8 @@
     transition: none;
   }
 }
+
+/* While a person's prayer is being written */
+.writing { width: 40%; animation: writing 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes writing { from { transform: translateX(-20%); } to { transform: translateX(170%); } }
+@media (prefers-reduced-motion: reduce) { .writing { width: 100%; animation: none; } }

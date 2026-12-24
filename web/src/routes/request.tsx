@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Scene } from "@/components/scene";
 import { Btn } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
+import { PARTNER_URL } from "@/lib/partner";
 import { usePrayer } from "@/lib/store";
 import { CATEGORIES, type CategoryId, type SessionSlot } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -30,17 +31,17 @@ function RequestScreen() {
   return (
     <main className="flex h-full flex-col px-5 pt-4">
       <h1 className="text-2xl font-medium">What are you praying for?</h1>
-      <p className="mt-1 text-sm text-muted">One request. Bring it every time you pray.</p>
-      <div className="mt-4 bg-cloud p-3 shadow-card ring-1 ring-line">
+      <p className="mt-1 text-sm text-muted">{PARTNER_URL ? "Google Gemini writes your prayers from your words. Leave out full names and phone numbers." : "One request. Bring it every time you pray."}</p>
+      <div className="mt-4 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
         <textarea
           value={text}
           maxLength={400}
           onChange={(e) => setText(e.target.value)}
           placeholder="Lord, please..."
-          className="h-24 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
+          className="h-24 tiny:h-14 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
         />
       </div>
-      <div className="mt-3 grid shrink-0 grid-cols-2 gap-2">
+      <div className="mt-3 tiny:mt-2 grid shrink-0 grid-cols-2 gap-2 tiny:gap-1.5">
         {CATEGORIES.map((item) => (
           <button
             key={item.id}
@@ -50,7 +51,7 @@ function RequestScreen() {
               setCategory(item.id);
             }}
             className={cn(
-              "press flex h-12 items-center px-3 text-left text-[13px] leading-tight",
+              "press flex h-12 tiny:h-10 items-center px-3 text-left text-[13px] leading-tight",
               category === item.id ? "bg-primary text-on-primary" : "bg-cloud text-ink ring-1 ring-line",
             )}
           >

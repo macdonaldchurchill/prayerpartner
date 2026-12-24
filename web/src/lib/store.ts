@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { enabledSlots, localDate } from "@/lib/dates";
 import { idbGet, idbSet } from "@/lib/local-db";
 import { flockStats, ownedIds } from "@/lib/flock";
+import { forgetPrayers } from "@/lib/partner";
 import { emptyRuntime } from "@/lib/reminders";
 import type {
   Banner,
@@ -207,6 +208,7 @@ export const usePrayer = create<Store>((set, get) => ({
 
   resetAll: () => {
     const fresh = mergeSaved(undefined);
+    void forgetPrayers();
     set({ ...fresh, ready: true, banner: null });
     schedulePersist(get());
   },

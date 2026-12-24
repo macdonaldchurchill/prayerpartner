@@ -10,6 +10,7 @@ import { native } from "@/lib/native";
 import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
 import { pauseSpeech, resumeSpeech, speak, stopSpeech } from "@/lib/speech";
+import { usePartner } from "@/lib/partner";
 import { usePrayer } from "@/lib/store";
 import { readingLine } from "@/lib/voice";
 import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
@@ -20,13 +21,18 @@ export const Route = createFileRoute("/session")({
     if (slot === "morning" || slot === "afternoon" || slot === "night") return { slot };
     return { slot: "morning" };
   },
-  component: SessionScreen,
+  component: SessionRoute,
 });
 
 type Stage = "prayer" | "scripture" | "praise" | "still" | "done";
 
-function SessionScreen() {
+/** A reminder can open the next prayer while another is still on the screen. Each one starts from its beginning. */
+function SessionRoute() {
   const { slot } = Route.useSearch();
+  return <SessionScreen key={slot} slot={slot} />;
+}
+
+function SessionScreen({ slot }: { slot: SessionSlot }) {
   const navigate = useNavigate();
   const request = usePrayer((s) => s.request);
   const settings = usePrayer((s) => s.settings);
@@ -83,12 +89,19 @@ function SessionScreen() {
     return () => window.clearInterval(id);
   }, [stage]);
 
-  const prayer = useMemo(
-    () => (request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null),
-    [request, slot, today],
-  );
+  const [partner, askAgain] = usePartner(request, slot, today);
+  const [useReady, setUseReady] = useState(false);
+  const mine = partner.state === "ready" && !useReady ? partner.prayer : null;
+  const waiting = !mine && !useReady && partner.state !== "off";
+  // `spoken` is empty for a person's own prayer: it was written for them, so there is no recording of it.
+  const prayer = useMemo(() => {
+    if (mine) return { title: mine.title, shown: mine.lines, spoken: [] as string[] };
+    return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null;
+  }, [mine, request, slot, today]);
   const pages = useMemo(() => pagesOf(prayer?.shown ?? []), [prayer]);
-  const passage = request
+  const passage = mine
+    ? mine.passage
+    : request
     ? passageFor(request.category, slot, settings.bible, today)
     : null;
 
@@ -106,7 +119,8 @@ function SessionScreen() {
     : duration;
   const stillnessDone = Boolean(activeStill) && remaining <= 0;
 
-  const praise = praiseFor(slot, today);
+  const praise = mine ? { kicker: "Thank Him", text: mine.praise } : praiseFor(slot, today);
+  const recorded = settings.narration && !mine;
   const speakLines = (lines: string[], from = 0, onLine?: (index: number) => void) =>
     speak(lines, { onLine, onPause: () => setVoice("paused"), onEnd: () => setVoice("idle") }, from);
   // The pages turn by themselves as the voice reads
@@ -155,15 +169,19 @@ function SessionScreen() {
       </header>
       <StageDots stage={stage} />
       <section className="mt-3 flex min-h-0 flex-1 flex-col">
-        {stage === "prayer" && (
+        {stage === "prayer" && waiting && (
+          <WritingStage away={partner.state === "away"} onAgain={askAgain} onReady={() => setUseReady(true)} />
+        )}
+        {stage === "prayer" && !waiting && (
           <PrayerStage
             scene={SLOT_SCENE[slot]}
             title={prayer?.title ?? ""}
+            care={mine !== null && partner.state === "ready" && partner.care && page === 0}
             text={pages[page]?.text ?? ""}
             page={page}
             pages={pages.length}
             voice={voice}
-            onVoice={settings.narration ? () => voiceButton(() => readPrayer(pages[page]?.first ?? 0)) : undefined}
+            onVoice={recorded ? () => voiceButton(() => readPrayer(pages[page]?.first ?? 0)) : undefined}
             onPrev={() => turnTo(Math.max(0, page - 1))}
             onNext={() => {
               haptic("tap");
@@ -184,7 +202,7 @@ function SessionScreen() {
             note={passage.reflection}
             action="Continue"
             playing={voice === "playing"}
-            onPlay={settings.narration ? () => voiceButton(() => speakLines([readingLine(passage.ref, passage.text)])) : undefined}
+            onPlay={recorded ? () => voiceButton(() => speakLines([readingLine(passage.ref, passage.text)])) : undefined}
             onAction={() => {
               stopSpeech();
               setVoice("idle");
@@ -200,7 +218,7 @@ function SessionScreen() {
             body={praise.text}
             action="Continue"
             playing={voice === "playing"}
-            onPlay={settings.narration ? () => voiceButton(() => speakLines([readingLine(praise.kicker, praise.text)])) : undefined}
+            onPlay={recorded ? () => voiceButton(() => speakLines([readingLine(praise.kicker, praise.text)])) : undefined}
             onAction={() => {
               stopSpeech();
               setVoice("idle");
@@ -292,8 +310,35 @@ function StageDots({ stage }: { stage: Stage }) {
   );
 }
 
+function WritingStage({ away, onAgain, onReady }: { away: boolean; onAgain: () => void; onReady: () => void }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <p className="mt-2 text-base leading-relaxed" role="status">
+        {away ? "I could not write your prayer just now." : "Your prayer is being written from your own words."}
+      </p>
+      <p className="mt-1 text-sm text-muted">{away ? "Check your internet and try again, or pray with a ready prayer for now." : "Take a slow breath. Bring it to mind."}</p>
+      <Scene id="listen" className="-mx-5 mt-3 min-h-28 flex-1" />
+      {away ? (
+        <div className="mb-3 mt-3 flex gap-2">
+          <Btn tone="ghost" className="flex-1" onClick={onReady}>
+            Ready prayer
+          </Btn>
+          <Btn className="flex-1" onClick={onAgain}>
+            Try again
+          </Btn>
+        </div>
+      ) : (
+        <div className="mb-3 mt-3 h-1 overflow-hidden bg-line">
+          <div className="writing h-full bg-primary" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PrayerStage({
   scene,
+  care,
   title,
   text,
   page,
@@ -304,6 +349,7 @@ function PrayerStage({
   onNext,
 }: {
   scene: SceneId;
+  care: boolean;
   title: string;
   text: string;
   page: number;
@@ -317,6 +363,11 @@ function PrayerStage({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mt-2">
         <p className="mb-2 text-xs font-medium text-accent">{title}</p>
+        {care ? (
+          <p className="mb-3 bg-water-soft p-3 text-sm leading-relaxed">
+            You matter. If you are in danger, or thinking of ending your life, please call your emergency number (112 in Nigeria) or go to someone you trust now.
+          </p>
+        ) : null}
         <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
       </div>
       <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />

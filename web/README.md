@@ -50,3 +50,9 @@ Reminders only work while the app is open. The Android app in [`../mobile`](../m
 - `src/lib/prayer-book.ts` holds every prayer, with the owner's rules for writing them. Each has a title and one exact Bible verse. Verses are from the World English Bible.
 - The person's own request is shown but never read aloud. The voice says "This is what I am carrying." and leaves seven quiet seconds for them.
 - `public/voice/` holds the recordings (Kokoro voice "Heart", Apache 2.0). No AI runs in the app and listening costs nothing. After changing any words, run `python3 scripts/voice.py <model folder>`; the tests fail if a recording is missing.
+
+## Personal prayers (the heart of the app)
+
+- `server/partner/` takes one person's request and has Gemini write that person's morning, afternoon and night prayers, in the owner's "How to Pray" style. The Gemini key and the style document are settings on the server, never in this public repository.
+- Gemini picks Bible references only. The words come from `public/bible/` (World English Bible), so a verse can never be made up.
+- `src/lib/partner.ts` asks for the day's prayers and keeps them on the phone. It is switched on by building with `VITE_PARTNER_URL`. Without it the app falls back to the prayer book.
