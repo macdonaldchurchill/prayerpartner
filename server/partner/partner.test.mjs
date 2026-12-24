@@ -62,6 +62,13 @@ test("refuses strangers, junk and too many asks, and says when it is not ready",
   assert.equal((await world(429).handler(post(body()))).status, 502);
 });
 
+test("the owner's daily limit stops the spending", async () => {
+  const { sent } = world(good());
+  const stopped = makeHandler({ GEMINI_API_KEY: "k" }, async () => assert.fail("Gemini must not be called"), async () => false);
+  assert.equal((await stopped(post(body()))).status, 429);
+  assert.equal(sent.length, 0);
+});
+
 test("references", async () => {
   assert.equal(parseRef("1 John 1:9").label, "1 John 1:9");
   assert.equal(parseRef("Psalms 23:1-3").label, "Psalm 23:1–3");

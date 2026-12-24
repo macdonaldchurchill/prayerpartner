@@ -191,7 +191,8 @@ export function makeLimiter(perPerson, perDay) {
 
 const ORIGINS = ["https://macdonaldchurchill.github.io", "https://appassets.androidplatform.net"];
 
-export function makeHandler(env, fetcher = fetch) {
+/** `takeTurn` counts one paid answer for the whole app today and says whether the owner's daily limit still allows it. */
+export function makeHandler(env, fetcher = fetch, takeTurn = async () => true) {
   const allow = makeLimiter(Number(env.PER_PERSON_PER_DAY) || 12, Number(env.PER_DAY) || 5000);
   return async (request) => {
     const origin = request.headers.get("origin") ?? "";
@@ -210,6 +211,7 @@ export function makeHandler(env, fetcher = fetch) {
     if (!req) return reply(400, { error: "request" });
     if (!allow([req.install])) return reply(429, { error: "limit" });
     try {
+      if (!(await takeTurn())) return reply(429, { error: "full_today" });
       return reply(200, await writeDay(req, env, fetcher));
     } catch (e) {
       // Only what kind of failure it was. Never the person's words or the prayer.
