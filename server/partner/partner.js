@@ -146,11 +146,17 @@ async function ask(env, prompt, problem, fetcher) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: prompt.system }] },
       contents: [{ role: "user", parts: [{ text: problem ? `${prompt.user}\n\nYour last answer had problems. Fix them:\n${problem}` : prompt.user }] }],
-      generationConfig: { responseFormat: { text: { mimeType: "application/json", schema } } },
+      generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema },
     }),
     signal: AbortSignal.timeout(40000),
   });
-  if (!res.ok) throw new Error(`gemini ${res.status}`);
+  if (!res.ok) {
+    // Google's own reason (a bad key, no credit, a wrong model). It never contains the person's words.
+    const e = (await res.json().catch(() => ({}))).error;
+    const reason = e?.details?.find((d) => d.reason)?.reason ?? e?.status ?? "";
+    const field = /Unknown name \S+ at '[^']*'/.exec(e?.message ?? "")?.[0] ?? "";
+    throw new Error(`gemini ${res.status} ${reason} ${field}`.trim());
+  }
   const data = await res.json();
   return JSON.parse((data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
 }
@@ -215,7 +221,7 @@ export function makeHandler(env, fetcher = fetch, takeTurn = async () => true) {
       return reply(200, await writeDay(req, env, fetcher));
     } catch (e) {
       // Only what kind of failure it was. Never the person's words or the prayer.
-      console.error("prayer failed:", /^gemini \d+$/.test(e?.message) ? e.message : String(e?.message ?? e?.name).startsWith("rejected") ? "answer rejected twice" : e?.name);
+      console.error("prayer failed:", /^gemini \d+/.test(e?.message) ? e.message : String(e?.message ?? e?.name).startsWith("rejected") ? "answer rejected twice" : e?.name);
       return reply(502, { error: "unavailable" });
     }
   };
