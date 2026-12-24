@@ -34,7 +34,6 @@ import java.io.File
 
 /** Shows the app's screens, which are packed inside the APK, and connects them to the phone. */
 class MainActivity : ComponentActivity() {
-        private set
     private lateinit var web: WebView
     private lateinit var room: FrameLayout
     private var pickFile: ValueCallback<Array<Uri>>? = null

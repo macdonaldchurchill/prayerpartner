@@ -12,7 +12,6 @@ class Bridge(private val app: MainActivity) {
     @JavascriptInterface fun appSettings() = ui(app::openAppSettings)
     @JavascriptInterface fun testReminder(seconds: Int) = Reminders(app.applicationContext).test(seconds.coerceIn(1, 60))
 
-
     @JavascriptInterface fun saveText(name: String, text: String) = ui { app.saveText(name, text) }
     @JavascriptInterface fun sharePicture(base64: String, text: String) = ui { app.sharePicture(base64, text) }
     @JavascriptInterface fun keepAwake(on: Boolean) = ui { app.keepAwake(on) }
