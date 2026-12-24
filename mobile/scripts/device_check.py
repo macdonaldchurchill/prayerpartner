@@ -92,6 +92,23 @@ def ok(name, good):
         raise SystemExit(1)
 
 
+def personal(word, secs=100):
+    """Waits for the person's own prayer. It must talk about what they asked for."""
+    end = time.time() + secs
+    while time.time() < end:
+        if find("Try again"):
+            tap("Try again")
+        elif find("being written") is None and find("Continue"):
+            break
+        time.sleep(2)
+    for _ in range(6):
+        if find(word, cls="TextView") or find(word):
+            return
+        tap("Continue")
+    shot("not-personal")
+    raise SystemExit(f"FAIL: the prayer never mentions {word}")
+
+
 def set_clock(hour, minute, second=0, days=0):
     now = dt.datetime.strptime(sh("date '+%Y-%m-%d %H:%M:%S'").strip(), "%Y-%m-%d %H:%M:%S")
     want = (now + dt.timedelta(days=days)).replace(hour=hour, minute=minute, second=second)
@@ -106,7 +123,7 @@ sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
 time.sleep(20)
 adb("install", "-r", APK)
 info = sh(f"dumpsys package {PKG}")
-ok("asks for no internet permission", "android.permission.INTERNET" not in info)
+ok("asks for internet, and nothing else that is new", "android.permission.INTERNET" in info and "ACCESS_FINE_LOCATION" not in info)
 sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
 sh(f"appops set {PKG} SCHEDULE_EXACT_ALARM allow")
 sh("cmd overlay enable com.android.internal.systemui.navbar.gestural")
@@ -122,28 +139,30 @@ tap("Done")
 tap("Remind me to pray")
 wait("What are you praying for")
 tap(None, cls="EditText")
-sh("input text 'Peace%sat%shome'")
+sh("input text 'My%sexam%son%sMonday'")
 sh("input keyevent BACK")
 time.sleep(1)
-tap("Peace and Anxiety")
+tap("Guidance and Decisions")
 shot("3-request")
 tap("Begin praying")
-wait("This is what I am carrying")
-time.sleep(1)
+personal("exam")
+ok("a prayer written from the person's own words", True)
 shot("4-prayer")
-tap("Play")
-time.sleep(4)
-ok("the recorded voice plays", bool(re.search(r"state:started", sh(f"dumpsys audio | grep -E 'AudioPlaybackConfiguration.*state:started'"))) and find("Pause") is not None)
-end = time.time() + 60
-while time.time() < end and find("Your word says") is None:
-    time.sleep(1)
-ok("the pages turn with the voice", find("Your word says") is not None)
-shot("4b-voice")
 tap("Back")
 tap("Home")
 wait("0 of 3")
 time.sleep(4)
 shot("5-home")
+
+# The day's prayers are kept on the phone
+sh("svc wifi disable; svc data disable")
+time.sleep(3)
+tap("Begin morning prayer")
+personal("exam", secs=15)
+ok("the prayer opens again with no internet", True)
+sh("svc wifi enable; svc data enable")
+time.sleep(5)
+tap("Back")
 
 tap("Settings")
 wait("Test the ring")
@@ -169,7 +188,7 @@ shot("8-morning-ring")
 
 # Tapping it opens that prayer
 tap("Time for morning prayer")
-wait("This is what I am carrying", secs=60)
+personal("exam")
 ok("a tap opens the morning prayer", True)
 time.sleep(1)
 shot("9-opened-from-ring")

@@ -86,4 +86,4 @@ jobs:
         run: |
           gh release create "$TAG" PrayerPartner.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Prayer Partner for Android 2.0.${{ github.run_number }}" \
-            --notes "Download **PrayerPartner.apk** on your Android phone and open it to install. Reminders ring even when the app is closed. Prayers stay on your phone: the app has no internet permission. Test version."
+            --notes "Download **PrayerPartner.apk** on your Android phone and open it to install. Reminders ring even when the app is closed. Your prayers are written for you from your own request by Google Gemini. Your notes and history stay on your phone. Test version."

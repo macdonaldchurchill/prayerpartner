@@ -206,7 +206,7 @@ function SettingsScreen() {
               ))}
             </div>
             <div className="mt-4 flex flex-col gap-1">
-              <Toggle label="Voice" on={settings.narration} onToggle={() => set({ narration: !settings.narration })} />
+              <Toggle label={PARTNER_URL ? "Voice in ready prayers" : "Voice"} on={settings.narration} onToggle={() => set({ narration: !settings.narration })} />
             </div>
           </Panel>
         )}

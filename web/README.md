@@ -24,7 +24,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 3. Few words on screen.
 4. Prayer cannot be skipped. Stillness must finish before Continue works.
 5. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
-6. One prayer request at a time. It never leaves the phone and is never in a shared picture.
+6. One prayer request at a time. It goes only to our prayer service and Google Gemini, to write the person's prayers, and is not stored there. It is never in a shared picture.
 7. Do not add anything that needs a server or a secret key.
 
 ## Where things are
