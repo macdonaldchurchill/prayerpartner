@@ -170,13 +170,13 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
       <StageDots stage={stage} />
       <section className="mt-3 flex min-h-0 flex-1 flex-col">
         {stage === "prayer" && waiting && (
-          <WritingStage away={partner.state === "away"} onAgain={askAgain} onReady={() => setUseReady(true)} />
+          <WritingStage away={partner.state === "away"} care={partner.state === "away" && partner.care} onAgain={askAgain} onReady={() => setUseReady(true)} />
         )}
         {stage === "prayer" && !waiting && (
           <PrayerStage
             scene={SLOT_SCENE[slot]}
             title={prayer?.title ?? ""}
-            care={mine !== null && partner.state === "ready" && partner.care}
+            care={(partner.state === "ready" || partner.state === "away") && partner.care}
             text={pages[page]?.text ?? ""}
             page={page}
             pages={pages.length}
@@ -310,12 +310,21 @@ function StageDots({ stage }: { stage: Stage }) {
   );
 }
 
-function WritingStage({ away, onAgain, onReady }: { away: boolean; onAgain: () => void; onReady: () => void }) {
+function CareNote() {
+  return (
+    <p className="mb-3 mt-1 bg-water-soft p-3 text-sm leading-relaxed">
+      You matter. If you are in danger, or thinking of ending your life, please call your emergency number (112 in Nigeria) or go to someone you trust now.
+    </p>
+  );
+}
+
+function WritingStage({ away, care, onAgain, onReady }: { away: boolean; care: boolean; onAgain: () => void; onReady: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="mt-2 text-base leading-relaxed" role="status">
         {away ? "I could not write your prayer just now." : "Your prayer is being written from your own words."}
       </p>
+      {care ? <CareNote /> : null}
       <p className="mt-1 text-sm text-muted">{away ? "Check your internet and try again, or pray with a ready prayer for now." : "Take a slow breath. Bring it to mind."}</p>
       <Scene id="listen" className="-mx-5 mt-3 min-h-28 flex-1" />
       {away ? (
@@ -363,11 +372,7 @@ function PrayerStage({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mt-2">
         <p className="mb-2 text-xs font-medium text-accent">{title}</p>
-        {care ? (
-          <p className="mb-3 bg-water-soft p-3 text-sm leading-relaxed">
-            You matter. If you are in danger, or thinking of ending your life, please call your emergency number (112 in Nigeria) or go to someone you trust now.
-          </p>
-        ) : null}
+        {care ? <CareNote /> : null}
         <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
       </div>
       <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />

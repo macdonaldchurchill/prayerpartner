@@ -188,7 +188,7 @@ export async function writeDay(req, env, fetcher) {
     try {
       answer = await ask(env, prompt, left, problem, fetcher);
     } catch (e) {
-      if (turn === turns - 1 || !(e instanceof SyntaxError)) throw e;
+      if (turn === turns - 1 || !(e instanceof SyntaxError)) throw Object.assign(e, { care });
       problem = "The answer was not valid JSON.";
       continue;
     }
@@ -215,7 +215,7 @@ export async function writeDay(req, env, fetcher) {
     problem = done.filter((d) => typeof d === "string").join("\n");
     if (SLOTS.every((s) => day[s])) return { ...day, care };
   }
-  throw new Error(`rejected ${problem}`);
+  throw Object.assign(new Error(`rejected ${problem}`), { care });
 }
 
 export function makeLimiter(perPerson, perDay) {
@@ -259,7 +259,7 @@ export function makeHandler(env, fetcher = fetch, takeTurn = async () => true) {
     } catch (e) {
       // Only what kind of failure it was. Never the person's words or the prayer.
       console.error("prayer failed:", /^gemini \d+/.test(e?.message) ? e.message : String(e?.message ?? e?.name).startsWith("rejected") ? `rejected, ${/has only \d+ words/.exec(e.message)?.[0] ?? "a rule was broken"}` : e?.name);
-      return reply(502, { error: "unavailable" });
+      return reply(502, { error: "unavailable", care: e?.care === true });
     }
   };
 }

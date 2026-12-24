@@ -54,7 +54,10 @@ async function write(key: string, request: PrayerRequest, date: string) {
     }),
     signal: AbortSignal.timeout(130000),
   });
-  if (!res.ok) throw new Error(String(res.status));
+  if (!res.ok) {
+    const failed = (await res.json().catch(() => ({}))) as { care?: boolean };
+    throw Object.assign(new Error(String(res.status)), { care: failed.care === true });
+  }
   const day = (await res.json()) as PersonalDay;
   const now = await load();
   const cutoff = shiftDate(localDate(), -1);
@@ -78,7 +81,7 @@ export function prepare(request: PrayerRequest | null, prayedToday: boolean) {
     .catch(() => undefined);
 }
 
-export type Partner = { state: "writing" | "away" | "off" } | { state: "ready"; prayer: PersonalPrayer; care: boolean };
+export type Partner = { state: "writing" | "off" } | { state: "away"; care: boolean } | { state: "ready"; prayer: PersonalPrayer; care: boolean };
 
 export function usePartner(request: PrayerRequest | null, slot: SessionSlot, date: string): [Partner, () => void] {
   const [partner, setPartner] = useState<Partner>({ state: PARTNER_URL ? "writing" : "off" });
@@ -89,7 +92,7 @@ export function usePartner(request: PrayerRequest | null, slot: SessionSlot, dat
     setPartner({ state: "writing" });
     prayersFor(request, date).then(
       (day) => here && setPartner({ state: "ready", prayer: day[slot], care: day.care }),
-      () => here && setPartner({ state: "away" }),
+      (e: { care?: boolean }) => here && setPartner({ state: "away", care: e?.care === true }),
     );
     return () => {
       here = false;

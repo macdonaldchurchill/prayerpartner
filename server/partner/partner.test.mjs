@@ -75,11 +75,10 @@ test("someone in danger never gets their hopeless words back", async () => {
   const later = sent.slice(1).map((s) => s.body.contents[0].parts[0].text).join();
   assert.ok(later.includes("I miss my wife") && !later.includes("want to die"));
   assert.deepEqual(sent[2].body.generationConfig.responseJsonSchema.required, ["morning", "care", "gently"]);
-});
-  const day = await (await handler(post(body({ request: "I am tired of everything" })))).json();
-  assert.equal(day.care, true);
-  assert.ok(!JSON.stringify(day).includes("no reason to live"));
-  assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["morning", "care"]);
+  // even if every try fails, the app is told to show the help message
+  const failed = await world(kept, { ...dark, afternoon: {} }).handler(post(body()));
+  assert.equal(failed.status, 502);
+  assert.equal((await failed.json()).care, true);
 });
 
 test("the owner's daily limit stops the spending", async () => {
