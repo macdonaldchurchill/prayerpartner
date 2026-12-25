@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.light(0, 0), SystemBarStyle.light(0, 0))
         super.onCreate(savedInstanceState)
         // Phones stay upright. Tablets may be turned, and the screens rearrange themselves.
-        if (resources.configuration.smallestScreenWidthDp >= 600) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+        if (resources.configuration.smallestScreenWidthDp >= 540) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
 
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web = WebView(this).apply {
