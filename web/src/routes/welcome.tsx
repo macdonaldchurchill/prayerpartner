@@ -6,6 +6,7 @@ import { SheepStill } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { goalPatch } from "@/lib/flock";
 import { haptic } from "@/lib/haptics";
+import { useWide } from "@/lib/layout";
 import { native } from "@/lib/native";
 import { usePrayer } from "@/lib/store";
 
@@ -20,6 +21,7 @@ const GOALS = [
 function Welcome() {
   const navigate = useNavigate();
   const patchSettings = usePrayer((s) => s.patchSettings);
+  const wide = useWide();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<"quiet" | "ordinary" | "full">("full");
 
@@ -51,21 +53,22 @@ function Welcome() {
   };
 
   return (
-    <main className="flex h-full flex-col px-5 pb-6 pt-6">
+    <main className="split flex h-full flex-col px-5 pb-6 pt-6">
+      {wide && step > 0 ? <Scene id={step === 1 ? "morning" : "listen"} className="art" /> : null}
       {step === 0 && (
         <>
-          <div className="relative -mx-5 -mt-6 min-h-0 flex-1">
-            <Scene id="splash" percent={demo} className="h-full" />
-            <div className="sky-veil absolute inset-x-0 top-0 px-6 pb-14 pt-8 text-center text-white">
+          <div className="relative -mx-5 -mt-6 min-h-0 flex-1 wide:absolute wide:inset-0 wide:m-0">
+            <Scene id="splash" percent={demo} className="art h-full" />
+            <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-14 pt-8 text-center text-white">
               <Logo className="mx-auto h-14 w-14" />
-              <h1 className="mt-4 text-balance text-[22px] font-medium leading-snug">
+              <h1 className="mt-4 text-balance text-[1.375rem] font-medium leading-snug">
                 When the clouds be full of rain, they empty themselves upon the earth.
               </h1>
               <p className="mt-2 text-sm">Ecclesiastes 11:3</p>
             </div>
           </div>
           <Btn
-            className="mt-5 h-14 w-full text-base"
+            className="mt-5 h-14 w-full text-base wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
             onClick={() => {
               haptic("tap");
               setStep(1);
@@ -83,9 +86,9 @@ function Welcome() {
               Skip
             </button>
           </div>
-          <p className="mt-6 text-center text-6xl font-medium text-water">{GOALS.find((item) => item.id === goal)?.count}</p>
+          <p className="mt-6 wide:short:mt-0 text-center text-6xl font-medium text-water">{GOALS.find((item) => item.id === goal)?.count}</p>
           <p className="mt-1 text-center text-sm text-muted">prayers a day</p>
-          <div className="mt-6 flex flex-col gap-2">
+          <div className="mt-6 wide:short:mt-3 flex flex-col gap-2">
             {GOALS.map((item) => (
               <button
                 key={item.id}
@@ -96,8 +99,8 @@ function Welcome() {
                 }}
                 className={
                   goal === item.id
-                    ? "press flex h-16 items-center justify-between bg-primary px-4 text-left text-on-primary"
-                    : "press flex h-16 items-center justify-between bg-cloud px-4 text-left ring-1 ring-line"
+                    ? "press flex h-16 wide:short:h-13 items-center justify-between bg-primary px-4 text-left text-on-primary"
+                    : "press flex h-16 wide:short:h-13 items-center justify-between bg-cloud px-4 text-left ring-1 ring-line"
                 }
               >
                 <span>
@@ -108,7 +111,7 @@ function Welcome() {
               </button>
             ))}
           </div>
-          <div className="mt-auto pt-4">
+          <div className="mt-auto pt-4 wide:mt-4">
             <Btn
               className="h-14 w-full text-base"
               onClick={() => {
@@ -134,7 +137,7 @@ function Welcome() {
             <p className="text-sm font-medium">Time to pray</p>
             <p className="mt-1 text-sm text-muted">Your sheep is waiting.</p>
           </div>
-          <div className="mx-auto min-h-0 w-64 flex-1 py-6">
+          <div className="mx-auto min-h-0 w-64 flex-1 py-6 wide:h-8 wide:flex-none wide:invisible">
             <SheepStill percent={34} />
           </div>
           <Btn className="h-14 w-full text-base" onClick={() => finish(true)}>

@@ -48,7 +48,7 @@ function SettingsScreen() {
   const current = slotFields(settings, slot);
 
   return (
-    <main className="flex h-full flex-col px-5 pt-4">
+    <main className="split flex h-full flex-col px-5 pt-4">
       <h1 className="text-xl font-medium">Settings</h1>
       <TimeRing
         slot={slot}
@@ -75,7 +75,7 @@ function SettingsScreen() {
               setTab(item.id);
             }}
             className={cn(
-              "h-10 text-[11px] font-normal leading-none",
+              "h-10 text-[0.6875rem] font-normal leading-none",
               tab === item.id ? "bg-ink text-on-ink" : "text-muted",
             )}
           >
@@ -84,9 +84,9 @@ function SettingsScreen() {
         ))}
       </div>
 
-      <section className="mt-3 flex min-h-0 flex-1 flex-col pb-3" role="tabpanel">
+      <section className="mt-3 wide:short:mt-2 flex min-h-0 flex-1 flex-col pb-3 wide:flex-none" role="tabpanel">
         {tab === "Reminders" && (
-          <div className="flex flex-col gap-3 short:gap-2">
+          <div className="flex flex-col gap-3 short:gap-2 wide:short:gap-1">
             <div className="grid grid-cols-3">
               {MODES.map((mode) => (
                 <button
@@ -360,7 +360,8 @@ function TimeRing({
   ];
 
   return (
-    <div className="short:hidden relative mx-auto mt-1 h-52 w-52 shrink-0 mid:h-40 mid:w-40">
+    <div className="art grid shrink-0 place-items-center short:hidden wide:grid wide:bg-water-soft">
+    <div className="relative mt-1 h-52 w-52 mid:h-40 mid:w-40 wide:h-80 wide:w-80">
       <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
         {arcs.map((arc, index) => (
           <circle
@@ -393,6 +394,7 @@ function TimeRing({
           style={{ clipPath: wedge(index) }}
         />
       ))}
+    </div>
     </div>
   );
 }

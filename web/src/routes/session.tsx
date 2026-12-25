@@ -6,6 +6,7 @@ import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
+import { isWide } from "@/lib/layout";
 import { native } from "@/lib/native";
 import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
@@ -98,7 +99,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     if (mine) return { title: mine.title, shown: mine.lines, spoken: [] as string[] };
     return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null;
   }, [mine, request, slot, today]);
-  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], window.innerHeight >= 740 ? 420 : 262), [prayer]);
+  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], window.innerHeight >= (isWide() ? 520 : 740) ? 420 : 262), [prayer]);
   const passage = mine
     ? mine.passage
     : request
@@ -157,7 +158,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
   };
 
   return (
-    <main className="flex h-full flex-col px-5 pt-4">
+    <main className="split flex h-full flex-col px-5 pt-4">
       <header className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs text-muted">{SLOT_LABEL[slot]}</p>
@@ -326,9 +327,9 @@ function WritingStage({ away, care, onAgain, onReady }: { away: boolean; care: b
       </p>
       {care ? <CareNote /> : null}
       <p className="mt-1 text-sm text-muted">{away ? "Check your internet and try again, or pray with a ready prayer for now." : "Take a slow breath. Bring it to mind."}</p>
-      <Scene id="listen" className="-mx-5 mt-3 min-h-28 flex-1" />
+      <Scene id="listen" className="art -mx-5 mt-3 min-h-28 flex-1" />
       {away ? (
-        <div className="mb-3 mt-3 flex gap-2">
+        <div className="foot mb-3 mt-3 flex gap-2">
           <Btn tone="ghost" className="flex-1" onClick={onReady}>
             Ready prayer
           </Btn>
@@ -375,8 +376,8 @@ function PrayerStage({
         {care ? <CareNote /> : null}
         <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
       </div>
-      <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />
-      <div className="mb-3 mt-3 flex items-center gap-2">
+      <Scene id={scene} className="art -mx-5 mt-3 min-h-28 flex-1" />
+      <div className="foot mb-3 mt-3 flex items-center gap-2">
         {onVoice ? <PlayButton playing={voice === "playing"} onClick={onVoice} /> : null}
         {page > 0 && (
           <Btn tone="ghost" className="flex-1" onClick={onPrev}>
@@ -413,10 +414,10 @@ function CopyStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="text-xs font-medium text-accent">{kicker}</p>
-      <p className="mt-3 text-[15px] leading-relaxed">{body}</p>
+      <p className="mt-3 text-[0.9375rem] leading-relaxed">{body}</p>
       {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
-      <Scene id={scene} className="-mx-5 mt-3 min-h-28 flex-1" />
-      <div className="mb-3 mt-3 flex items-center gap-2">
+      <Scene id={scene} className="art -mx-5 mt-3 min-h-28 flex-1" />
+      <div className="foot mb-3 mt-3 flex items-center gap-2">
         {onPlay ? <PlayButton playing={playing} onClick={onPlay} /> : null}
         <Btn className="flex-1" onClick={onAction}>
           {action}
@@ -469,14 +470,14 @@ function StillStage({
   const s = total % 60;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative -mx-5 min-h-0 flex-1">
+      <div className="art relative -mx-5 min-h-0 flex-1">
         <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} night={night} label="Your sheep rests while the cloud fills" />
       </div>
-      <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water">
+      <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water wide:mt-auto wide:text-7xl">
         {finished ? "Full" : `${m}:${String(s).padStart(2, "0")}`}
       </p>
       <p className="text-center text-sm text-muted">{finished ? "The cloud is ready to rain." : "Be still."}</p>
-      <div className="mb-3 mt-3 flex gap-2">
+      <div className="foot mb-3 mt-3 flex gap-2">
         {!finished && !started && (
           <Btn className="flex-1" onClick={onStart}>
             Start
@@ -512,7 +513,7 @@ function DoneStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="text-sm font-normal leading-relaxed">Your prayer is kept. The cloud is full.</p>
-      <Scene id="amen" className="-mx-5 mt-3 min-h-28 flex-1" />
+      <Scene id="amen" className="art -mx-5 mt-3 min-h-28 flex-1" />
       <label className="mt-3 block text-sm font-medium" htmlFor="note">
         A note
       </label>
@@ -524,7 +525,7 @@ function DoneStage({
         placeholder="If you wish"
         className="mt-2 h-12 w-full bg-cloud px-3 text-sm font-normal ring-1 ring-line outline-none"
       />
-      <div className="mb-3 mt-auto pt-3">
+      <div className="foot mb-3 mt-auto pt-3">
         <Btn className="w-full" onClick={onHome}>
           Let it rain
         </Btn>

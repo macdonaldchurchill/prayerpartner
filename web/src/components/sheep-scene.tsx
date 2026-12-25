@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { loadArt, SHEEP_ART } from "@/lib/art";
 import { drawCloud, drawSheep, GROUND, type Eyes } from "@/lib/sheep-art";
+import { inRem } from "@/lib/layout";
 import { drift, fireflies, layer, petals, Rain, rays, runCanvas, stars, type Place } from "@/lib/stage";
 
 /**
@@ -132,7 +133,7 @@ export function SheepScene(props: Props) {
           // Where things stand
           const footY = h - now.bottom - Math.max(14, (h - now.bottom) * 0.045);
           const still = now.mode === "still";
-          const s = Math.min((w / 400) * (still ? 0.7 : 0.97), (footY - now.top) / (still ? 560 : 425));
+          const s = Math.min((w / 400) * (still ? 0.7 : 0.97), (footY - inRem(now.top)) / (still ? 560 : 425));
           const ps = Math.max(w / 1080, footY / 1440, (h - footY) / 480);
           const p: Place = { s: ps, x: (w - 1080 * ps) / 2, y: footY - 1440 * ps };
 
@@ -157,7 +158,7 @@ export function SheepScene(props: Props) {
           const left = 200 - w / 2 / s;
           const right = 200 + w / 2 / s;
           const sky = GROUND - footY / s;
-          const cloudY = still ? Math.max(sky + now.top / s + 90, -40) : Math.max(sky + now.top / s + 24, 40);
+          const cloudY = still ? Math.max(sky + inRem(now.top) / s + 90, -40) : Math.max(sky + inRem(now.top) / s + 24, 40);
           const cloudW = Math.min(330, (right - left) * 0.8);
 
           // Shadow

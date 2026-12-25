@@ -22,7 +22,7 @@ export function StreakBadge({ percent, large = false }: { percent: number; large
       </svg>
       <span className="relative text-center leading-none">
         <span className={large ? "block text-3xl font-medium" : "block text-lg font-medium"}>{streak}</span>
-        {large ? <span className="mt-1 block text-[11px] text-muted">{streak === 1 ? "day" : "days"}</span> : null}
+        {large ? <span className="mt-1 block text-[0.6875rem] text-muted">{streak === 1 ? "day" : "days"}</span> : null}
       </span>
     </span>
   );

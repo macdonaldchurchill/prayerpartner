@@ -19,8 +19,8 @@ export function Splash() {
   if (phase === "off") return null;
   return (
     <button type="button" aria-label="Open Prayer Partner" onClick={() => setPhase("leaving")} className={cn("absolute inset-0 z-50 block", phase === "leaving" && "splash-out")}>
-      <Scene id="splash" percent={100} className="h-full" />
-      <span className="sky-veil absolute inset-x-0 top-0 block pb-16 pt-14 text-white">
+      <Scene id="splash" percent={100} className="art h-full" />
+      <span className="sky-veil words absolute inset-x-0 top-0 block pb-16 pt-14 text-white">
         <Logo className="pop mx-auto block h-20 w-20" />
         <span className="rise mt-4 block text-2xl font-medium">Prayer Partner</span>
       </span>

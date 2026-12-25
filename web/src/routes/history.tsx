@@ -34,7 +34,8 @@ function History() {
   const keptToday = SLOTS.filter((slot) => isKept(completions, selected, slot));
 
   return (
-    <main className="flex h-full flex-col px-5 pt-4">
+    <main className="flex h-full flex-col px-5 pt-4 wide:flex-row wide:items-center wide:gap-10 wide:overflow-y-auto wide:px-8 wide:py-4">
+      <div className="flex min-h-0 flex-1 flex-col wide:h-full wide:justify-center">
       <div className="flex items-center justify-between">
         <StreakBadge percent={goalPercent(completions, today, slots)} large />
         <div className="flex gap-2">
@@ -43,12 +44,12 @@ function History() {
         </div>
       </div>
       <h1 className="mt-2 text-center text-base font-medium">{title}</h1>
-      <div className="mt-2 tiny:mt-1 grid grid-cols-7 gap-1 text-center text-[11px] text-muted">
+      <div className="mt-2 tiny:mt-1 grid grid-cols-7 gap-1 text-center text-[0.6875rem] text-muted">
         {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
           <span key={`${day}${index}`}>{day}</span>
         ))}
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-1">
+      <div className="mt-1 grid max-h-[27rem] min-h-0 flex-1 auto-rows-fr grid-cols-7 gap-1">
         {cells.map((date) => {
           const inMonth = Number(date.slice(5, 7)) === month;
           const share = goalPercent(completions, date, slots);
@@ -62,7 +63,7 @@ function History() {
                 setSelected(date);
               }}
               className={cn(
-                "relative h-9 short:h-8 overflow-hidden text-xs",
+                "relative min-h-9 short:min-h-8 tiny:min-h-6 overflow-hidden text-xs",
                 inMonth ? "bg-cloud" : "text-muted opacity-50",
                 active && "ring-2 ring-ink",
               )}
@@ -73,8 +74,10 @@ function History() {
           );
         })}
       </div>
-      <div className="mt-3 tiny:mt-1 flex items-center gap-3 bg-cloud p-2 ring-1 ring-line">
-        <div className="h-20 w-20 short:h-14 short:w-14 shrink-0">
+      </div>
+      <div className="pb-3 wide:flex-1">
+      <div className="mt-3 tiny:mt-1 flex items-center gap-3 bg-cloud p-2 ring-1 ring-line wide:flex-col wide:py-6 wide:text-center">
+        <div className="h-20 w-20 short:h-14 short:w-14 shrink-0 wide:h-60 wide:w-60">
           <SheepStill percent={percent} sheep={settings.activeSheep} />
         </div>
         <div>
@@ -98,6 +101,7 @@ function History() {
           })}
         </ul>
       )}
+      </div>
     </main>
   );
 }

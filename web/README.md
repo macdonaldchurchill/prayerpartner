@@ -19,13 +19,14 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 
 ## Rules to keep
 
-1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640.
-2. Square corners (except the day streak and flock badges, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
-3. Few words on screen.
-4. Prayer cannot be skipped. Stillness must finish before Continue works.
-5. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
-6. One prayer request at a time. It goes only to our prayer service and Google Gemini, to write the person's prayers, and is not stored there. It is never in a shared picture.
-7. Do not add anything that needs a server or a secret key.
+1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640, a tablet upright (600x895) and turned (960x552), and a computer (1440x900).
+2. Fills every screen (`src/lib/layout.ts`): one column upright, picture and words side by side when wide. Sizes are in rem, never px, so everything grows together.
+3. Square corners (except the day streak and flock badges, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
+4. Few words on screen.
+5. Prayer cannot be skipped. Stillness must finish before Continue works.
+6. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
+7. One prayer request at a time. It goes only to our prayer service and Google Gemini, to write the person's prayers, and is not stored there. It is never in a shared picture.
+8. Do not add anything that needs a server or a secret key.
 
 ## Where things are
 

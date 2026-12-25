@@ -207,6 +207,18 @@ ok("rings at 13:00 after a restart, app never opened", ringing("Time for afterno
 sh("cmd statusbar expand-notifications")
 time.sleep(2)
 shot("10-after-restart")
+# On a tablet the app fills the screen, and it may be turned on its side
+sh("cmd statusbar collapse")
+sh("wm size 1200x1920; wm density 320; settings put system accelerometer_rotation 0; settings put system user_rotation 0")
+for name, turn, side in (("11-tablet", 0, lambda x: x > 0.8 * 1200), ("12-tablet-turned", 1, lambda x: x < 0.2 * 1920)):
+    sh(f"settings put system user_rotation {turn}")
+    time.sleep(3)
+    sh(f"am force-stop {PKG}; am start -n {PKG}/.MainActivity")
+    wait("0 of 3", secs=60)
+    time.sleep(5)
+    shot(name)
+    ok(f"{name}: the menu reaches the edge", side(wait("Settings")[0]))
+sh("settings put system user_rotation 0; wm size reset; wm density reset")
 crashes = adb("logcat", "-d", "-b", "crash")
 ok("no crashes", PKG not in crashes)
 print("ALL GOOD")

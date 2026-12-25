@@ -48,7 +48,7 @@ function Flock() {
           </div>
         </div>
       ) : null}
-      <div className="mt-3 grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2">
+      <div className="mt-3 grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2 wide:grid-cols-6 wide:grid-rows-2">
         {FLOCK.map((sheep) => {
           const open = owned.includes(sheep.id);
           const selected = sheep.id === active.id;
@@ -67,7 +67,7 @@ function Flock() {
               <span className="min-h-0 w-full flex-1">
                 <SheepStill sheep={sheep.id} locked={!open} />
               </span>
-              <span className={cn("mt-1 text-center text-[11px] leading-tight", !open && "text-muted")}>{open ? sheep.name : sheep.hint}</span>
+              <span className={cn("mt-1 text-center text-[0.6875rem] leading-tight", !open && "text-muted")}>{open ? sheep.name : sheep.hint}</span>
             </button>
           );
         })}

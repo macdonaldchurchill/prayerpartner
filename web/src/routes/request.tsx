@@ -29,7 +29,7 @@ function RequestScreen() {
   const ready = text.trim().length > 0 && category !== null;
 
   return (
-    <main className="flex h-full flex-col px-5 pt-4">
+    <main className="split flex h-full flex-col px-5 pt-4">
       <h1 className="text-2xl font-medium">What are you praying for?</h1>
       <p className="mt-1 text-sm text-muted">{PARTNER_URL ? "Google Gemini writes your prayers from your words. Leave out full names and phone numbers." : "One request. Bring it every time you pray."}</p>
       <div className="mt-4 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
@@ -51,7 +51,7 @@ function RequestScreen() {
               setCategory(item.id);
             }}
             className={cn(
-              "press flex h-12 tiny:h-10 items-center px-3 text-left text-[13px] leading-tight",
+              "press flex h-12 tiny:h-10 items-center px-3 text-left text-[0.8125rem] leading-tight",
               category === item.id ? "bg-primary text-on-primary" : "bg-cloud text-ink ring-1 ring-line",
             )}
           >
@@ -59,7 +59,7 @@ function RequestScreen() {
           </button>
         ))}
       </div>
-      <Scene id="listen" className="-mx-5 mt-3 min-h-0 flex-1" />
+      <Scene id="listen" className="art -mx-5 mt-3 min-h-0 flex-1" />
       <div className="mb-3 mt-3">
         <Btn
           className="w-full"

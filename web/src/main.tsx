@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { artUrls } from "./lib/art";
+import { startLayout } from "./lib/layout";
 import { native } from "./lib/native";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
@@ -14,6 +15,8 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
+
+startLayout();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -124,7 +124,12 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
 
 function painted(id: SceneId, q: Painting, f: Frame) {
   const { ctx, w, h, t } = f;
-  const p = place(w, h, ...q.view, 1.02 + 0.02 * Math.sin(t * 0.16));
+  const [cx, cy, vw, vh] = q.view;
+  const zoom = 1.02 + 0.02 * Math.sin(t * 0.16);
+  // When the box is wide and low only a strip of the painting shows. Let it be the strip with his face.
+  const strip = h / place(w, h, cx, cy, vw, vh, zoom).s;
+  const head = Math.min(...q.parts.map((x) => x.box[1])) - 30;
+  const p = place(w, h, cx, Math.min(cy, head + strip / 2), vw, vh, zoom);
   const at = (x: number, y: number): [number, number] => [p.x + x * p.s, p.y + y * p.s];
   backdrop(f, q.parts[0].art.replace(/-.*/, "") as ArtName, p, q.horizon);
   const [sx, sy] = at(q.sun[0], q.sun[1]);

@@ -22,9 +22,9 @@ function Journey() {
   ] as const;
 
   return (
-    <main className="flex h-full flex-col px-5 pb-3 pt-5">
+    <main className="split flex h-full flex-col px-5 pb-3 pt-5">
       <h1 className="text-xl font-medium">Journey</h1>
-      <Scene id="journey" className="-mx-5 mt-3 min-h-28 flex-1" />
+      <Scene id="journey" className="art -mx-5 mt-3 min-h-28 flex-1" />
       <div className="mt-3 grid grid-cols-3 gap-2">
         {totals.map(([n, name]) => (
           <div key={name} className="bg-cloud py-3 text-center ring-1 ring-line">
@@ -42,7 +42,7 @@ function Journey() {
               <div className="h-12 w-full">
                 <SheepStill percent={value} sheep={settings.activeSheep} />
               </div>
-              <span className="mt-1 text-[11px] text-muted">{shortDay(date)}</span>
+              <span className="mt-1 text-[0.6875rem] text-muted">{shortDay(date)}</span>
             </div>
           );
         })}

@@ -31,8 +31,8 @@ function Home() {
   };
 
   return (
-    <main className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1">
+    <main className="split flex h-full flex-col">
+      <div className="art relative min-h-0 flex-1">
         <SheepScene percent={percent} sheep={settings.activeSheep} night={settings.appearance === "dusk"} top={118} onTap={() => haptic("select")} />
         <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44" />
         <header className="pointer-events-none absolute inset-x-5 top-4 flex items-start justify-between">
@@ -50,7 +50,7 @@ function Home() {
           </Link>
         </header>
       </div>
-      <div className="px-5 pb-2 pt-1">
+      <div className="px-5 pb-2 pt-1 wide:px-0">
       <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${slots.length}, 1fr)` }}>
         {slots.map((slot) => {
           const has = isKept(completions, today, slot);

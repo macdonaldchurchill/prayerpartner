@@ -45,9 +45,11 @@ export function Frame({ children }: { children: React.ReactNode }) {
 
   return (
     <div data-tone={tone} className="h-dvh overflow-hidden bg-sky text-ink">
-      <div className="relative mx-auto flex h-full w-full max-w-md flex-col bg-mist">
-        <div key={path} className="screen-in min-h-0 flex-1 overflow-hidden">{ready ? children : null}</div>
-        <ReminderBanner />
+      <div className="relative flex h-full w-full flex-col bg-mist pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] wide:flex-row-reverse">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div key={path} className="screen-in min-h-0 flex-1 overflow-hidden">{ready ? children : null}</div>
+          <ReminderBanner />
+        </div>
         {!hideNav && <BottomNav />}
         {onboarded && <Splash />}
       </div>

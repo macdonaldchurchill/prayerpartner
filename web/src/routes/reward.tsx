@@ -62,8 +62,8 @@ function Reward() {
   if (gift && won.length) {
     const sheep = sheepById(won[won.length - 1]);
     return (
-      <main className="flex h-full flex-col px-5 pb-5">
-        <div className="relative -mx-5 mb-4 min-h-0 flex-1">
+      <main className="split flex h-full flex-col px-5 pb-5">
+        <div className="art relative -mx-5 mb-4 min-h-0 flex-1">
           <SheepScene percent={percent} sheep={sheep.id} night={night} top={110} onTap={() => haptic("select")} label={sheep.name} />
           <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-40 pt-8 text-center text-white">
             <p className="rise text-sm">A new sheep joins your flock</p>
@@ -89,8 +89,8 @@ function Reward() {
   }
 
   return (
-    <main className="flex h-full flex-col px-5 pb-5">
-      <div className="relative -mx-5 min-h-0 flex-1">
+    <main className="split flex h-full flex-col px-5 pb-5">
+      <div className="art relative -mx-5 min-h-0 flex-1">
         <SheepScene
           percent={percent}
           from={from}
