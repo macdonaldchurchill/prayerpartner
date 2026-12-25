@@ -69,15 +69,18 @@ export function praiseFor(slot: SessionSlot, date: string): PraiseReading {
 
 export type Page = { text: string; first: number };
 
-/** Puts paragraphs on pages that fit a small phone. `first` is the paragraph each page begins with. */
-export function pagesOf(paragraphs: string[], max = 262): Page[] {
+/**
+ * Puts as many paragraphs on each page as fit there. `first` is the paragraph a page begins with.
+ * A paragraph is only broken, between sentences, when it is too long for a page of its own.
+ */
+export function pagesOf(paragraphs: string[], fits: (text: string) => boolean = (text) => text.length <= 262): Page[] {
   const pages: Page[] = [];
   paragraphs.forEach((paragraph, first) => {
-    const parts = paragraph.length <= max ? [paragraph] : paragraph.split(/(?<=[.!?])\s+/);
+    const parts = fits(paragraph) ? [paragraph] : paragraph.split(/(?<=[.!?])\s+/);
     parts.forEach((part, i) => {
       const last = pages[pages.length - 1];
       const joined = last && `${last.text}${i ? " " : "\n\n"}${part}`;
-      if (joined && joined.length <= max) last.text = joined;
+      if (joined && fits(joined)) last.text = joined;
       else pages.push({ text: part, first });
     });
   });

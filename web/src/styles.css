@@ -169,6 +169,13 @@
 @keyframes writing { from { transform: translateX(-20%); } to { transform: translateX(170%); } }
 @media (prefers-reduced-motion: reduce) { .writing { width: 100%; animation: none; } }
 
+/* While praying, the words lead: the painting takes what they leave, and never more than this. */
+.picture {
+  flex: 999 1 0;
+  min-height: 6rem;
+  max-height: 38dvh;
+}
+
 /* Wider than tall: the picture takes one half of the screen and the words the other */
 html[data-wide] .split {
   position: relative;
@@ -180,6 +187,7 @@ html[data-wide] .art {
   position: absolute;
   inset: 0 50% 0 0;
   height: auto;
+  max-height: none;
   margin: 0;
 }
 html[data-wide] .words {

@@ -6,7 +6,9 @@ import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
-import { isWide } from "@/lib/layout";
+import { cn } from "@/lib/cn";
+import { WORDS, wordsFit } from "@/lib/fit-text";
+import { useWide } from "@/lib/layout";
 import { native } from "@/lib/native";
 import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
@@ -99,7 +101,10 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     if (mine) return { title: mine.title, shown: mine.lines, spoken: [] as string[] };
     return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null;
   }, [mine, request, slot, today]);
-  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], window.innerHeight >= (isWide() ? 520 : 740) ? 420 : 262), [prayer]);
+  const wide = useWide();
+  const care = (partner.state === "ready" || partner.state === "away") && partner.care;
+  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], wordsFit(care ? 120 : 0)), [prayer, wide, care]);
+  useEffect(() => setPage((n) => Math.min(n, Math.max(0, pages.length - 1))), [pages]);
   const passage = mine
     ? mine.passage
     : request
@@ -177,7 +182,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
           <PrayerStage
             scene={SLOT_SCENE[slot]}
             title={prayer?.title ?? ""}
-            care={(partner.state === "ready" || partner.state === "away") && partner.care}
+            care={care}
             text={pages[page]?.text ?? ""}
             page={page}
             pages={pages.length}
@@ -371,12 +376,16 @@ function PrayerStage({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mt-2">
-        <p className="mb-2 text-xs font-medium text-accent">{title}</p>
+      <div className="shrink-0 grow">
+        <p className="mb-1.5 text-xs font-medium text-accent">{title}</p>
         {care ? <CareNote /> : null}
-        <p className="whitespace-pre-line text-base leading-relaxed">{text}</p>
+        <div data-words className={cn("space-y-3", WORDS)}>
+          {text.split("\n\n").map((words, i) => (
+            <p key={i}>{words}</p>
+          ))}
+        </div>
       </div>
-      <Scene id={scene} className="art -mx-5 mt-3 min-h-28 flex-1" />
+      <Scene id={scene} className="art picture -mx-5 mt-3" />
       <div className="foot mb-3 mt-3 flex items-center gap-2">
         {onVoice ? <PlayButton playing={voice === "playing"} onClick={onVoice} /> : null}
         {page > 0 && (
@@ -413,10 +422,12 @@ function CopyStage({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <p className="text-xs font-medium text-accent">{kicker}</p>
-      <p className="mt-3 text-[0.9375rem] leading-relaxed">{body}</p>
-      {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
-      <Scene id={scene} className="art -mx-5 mt-3 min-h-28 flex-1" />
+      <div className="shrink-0 grow">
+        <p className="text-xs font-medium text-accent">{kicker}</p>
+        <p className={cn("mt-2 leading-relaxed", body.length < 230 ? "text-xl tiny:text-base" : body.length < 340 ? "text-lg tiny:text-base" : "text-base tiny:text-[0.9375rem]")}>{body}</p>
+        {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
+      </div>
+      <Scene id={scene} className="art picture -mx-5 mt-3" />
       <div className="foot mb-3 mt-3 flex items-center gap-2">
         {onPlay ? <PlayButton playing={playing} onClick={onPlay} /> : null}
         <Btn className="flex-1" onClick={onAction}>
