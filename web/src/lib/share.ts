@@ -5,7 +5,7 @@ import { layer } from "@/lib/stage";
 
 /** Makes a square picture of today's sheep. It never includes the prayer request. */
 export async function shareSheep(o: { sheep: string; percent: number; title: string }) {
-  await Promise.all([document.fonts.ready, loadArt([...SHEEP_ART, "bigcloud", "rain-sky", "rain-land", "meadow-sky", "meadow-land"])]);
+  await Promise.all([document.fonts.ready, loadArt([...SHEEP_ART, "bigcloud", "raincloud", "rain-sky", "rain-land", "meadow-sky", "meadow-land"])]);
   const c = document.createElement("canvas");
   c.width = c.height = 1080;
   const x = c.getContext("2d")!;

@@ -150,31 +150,41 @@ export function drawSheep(ctx: CanvasRenderingContext2D, pose: Pose) {
   }
 }
 
-/** wet: 0 white, 1 heavy. fill: water held inside, used while being still. */
+/** wet: 0 white, 1 a dark rain cloud. fill: 0 to 1, the rain gathering from its base upwards while someone is still. */
 export function drawCloud(
   ctx: CanvasRenderingContext2D,
   o: { x: number; y: number; width: number; wet: number; fill?: number; t?: number; alpha?: number },
 ) {
   const img = art("bigcloud");
-  if (!img) return;
+  const rain = art("raincloud");
+  if (!img || !rain) return;
   const h = (o.width * img.height) / img.width;
-  const cw = 420;
-  const ch = Math.round((cw * img.height) / img.width);
-  const { c, x } = pad("cloud", cw, ch);
-  x.drawImage(img, 0, 0, cw, ch);
-  if (o.wet > 0) {
-    x.globalCompositeOperation = "source-atop";
-    const g = x.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, `rgba(92,124,170,${0.55 * o.wet})`);
-    g.addColorStop(1, `rgba(22,48,98,${0.9 * o.wet})`);
-    x.fillStyle = g;
-    x.fillRect(0, 0, cw, ch);
-    x.globalCompositeOperation = "source-over";
-  }
-  if (o.fill) soak(x, water(img, cw, ch, ch * (1 - 0.98 * o.fill), o.t ?? 0, 4), 0, 0, cw, ch);
+  const left = o.x - o.width / 2;
+  const top = o.y - h / 2;
   ctx.save();
   ctx.globalAlpha *= o.alpha ?? 1;
-  ctx.drawImage(c, o.x - o.width / 2, o.y - h / 2, o.width, h);
+  ctx.drawImage(img, left, top, o.width, h);
+  if (o.wet > 0) {
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, o.wet);
+    ctx.drawImage(rain, left, top, o.width, h);
+    ctx.restore();
+  }
+  if (o.fill) {
+    // The same cloud in rain colours, seen through a soft edge that climbs. No waterline, so it always looks like a cloud.
+    const { c, x } = pad("cloud", img.width, img.height);
+    const n = img.height;
+    const edge = n * (1.3 - 1.7 * Math.min(1, o.fill)) + Math.sin((o.t ?? 0) * 0.8) * n * 0.015;
+    const g = x.createLinearGradient(0, edge - n * 0.3, 0, edge + n * 0.3);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(0.5, "rgba(0,0,0,0.5)");
+    g.addColorStop(1, "rgba(0,0,0,1)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, img.width, n);
+    x.globalCompositeOperation = "source-in";
+    x.drawImage(rain, 0, 0, img.width, n);
+    ctx.drawImage(c, left, top, o.width, h);
+  }
   ctx.restore();
 }
 

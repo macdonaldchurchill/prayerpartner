@@ -63,7 +63,7 @@ export function SheepScene(props: Props) {
       if (hopAt < 0 && live.current.mode !== "still") hopAt = 0;
     };
 
-    void loadArt([...SHEEP_ART, "bigcloud", "meadow-sky", "meadow-land", "rain-sky", "rain-land", ...(night ? (["night-sky", "night-land"] as const) : [])])
+    void loadArt([...SHEEP_ART, "bigcloud", "raincloud", "meadow-sky", "meadow-land", "rain-sky", "rain-land", ...(night ? (["night-sky", "night-land"] as const) : [])])
       .then(() => {
         if (gone) return;
         const run = runCanvas(el, ({ ctx, w, h, t, dt, calm }) => {
@@ -255,7 +255,7 @@ export function SheepStill({ sheep = "lamb", percent = 0, locked = false, classN
       const line = getComputedStyle(el).getPropertyValue("--color-line").trim() || "#d5e1f0";
       drawSheep(ctx, { level: percent / 100, t: 1, slosh: 5, sheep, eyes: percent >= 100 ? "happy" : "open", shadowOnly: locked ? line : undefined });
     };
-    void loadArt([...SHEEP_ART, "bigcloud"])
+    void loadArt([...SHEEP_ART, "bigcloud", "raincloud"])
       .then(() => {
         if (gone) return;
         draw();

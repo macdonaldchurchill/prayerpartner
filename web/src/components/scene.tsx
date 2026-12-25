@@ -35,9 +35,9 @@ const PAINTED: Partial<Record<SceneId, Painting>> = {
 };
 
 const NEEDS: Record<SceneId, ArtName[]> = {
-  splash: ["splash-sky", "splash-land", "shepherd", "held-wool"],
+  splash: ["splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud", "raincloud"],
   morning: ["morning"],
-  amen: ["rain-sky", "rain-land", "shepherd", "bigcloud"],
+  amen: ["rain-sky", "rain-land", "shepherd", "bigcloud", "raincloud"],
   afternoon: ["afternoon", "afternoon-fig"],
   night: ["night", "night-fig"],
   scripture: ["scripture", "scripture-fig"],

@@ -473,10 +473,14 @@ function StillStage({
       <div className="art relative -mx-5 min-h-0 flex-1">
         <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} night={night} label="Your sheep rests while the cloud fills" />
       </div>
-      <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water wide:mt-auto wide:text-7xl">
-        {finished ? "Full" : `${m}:${String(s).padStart(2, "0")}`}
-      </p>
-      <p className="text-center text-sm text-muted">{finished ? "The cloud is ready to rain." : "Be still."}</p>
+      {finished ? null : (
+        <>
+          <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water wide:mt-auto wide:text-7xl">
+            {`${m}:${String(s).padStart(2, "0")}`}
+          </p>
+          <p className="text-center text-sm text-muted">Be still.</p>
+        </>
+      )}
       <div className="foot mb-3 mt-3 flex gap-2">
         {!finished && !started && (
           <Btn className="flex-1" onClick={onStart}>
