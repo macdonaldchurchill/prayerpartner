@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { art, loadArt, SHEEP_ART, type ArtName } from "@/lib/art";
-import { drawCloud, drawSheep, GROUND, soak, water } from "@/lib/sheep-art";
+import { CLOUD_TALL, drawCloud, drawSheep, GROUND, soak, water } from "@/lib/sheep-art";
 import { drift, fireflies, layer, petals, place, Rain, rays, runCanvas, stars, type Frame, type Place } from "@/lib/stage";
 import type { SessionSlot } from "@/lib/types";
 
@@ -35,9 +35,9 @@ const PAINTED: Partial<Record<SceneId, Painting>> = {
 };
 
 const NEEDS: Record<SceneId, ArtName[]> = {
-  splash: ["splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud", "raincloud"],
+  splash: ["splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud"],
   morning: ["morning"],
-  amen: ["rain-sky", "rain-land", "shepherd", "bigcloud", "raincloud"],
+  amen: ["rain-sky", "rain-land", "shepherd", "bigcloud"],
   afternoon: ["afternoon", "afternoon-fig"],
   night: ["night", "night-fig"],
   scripture: ["scripture", "scripture-fig"],
@@ -233,7 +233,7 @@ function hopper(f: Frame, p: Place, x: number, y: number, size: number, phase: n
   ctx.restore();
 }
 
-function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number }) {
+function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number }, clear: number) {
   const { ctx, w, h, t, dt, calm } = f;
   const slow = 1.03 + 0.03 * Math.sin(t * 0.16);
   if (id === "morning") {
@@ -253,11 +253,33 @@ function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number
   // Splash and Amen are built from the first shepherd picture
   const full = id === "splash";
   const p = full ? place(w, h, 540, 960, 1080, 1920, 1.02) : place(w, h, 520, 960, 860, 1160, slow);
-  layer(ctx, full ? "splash-sky" : "rain-sky", p, 1, drift(t, p), 1.07);
+  const cloudW = Math.min(w * 0.84, 900 * p.s);
+  const cloudH = cloudW * CLOUD_TALL;
+  let cloudY = p.y + 520 * p.s;
+  if (full) {
+    // From the top: the words, the cloud, his head. The land moves down to make the room and the sky stretches after it.
+    const under = clear + 10;
+    const spare = h - under - (MAN.h + 40) * p.s;
+    const down = Math.max(0, under + Math.max(6, Math.min(cloudH * 0.72, spare)) - (p.y + MAN.y * p.s));
+    const tall = 1920 * p.s * 1.07;
+    const sky = art("splash-sky");
+    if (sky) ctx.drawImage(sky, p.x - 0.035 * 1080 * p.s + drift(t, p), p.y - 0.035 * 1920 * p.s, 1080 * p.s * 1.07, tall + down);
+    p.y += down;
+    cloudY = Math.max(under + cloudH / 2, p.y + MAN.y * p.s - cloudH * 0.22);
+  } else layer(ctx, "rain-sky", p, 1, drift(t, p), 1.07);
   if (full) rays(ctx, p.x + 690 * p.s, p.y + 1000 * p.s, 900 * p.s, t, 0.13);
   else {
-    drawCloud(ctx, { x: p.x + 540 * p.s + Math.sin(t * 0.5) * 8, y: p.y + 520 * p.s, width: 900 * p.s, wet: 0.75 });
-    if (!calm) rain.fall(16, dt, () => ({ x: p.x + (180 + Math.random() * 720) * p.s, y: p.y + 690 * p.s, floor: p.y + (1420 + Math.random() * 160) * p.s }), 0.8);
+    drawCloud(ctx, { x: p.x + 540 * p.s + Math.sin(t * 0.5) * 8, y: cloudY, width: 900 * p.s });
+    if (!calm) rain.fall(75, dt, () => ({ x: p.x + (180 + Math.random() * 720) * p.s, y: p.y + 690 * p.s, floor: p.y + (1420 + Math.random() * 160) * p.s }), 0.8);
+  }
+  if (full) {
+    // When the held sheep is full the cloud comes, white, behind his head, and the rain with it
+    wet.v += ((level > 0.97 ? 1 : 0) - wet.v) * Math.min(1, dt * 1.6);
+    if (wet.v > 0.02) {
+      ctx.fillStyle = `rgba(16,84,150,${0.22 * wet.v})`;
+      ctx.fillRect(0, 0, w, h);
+      drawCloud(ctx, { x: w / 2 + (1 - wet.v) * -w + Math.sin(t * 0.5) * 6, y: cloudY, width: cloudW });
+    }
   }
   layer(ctx, full ? "splash-land" : "rain-land", p);
   shepherd(f, p, full ? level : 0);
@@ -267,19 +289,14 @@ function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number
     return;
   }
   petals(ctx, w, h, t, 9);
-  // When the held sheep is full the rain comes
-  wet.v += ((level > 0.97 ? 1 : 0) - wet.v) * Math.min(1, dt * 1.6);
-  if (wet.v > 0.02) {
-    ctx.fillStyle = `rgba(20,52,110,${0.3 * wet.v})`;
-    ctx.fillRect(0, 0, w, h);
-    drawCloud(ctx, { x: w / 2 + (1 - wet.v) * -w, y: p.y + 500 * p.s, width: w * 0.95, wet: 0.7 });
-    if (!calm) rain.fall(110 * wet.v, dt, () => ({ x: Math.random() * w, y: -20, floor: h * (0.72 + Math.random() * 0.26) }));
-  }
+  if (wet.v > 0.5 && !calm)
+    rain.fall(110 * wet.v, dt, () => ({ x: w / 2 + (Math.random() - 0.5) * cloudW * 0.94, y: cloudY + cloudH * 0.42, floor: h * (0.76 + Math.random() * 0.22) }));
   rain.draw(ctx, dt);
   rain.drawBits(ctx, dt);
 }
 
-export function Scene({ id, percent = 0, className }: { id: SceneId; percent?: number; className?: string }) {
+/** `under`: the last line of words lying on the picture. The splash keeps the cloud and his head below it. */
+export function Scene({ id, percent = 0, className, under }: { id: SceneId; percent?: number; className?: string; under?: RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const goal = useRef(percent);
   goal.current = percent;
@@ -297,7 +314,11 @@ export function Scene({ id, percent = 0, className }: { id: SceneId; percent?: n
         if (gone) return;
         const run = runCanvas(el, (f) => {
           level = f.calm ? goal.current / 100 : level + (goal.current / 100 - level) * Math.min(1, f.dt * 1.9);
-          draw(id, f, rain, level, wet);
+          const words = under?.current?.getBoundingClientRect();
+          const box = words && el.getBoundingClientRect();
+          // Words beside the picture, on a wide screen, need no room above him
+          const clear = words && box && words.left < box.right ? words.bottom - box.top : 0;
+          draw(id, f, rain, level, wet, clear);
         });
         stop = run.stop;
         again.current = run.redraw;

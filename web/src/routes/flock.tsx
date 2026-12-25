@@ -22,7 +22,7 @@ function Flock() {
   return (
     <main className="flex h-full flex-col px-5 pb-3 pt-4">
       <header className="flex items-center gap-3">
-        <div className="h-20 w-20 shrink-0 bg-water-soft p-1.5">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full bg-water-soft p-3">
           <SheepStill sheep={active.id} />
         </div>
         <div className="min-w-0 flex-1">

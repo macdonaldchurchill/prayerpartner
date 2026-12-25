@@ -150,43 +150,22 @@ export function drawSheep(ctx: CanvasRenderingContext2D, pose: Pose) {
   }
 }
 
-/** wet: 0 white, 1 a dark rain cloud. fill: 0 to 1, the rain gathering from its base upwards while someone is still. */
-export function drawCloud(
-  ctx: CanvasRenderingContext2D,
-  o: { x: number; y: number; width: number; wet: number; fill?: number; t?: number; alpha?: number },
-) {
+/** The big cloud. The owner wants it white at all times, rain or not. `night` only cools it a little so it sits in a dark sky. */
+export function drawCloud(ctx: CanvasRenderingContext2D, o: { x: number; y: number; width: number; night?: boolean }) {
   const img = art("bigcloud");
-  const rain = art("raincloud");
-  if (!img || !rain) return;
+  if (!img) return;
   const h = (o.width * img.height) / img.width;
-  const left = o.x - o.width / 2;
-  const top = o.y - h / 2;
+  const at = [o.x - o.width / 2, o.y - h / 2, o.width, h] as const;
+  ctx.drawImage(img, ...at);
+  const cool = o.night ? art("raincloud") : undefined;
+  if (!cool) return;
   ctx.save();
-  ctx.globalAlpha *= o.alpha ?? 1;
-  ctx.drawImage(img, left, top, o.width, h);
-  if (o.wet > 0) {
-    ctx.save();
-    ctx.globalAlpha *= Math.min(1, o.wet);
-    ctx.drawImage(rain, left, top, o.width, h);
-    ctx.restore();
-  }
-  if (o.fill) {
-    // The same cloud in rain colours, seen through a soft edge that climbs. No waterline, so it always looks like a cloud.
-    const { c, x } = pad("cloud", img.width, img.height);
-    const n = img.height;
-    const edge = n * (1.3 - 1.7 * Math.min(1, o.fill)) + Math.sin((o.t ?? 0) * 0.8) * n * 0.015;
-    const g = x.createLinearGradient(0, edge - n * 0.3, 0, edge + n * 0.3);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(0.5, "rgba(0,0,0,0.5)");
-    g.addColorStop(1, "rgba(0,0,0,1)");
-    x.fillStyle = g;
-    x.fillRect(0, 0, img.width, n);
-    x.globalCompositeOperation = "source-in";
-    x.drawImage(rain, 0, 0, img.width, n);
-    ctx.drawImage(c, left, top, o.width, h);
-  }
+  ctx.globalAlpha *= 0.22;
+  ctx.drawImage(cool, ...at);
   ctx.restore();
 }
+/** Height of the cloud for a width of 1. */
+export const CLOUD_TALL = 0.49;
 
 /** What makes each sheep in the flock itself. Drawn in the head's own space. */
 function accessory(ctx: CanvasRenderingContext2D, id: string, t: number) {

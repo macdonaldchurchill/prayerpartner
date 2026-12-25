@@ -18,7 +18,7 @@ export async function shareSheep(o: { sheep: string; percent: number; title: str
   x.scale(1.75, 1.75);
   x.translate(-200, -GROUND);
   if (full) {
-    drawCloud(x, { x: 190, y: 30, width: 330, wet: 0.8 });
+    drawCloud(x, { x: 190, y: 30, width: 330 });
     x.strokeStyle = WATER.drop;
     x.lineWidth = 2.6;
     x.lineCap = "round";

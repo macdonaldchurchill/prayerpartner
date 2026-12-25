@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
@@ -22,6 +22,7 @@ function Welcome() {
   const navigate = useNavigate();
   const patchSettings = usePrayer((s) => s.patchSettings);
   const wide = useWide();
+  const verse = useRef<HTMLParagraphElement>(null);
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<"quiet" | "ordinary" | "full">("full");
 
@@ -58,13 +59,13 @@ function Welcome() {
       {step === 0 && (
         <>
           <div className="relative -mx-5 -mt-6 min-h-0 flex-1 wide:absolute wide:inset-0 wide:m-0">
-            <Scene id="splash" percent={demo} className="art h-full" />
-            <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-14 pt-8 text-center text-white">
-              <Logo className="mx-auto h-14 w-14" />
-              <h1 className="mt-4 text-balance text-[1.375rem] font-medium leading-snug">
+            <Scene id="splash" percent={demo} under={verse} className="art h-full" />
+            <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-8 pt-6 tiny:pt-4 text-center text-white">
+              <Logo className="mx-auto h-14 w-14 tiny:h-10 tiny:w-10" />
+              <h1 className="mt-3 tiny:mt-2 text-balance text-[1.375rem] tiny:text-lg font-medium leading-snug">
                 When the clouds be full of rain, they empty themselves upon the earth.
               </h1>
-              <p className="mt-2 text-sm">Ecclesiastes 11:3</p>
+              <p ref={verse} className="mt-1 text-sm">Ecclesiastes 11:3</p>
             </div>
           </div>
           <Btn

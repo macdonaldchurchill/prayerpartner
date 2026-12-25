@@ -8,7 +8,7 @@ import { drift, fireflies, layer, petals, Rain, rays, runCanvas, stars, type Pla
 /**
  * home:  the sheep stands with today's water in it. At 100 it rains and the sheep hops.
  * pour:  a cloud arrives and rains into the sheep, from `from` up to `percent`.
- * still: the sheep rests while the cloud above slowly fills. `cloud` is 0 to 1.
+ * still: the sheep rests while the cloud above slowly grows. `cloud` is 0 to 1.
  * The scene fills its box. `top` and `bottom` are pixels covered by words or buttons.
  */
 type Props = {
@@ -178,10 +178,11 @@ export function SheepScene(props: Props) {
           rain.draw(ctx, dt, 1, (d) => {
             if (d.into) slosh = Math.min(8, slosh + 0.2);
           });
-          if (still) drawCloud(ctx, { x: 200 + Math.sin(t * 0.35) * 7, y: cloudY, width: cloudW * (0.98 + now.cloud * 0.14), wet: night ? 0.35 : 0, fill: now.cloud, t });
+          // While someone is still, the cloud gathers: it starts small and grows
+          if (still) drawCloud(ctx, { x: 200 + Math.sin(t * 0.35) * 7, y: cloudY, width: cloudW * (0.5 + 0.62 * Math.sqrt(now.cloud)) * (1 + 0.012 * Math.sin(t * 0.9)), night });
           else if (now.mode === "pour" || wet > 0.01) {
             const arrive = calm ? 1 : ease(now.mode === "pour" ? t / 0.9 : wet);
-            drawCloud(ctx, { x: 190 + (1 - arrive) * -420 + Math.sin(t * 0.5) * 7, y: cloudY, width: cloudW, wet: (night ? 0.45 : 0.2) + wet * (night ? 0.4 : 0.6) });
+            drawCloud(ctx, { x: 190 + (1 - arrive) * -420 + Math.sin(t * 0.5) * 7, y: cloudY, width: cloudW, night });
           }
 
           let eyes: Eyes = "open";

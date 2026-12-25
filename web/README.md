@@ -21,7 +21,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 
 1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640, a tablet upright (600x895) and turned (960x552), and a computer (1440x900).
 2. Fills every screen (`src/lib/layout.ts`): one column upright, picture and words side by side when wide. Sizes are in rem, never px, so everything grows together.
-3. Square corners (except the day streak and flock badges, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
+3. Square corners (except the day streak and flock badges and the sheep at the top of the flock page, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow. The big cloud is white at all times, even when it rains, and never flat grey.
 4. While praying, the words get half of the page and the painting what is left. `src/lib/fit-text.ts` measures the words so each page holds as much as it can.
 5. Few words on screen.
 6. Prayer cannot be skipped. Meditation (3 minutes) must finish before Continue works.

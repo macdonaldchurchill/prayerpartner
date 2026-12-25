@@ -14,6 +14,7 @@ import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
 import { passageFor } from "@/lib/scripture";
 import { pauseSpeech, resumeSpeech, speak, stopSpeech } from "@/lib/speech";
 import { usePartner } from "@/lib/partner";
+import { rainSound } from "@/lib/sound";
 import { usePrayer } from "@/lib/store";
 import { readingLine } from "@/lib/voice";
 import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
@@ -522,11 +523,13 @@ function DoneStage({
   onNote: (value: string) => void;
   onHome: () => void;
 }) {
+  // The steps are finished, so it rains. Nobody has to ask for it.
+  useEffect(() => rainSound(7), []);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="text-sm font-normal leading-relaxed">Your prayer is kept. The cloud is full.</p>
       <Scene id="amen" className="art -mx-5 mt-3 min-h-28 flex-1" />
-      <label className="mt-3 block text-sm font-medium" htmlFor="note">
+      <label className="mt-3 block text-center text-sm font-medium" htmlFor="note">
         A note
       </label>
       <input
@@ -535,11 +538,11 @@ function DoneStage({
         maxLength={120}
         onChange={(e) => onNote(e.target.value)}
         placeholder="If you wish"
-        className="mt-2 h-12 w-full bg-cloud px-3 text-sm font-normal ring-1 ring-line outline-none"
+        className="mt-2 h-12 w-full bg-cloud px-3 text-center text-sm font-normal ring-1 ring-line outline-none"
       />
       <div className="foot mb-3 mt-auto pt-3">
         <Btn className="w-full" onClick={onHome}>
-          Let it rain
+          Done
         </Btn>
       </div>
     </div>
