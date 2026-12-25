@@ -28,11 +28,23 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The owner's private key, for every public release. It is never in this repository: on GitHub it comes
+        // from two secrets (see README.md), on a computer from these two environment variables.
+        System.getenv("PRAYER_KEYSTORE")?.takeIf { it.isNotBlank() && file(it).exists() }?.let { path ->
+            create("owner") {
+                storeFile = file(path)
+                storePassword = System.getenv("PRAYER_KEYSTORE_PASSWORD")
+                keyAlias = "prayerpartner"
+                keyPassword = System.getenv("PRAYER_KEYSTORE_PASSWORD")
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("owner") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

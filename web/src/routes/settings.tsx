@@ -8,6 +8,8 @@ import { usePrayer } from "@/lib/store";
 import type { SessionSlot, Settings } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
+const PRIVACY = "https://macdonaldchurchill.github.io/prayerpartner/privacy.html";
+
 const TABS = [
   { id: "Reminders", label: "Times" },
   { id: "Prayer", label: "Prayer" },
@@ -255,6 +257,10 @@ function SettingsScreen() {
                 ? "Your request goes to our prayer service and Google Gemini only to write your prayers. We do not store it. Your notes and history stay on this phone. There is no account."
                 : "Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere."}{native ? "" : " Reminders work while the app is open."}
             </p>
+            <p className="mt-3 text-sm leading-relaxed">For people aged 18 and over. Prayers are written by AI, so read them with your Bible.</p>
+            <a href={PRIVACY} target="_blank" rel="noreferrer" className="press mt-4 flex h-11 items-center justify-center bg-water-soft text-sm text-water">
+              Privacy policy
+            </a>
           </Panel>
         )}
 

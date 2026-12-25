@@ -29,7 +29,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build the screens
         run: cd web && npm ci && npm test && node --test ../server/partner/partner.test.mjs && npm run build
+      - name: Bring in the owner's signing key, if it has been added
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/owner.p12"
+            echo "PRAYER_KEYSTORE=$RUNNER_TEMP/owner.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Signed with the public test key. Do not send this build to a store."
+          fi
       - name: Test and build the app
+        env:
+          PRAYER_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: cd mobile && ../gradlew --stacktrace testDebugUnitTest lintRelease assembleRelease
       - run: cp mobile/build/outputs/apk/release/*.apk PrayerPartner.apk
       - uses: actions/upload-artifact@v4
