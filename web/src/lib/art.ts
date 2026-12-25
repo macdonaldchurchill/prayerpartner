@@ -1,6 +1,6 @@
 /** The painted pictures. Every scene in the app is built from these layers. */
 const NAMES = [
-  "sheep-open", "sheep-happy", "sheep-sleep", "sheep-water", "meadow-sky", "meadow-land", "night-sky", "night-land",
+  "sheep-open", "sheep-happy", "sheep-sleep", "sheep-water", "sheep-rest", "sheep-rest-water", "meadow-sky", "meadow-land", "night-sky", "night-land",
   "rain-sky", "rain-land", "splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud",
   "raincloud", "morning",
   "afternoon", "afternoon-fig", "night", "night-fig", "scripture", "scripture-fig", "praise", "praise-fig", "listen", "listen-fig",

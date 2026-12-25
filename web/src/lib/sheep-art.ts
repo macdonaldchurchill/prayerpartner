@@ -21,6 +21,8 @@ export type Pose = {
   /** leans the top of the sheep sideways, feet stay */
   sway?: number;
   eyes?: Eyes;
+  /** lying down with its legs folded and its eyes closed */
+  rest?: boolean;
   sheep?: string;
   shadowOnly?: string;
   /** 0 to 1, moonlight */
@@ -31,6 +33,7 @@ const SIZE = 350;
 const TOP = 0.03; // top of the wool in the picture
 const FEET = 0.985;
 const LEGS = 0.83;
+const REST = 0.2083;
 
 type Pad = { c: HTMLCanvasElement; x: CanvasRenderingContext2D };
 const pads: Record<string, Pad> = {};
@@ -99,9 +102,10 @@ export function soak(x: CanvasRenderingContext2D, wet: HTMLCanvasElement, dx: nu
 }
 
 export function drawSheep(ctx: CanvasRenderingContext2D, pose: Pose) {
-  const { level, t = 0, slosh = 3, squash = 0, lift = 0, tuck = 0, sway = 0, eyes = "open" } = pose;
-  const face = art(eyes === "happy" ? "sheep-happy" : eyes === "open" ? "sheep-open" : "sheep-sleep");
-  const mask = art("sheep-water");
+  const { level, t = 0, slosh = 3, squash = 0, lift = 0, tuck = 0, sway = 0, eyes = "open", rest = false } = pose;
+  const face = art(rest ? "sheep-rest" : eyes === "happy" ? "sheep-happy" : eyes === "open" ? "sheep-open" : "sheep-sleep");
+  const mask = art(rest ? "sheep-rest-water" : "sheep-water");
+  const down = rest ? REST : 0; // the head is this much lower, as a share of the picture
   if (!face || !mask) return;
   const k = Math.hypot(ctx.getTransform().a, ctx.getTransform().b);
   const n = Math.max(96, Math.min(720, Math.round((SIZE * k) / 40) * 40));
@@ -116,11 +120,11 @@ export function drawSheep(ctx: CanvasRenderingContext2D, pose: Pose) {
     x.fillRect(0, 0, n, n + extra);
   } else {
     if (level > 0.004) {
-      const surface = n * (FEET + 0.01 - (FEET + 0.03 - TOP) * Math.min(1, level));
+      const surface = n * (FEET + 0.01 - (FEET + 0.03 - TOP - down) * Math.min(1, level));
       soak(x, water(mask, n, n, surface, t, (slosh / SIZE) * n), 0, 0, n, n);
     }
     x.save();
-    x.translate(n * 0.727, n * 0.288);
+    x.translate(n * 0.727, n * (0.288 + down));
     x.rotate(-0.05);
     x.scale(n / 270, n / 270);
     x.lineCap = "round";

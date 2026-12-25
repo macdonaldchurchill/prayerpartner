@@ -8,7 +8,7 @@ import { drift, fireflies, layer, petals, Rain, rays, runCanvas, stars, type Pla
 /**
  * home:  the sheep stands with today's water in it. At 100 it rains and the sheep hops.
  * pour:  a cloud arrives and rains into the sheep, from `from` up to `percent`.
- * still: the sheep rests while the cloud above slowly grows. `cloud` is 0 to 1.
+ * still: the sheep lies down and rests while the cloud above slowly grows. `cloud` is 0 to 1.
  * The scene fills its box. `top` and `bottom` are pixels covered by words or buttons.
  */
 type Props = {
@@ -63,7 +63,7 @@ export function SheepScene(props: Props) {
       if (hopAt < 0 && live.current.mode !== "still") hopAt = 0;
     };
 
-    void loadArt([...SHEEP_ART, "bigcloud", "raincloud", "meadow-sky", "meadow-land", "rain-sky", "rain-land", ...(night ? (["night-sky", "night-land"] as const) : [])])
+    void loadArt([...SHEEP_ART, "sheep-rest", "sheep-rest-water", "bigcloud", "raincloud", "meadow-sky", "meadow-land", "rain-sky", "rain-land", ...(night ? (["night-sky", "night-land"] as const) : [])])
       .then(() => {
         if (gone) return;
         const run = runCanvas(el, ({ ctx, w, h, t, dt, calm }) => {
@@ -198,6 +198,7 @@ export function SheepScene(props: Props) {
             tuck,
             sway: still ? Math.sin(t * 0.55) * 3 : Math.sin(t * 0.9) * 4 + (full ? Math.sin(t * 5) * 6 : 0),
             eyes,
+            rest: still,
             sheep: now.sheep,
             night: night ? 1 : 0,
           });
