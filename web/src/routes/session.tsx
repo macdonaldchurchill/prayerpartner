@@ -49,7 +49,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
       still &&
       still.slot === slot &&
       still.date === today &&
-      (still.running || still.remainingMs < settings.stillnessMin * 60 * 1000)
+      (still.running || still.remainingMs < settings.meditationMin * 60 * 1000)
     ) {
       return "still";
     }
@@ -111,7 +111,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     setVoice("idle");
   }, [stage]);
 
-  const duration = settings.stillnessMin * 60 * 1000;
+  const duration = settings.meditationMin * 60 * 1000;
   const activeStill = still && still.slot === slot && still.date === today ? still : null;
   const remaining = activeStill
     ? activeStill.running && activeStill.endsAt
@@ -295,7 +295,7 @@ function stageTitle(stage: Stage) {
   if (stage === "prayer") return "Prayer";
   if (stage === "scripture") return "Scripture";
   if (stage === "praise") return "Praise";
-  if (stage === "still") return "Stillness";
+  if (stage === "still") return "Meditation";
   return "Amen";
 }
 
@@ -474,12 +474,9 @@ function StillStage({
         <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} night={night} label="Your sheep rests while the cloud fills" />
       </div>
       {finished ? null : (
-        <>
-          <p className="mt-2 text-center text-4xl font-medium tabular-nums text-water wide:mt-auto wide:text-7xl">
-            {`${m}:${String(s).padStart(2, "0")}`}
-          </p>
-          <p className="text-center text-sm text-muted">Be still.</p>
-        </>
+        <p className="mt-3 text-center text-5xl font-medium leading-none tabular-nums text-water wide:mt-auto wide:text-7xl">
+          {`${m}:${String(s).padStart(2, "0")}`}
+        </p>
       )}
       <div className="foot mb-3 mt-3 flex gap-2">
         {!finished && !started && (

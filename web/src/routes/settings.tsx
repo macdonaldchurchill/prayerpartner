@@ -191,15 +191,15 @@ function SettingsScreen() {
 
         {tab === "Prayer" && (
           <Panel>
-            <p className="text-sm font-medium">Stillness</p>
-            <p className="mt-1 text-3xl font-medium">{settings.stillnessMin} minutes</p>
+            <p className="text-sm font-medium">Meditation</p>
+            <p className="mt-1 text-3xl font-medium">{settings.meditationMin} minutes</p>
             <div className="mt-3 grid grid-cols-3">
               {([3, 5, 10] as const).map((mins) => (
                 <button
                   key={mins}
                   type="button"
-                  onClick={() => set({ stillnessMin: mins })}
-                  className={cn("h-10 text-xs", settings.stillnessMin === mins ? "bg-primary text-on-primary" : "text-muted")}
+                  onClick={() => set({ meditationMin: mins })}
+                  className={cn("h-10 text-xs", settings.meditationMin === mins ? "bg-primary text-on-primary" : "text-muted")}
                 >
                   {mins} min
                 </button>

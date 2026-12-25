@@ -65,12 +65,15 @@ function mergeSaved(saved: Partial<Snapshot> | undefined): Snapshot {
   };
   // Sheep earned before this list existed are worked out once from the saved prayers.
   settings.earned = ownedIds(flockStats(saved?.completions ?? [], enabledSlots(settings)), settings.earned);
+  // Older versions kept a longer "stillnessMin". It is left behind, so everyone starts from the shorter meditation.
+  delete (settings as { stillnessMin?: number }).stillnessMin;
+  const still = saved?.still && saved.still.remainingMs <= settings.meditationMin * 60000 ? saved.still : null;
   return {
     request: saved?.request ?? null,
     completions: saved?.completions ?? [],
     settings,
     runtime: saved?.runtime?.date === date ? saved.runtime : emptyRuntime(date),
-    still: saved?.still ?? null,
+    still,
   };
 }
 

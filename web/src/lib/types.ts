@@ -42,7 +42,7 @@ export type Settings = {
   intervalMin: 15 | 30 | 60;
   sound: boolean;
   vibrate: boolean;
-  stillnessMin: 3 | 5 | 10;
+  meditationMin: 3 | 5 | 10;
   bible: "web" | "brenton";
   haptics: boolean;
   narration: boolean;
@@ -102,7 +102,7 @@ export const defaultSettings: Settings = {
   intervalMin: 30,
   sound: true,
   vibrate: true,
-  stillnessMin: 5,
+  meditationMin: 3,
   bible: "web",
   haptics: true,
   narration: true,
