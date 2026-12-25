@@ -36,7 +36,7 @@ function Home() {
         <SheepScene percent={percent} sheep={settings.activeSheep} night={settings.appearance === "dusk"} top={118} onTap={() => haptic("select")} />
         <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44" />
         <header className="pointer-events-none absolute inset-x-5 top-4 flex items-start justify-between">
-          <Link to="/history" aria-label="Prayer streak" className="press pointer-events-auto">
+          <Link to="/history" aria-label="Prayer streak" className="press pointer-events-auto rounded-full">
             <StreakBadge percent={percent} />
           </Link>
           <div className="pt-1 text-center text-white">
@@ -45,7 +45,7 @@ function Home() {
             </p>
             <p className="mt-2 text-sm">{done ? "Your sheep is full of rain" : `Prayers today · ${percent}% full`}</p>
           </div>
-          <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 bg-cloud p-1">
+          <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 rounded-full bg-cloud p-1.5">
             <SheepStill sheep={settings.activeSheep} />
           </Link>
         </header>

@@ -20,7 +20,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 ## Rules to keep
 
 1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640.
-2. Square corners, Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
+2. Square corners (except the day streak and flock badges, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow.
 3. Few words on screen.
 4. Prayer cannot be skipped. Stillness must finish before Continue works.
 5. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
