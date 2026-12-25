@@ -40,10 +40,8 @@ function Home() {
             <StreakBadge percent={percent} />
           </Link>
           <div className="pt-1 text-center text-white">
-            <p className="text-5xl font-medium leading-none">
-              {kept} of {slots.length}
-            </p>
-            <p className="mt-2 text-sm">{done ? "Your sheep is full of rain" : `Prayers today · ${percent}% full`}</p>
+            <p className="text-sm">Prayers</p>
+            <p className="mt-1 text-5xl font-medium leading-none tabular-nums">{percent}%</p>
           </div>
           <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 rounded-full bg-cloud p-1.5">
             <SheepStill sheep={settings.activeSheep} />
