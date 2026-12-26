@@ -136,7 +136,7 @@ function Welcome() {
           <p className="mt-2 text-center text-sm leading-relaxed text-muted">{native ? "Your phone will ring when it is time to pray, even when the app is closed." : "A quiet nudge while the app is open."}</p>
           <div className="mx-auto mt-8 w-full max-w-xs bg-cloud p-4 shadow-card ring-1 ring-line">
             <p className="text-sm font-medium">Time to pray</p>
-            <p className="mt-1 text-sm text-muted">Your sheep is waiting.</p>
+            <p className="mt-1 text-sm text-muted">Your Shepherd is waiting for you.</p>
           </div>
           <div className="mx-auto min-h-0 w-64 flex-1 py-6 wide:h-8 wide:flex-none wide:invisible">
             <SheepStill percent={34} />

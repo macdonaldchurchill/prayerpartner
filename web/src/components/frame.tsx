@@ -78,7 +78,7 @@ function useReminders(ready: boolean) {
       }
       if (!native && typeof Notification !== "undefined" && Notification.permission === "granted") {
         const options: NotificationOptions & { vibrate?: number[] } = {
-          body: `${SLOT_LABEL[slot]} prayer`,
+          body: `Time for ${SLOT_LABEL[slot].toLowerCase()} prayer. Your Shepherd is waiting for you.`,
           tag: `prayer-${slot}`,
           silent: !fresh.settings.sound,
         };
