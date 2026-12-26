@@ -105,8 +105,7 @@ function Reward() {
           onTap={() => haptic("select")}
         />
         <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44 pt-7 text-center text-white">
-          <p className="text-sm">Prayers</p>
-          <p className="mt-1 text-3xl font-medium leading-none tabular-nums">{shown}%</p>
+          <p className="text-3xl font-medium leading-none tabular-nums">{shown}%</p>
         </div>
       </div>
       {full ? (

@@ -18,7 +18,7 @@ export const STAGE_TITLE: Record<Stage, string> = {
   amen: "Amen",
 };
 
-export type Reading = { ref: string; text: string };
+export type Reading = { ref: string; text: string; intro?: string };
 type Hymn = Reading & { slot?: string };
 const THEME: Record<CategoryId, keyof typeof data.passages> = {
   provision: "PROVISION_AND_WORK",

@@ -13,7 +13,9 @@ export type PersonalPrayer = {
   title: string;
   lines: string[];
   verse: string;
-  passage: { ref: string; text: string; reflection: string };
+  passage: { ref: string; text: string; reflection: string; teaching?: string[] };
+  /** what to talk to God about, in the person's own words */
+  speak?: string[];
   /** a psalm of praise, and a psalm of thanksgiving */
   worship?: { ref: string; text: string };
   thanks?: { ref: string; text: string };
@@ -42,7 +44,9 @@ export function prayersFor(request: PrayerRequest, date: string): Promise<Person
 
 async function write(key: string, request: PrayerRequest, date: string) {
   const saved = await load();
-  if (saved.days[key]) return saved.days[key];
+  const kept = saved.days[key];
+  // A day saved by an older app has no teaching: it is fetched again, and only used if that fails
+  if (kept?.morning.passage.teaching) return kept;
   const res = await fetch(PARTNER_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -57,7 +61,12 @@ async function write(key: string, request: PrayerRequest, date: string) {
       openings: (saved.openings ?? []).slice(-30),
     }),
     signal: AbortSignal.timeout(130000),
+  }).catch((e) => {
+    if (kept) return null;
+    throw e;
   });
+  if (kept && !res?.ok) return kept;
+  if (!res) throw new Error("offline");
   if (!res.ok) {
     const failed = (await res.json().catch(() => ({}))) as { care?: boolean };
     throw Object.assign(new Error(String(res.status)), { care: failed.care === true });

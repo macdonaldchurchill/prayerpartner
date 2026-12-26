@@ -67,3 +67,6 @@ The owner's order, from section 6 of `docs/PRD.md`. Do not shorten or reorder it
 - While praying, never mention AI, writing or generating. A wait shows a verse and a progress bar. Who handles the words is explained in Settings and in the privacy policy.
 - Headings, readings and short words are centred.
 - Never tell people how to pray or what to leave out, and never put legal words or privacy links on a prayer screen. Those belong in Settings. "What are you praying for?" stands alone.
+- The Word is a full passage with a teaching and encouragement (what is happening, what it says about God, what it means for this request, one thing to think about). Never a lone verse with one line.
+- All words read while praying are one size. The painting fills whatever the words leave: no empty space.
+- No page titles (Journey, Today, Settings), no labels that say what is already plain ("Prayers", "full today", "No prayer this day").

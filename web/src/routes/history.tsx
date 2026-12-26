@@ -74,18 +74,13 @@ function History() {
       </div>
       </div>
       <div className="pb-3 wide:flex-1">
-      <div className="mt-3 tiny:mt-1 flex flex-col items-center gap-1 bg-cloud p-2 text-center ring-1 ring-line wide:gap-3 wide:py-6">
-        <div className="h-20 w-20 short:h-14 short:w-14 shrink-0 wide:h-60 wide:w-60">
+      <div className="mt-3 tiny:mt-1 flex items-center justify-center gap-5 bg-cloud p-2 ring-1 ring-line wide:gap-6 wide:py-8">
+        <div className="h-20 w-20 short:h-14 short:w-14 shrink-0 wide:h-36 wide:w-36">
           <SheepStill percent={percent} sheep={settings.activeSheep} />
         </div>
-        <div>
-          <p className="text-2xl font-medium leading-none text-water">{percent}%</p>
-          <p className="mt-1 text-sm text-muted">{selected === today ? "full today" : "full that day"}</p>
-        </div>
+        <p className="text-[4.25rem] short:text-5xl font-medium leading-none tabular-nums text-water wide:text-8xl">{percent}%</p>
       </div>
-      {keptToday.length === 0 ? (
-        <p className="mt-3 text-center text-sm text-muted">No prayer this day</p>
-      ) : (
+      {keptToday.length === 0 ? null : (
         <ul className="mt-2 flex justify-center gap-2">
           {keptToday.map((slot) => {
             const row = completions.find((item) => item.date === selected && item.slot === slot);

@@ -39,9 +39,8 @@ function Home() {
           <Link to="/history" aria-label="Prayer streak" className="press pointer-events-auto rounded-full">
             <StreakBadge percent={percent} />
           </Link>
-          <div className="pt-1 text-center text-white">
-            <p className="text-sm">Prayers</p>
-            <p className="mt-1 text-2xl font-medium leading-none tabular-nums">{percent}%</p>
+          <div className="flex h-12 items-center text-white">
+            <p className="text-2xl font-medium leading-none tabular-nums">{percent}%</p>
           </div>
           <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 rounded-full bg-cloud p-1.5">
             <SheepStill sheep={settings.activeSheep} />

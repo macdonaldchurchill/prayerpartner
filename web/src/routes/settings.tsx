@@ -51,7 +51,7 @@ function SettingsScreen() {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
-      <h1 className="text-center text-xl font-medium">Settings</h1>
+      <h1 className="sr-only">Settings</h1>
       <TimeRing
         slot={slot}
         morningOn={settings.morningOn}

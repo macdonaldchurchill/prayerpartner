@@ -165,11 +165,10 @@
 }
 
 
-/* While praying, the words lead: the painting takes what they leave, and never more than this. */
+/* While praying, the words take what they need and the painting fills all the rest. No empty space. */
 .picture {
   flex: 999 1 0;
   min-height: 6rem;
-  max-height: 38dvh;
 }
 
 /* Wider than tall: the picture takes one half of the screen and the words the other */
@@ -194,6 +193,9 @@ html[data-wide] .words {
   justify-items: center;
   padding: 2rem 3rem;
   background: #012c6f;
+}
+html[data-wide] .read {
+  margin-block: auto;
 }
 html[data-wide] .foot {
   margin-top: auto;

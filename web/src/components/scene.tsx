@@ -241,7 +241,8 @@ function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number
     if (!img) return;
     const s = Math.max(w / 1080, h / 1440, Math.min(w / 820, h / 900)) * slow;
     const x = Math.min(0, Math.max(w - 1080 * s, w / 2 - 560 * s));
-    const y = Math.min(0, Math.max(h - 1440 * s, h * 0.55 - 840 * s));
+    // His hair starts at 435 in the painting and always stays in the frame
+    const y = Math.min(0, Math.max(h - 1440 * s, h * 0.55 - 840 * s, -400 * s));
     ctx.drawImage(img, x, y, 1080 * s, 1440 * s);
     rays(ctx, x + 800 * s, y + 745 * s, 620 * s, t, 0.2);
     petals(ctx, w, h, t, 9, true);

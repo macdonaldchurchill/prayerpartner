@@ -7,11 +7,11 @@ import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/cn";
-import { WORDS, wordsFit } from "@/lib/fit-text";
+import { pagesFor, WORDS } from "@/lib/fit-text";
 import { useWide } from "@/lib/layout";
 import { native } from "@/lib/native";
 import { hymnFor, psalmFor, speakFor, STAGES, STAGE_TITLE, thanksFor, wordFor, type Reading, type Stage } from "@/lib/liturgy";
-import { guidedPrayer, pagesOf, spareTitles } from "@/lib/prayers";
+import { guidedPrayer, spareTitles } from "@/lib/prayers";
 import { pauseSpeech, resumeSpeech, speak, stopSpeech } from "@/lib/speech";
 import { spareTitle, usePartner } from "@/lib/partner";
 import { rainSound } from "@/lib/sound";
@@ -101,9 +101,9 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
   }, [mine, request, slot, today, spare]);
   const wide = useWide();
   const care = (partner.state === "ready" || partner.state === "away") && partner.care;
-  const pages = useMemo(() => pagesOf(prayer?.shown ?? [], wordsFit(care ? 120 : 0)), [prayer, wide, care]);
+  const pages = useMemo(() => pagesFor(prayer?.shown ?? [], care ? 120 : 0), [prayer, wide, care]);
   useEffect(() => setPage((n) => Math.min(n, Math.max(0, pages.length - 1))), [pages]);
-  const word: Reading & { reflection?: string } = mine?.passage ?? wordFor(request?.category ?? "other", slot, today);
+  const word: Reading & { teaching?: string[] } = mine?.passage ?? wordFor(request?.category ?? "other", slot, today);
   const worship = hymnFor(slot, today) ?? mine?.worship ?? psalmFor(slot, today);
   const thanks = mine?.thanks ?? thanksFor(slot, today);
 
@@ -211,16 +211,21 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
             }}
           />
         )}
-        {stage === "word" && <ReadStage key="word" scene="scripture" pages={[{ title: word.ref, body: word.text, note: word.reflection }]} onDone={() => go("worship")} />}
-        {stage === "worship" && <ReadStage key="worship" scene="praise" pages={[{ title: worship.ref, body: worship.text }]} onDone={() => go("still")} />}
+        {stage === "word" && (
+          <ReadStage key="word" scene="scripture" title={word.ref} lead={word.text} more={word.teaching ?? (word.intro ? [word.intro] : [])} onDone={() => go("worship")} />
+        )}
+        {stage === "worship" && <ReadStage key="worship" scene="praise" title={worship.ref} lead={worship.text} onDone={() => go("still")} />}
         {stage === "personal" && (
-          <ReadStage key="personal" scene="listen" pages={[{ title: "", body: speakFor(slot, today), quote: request?.text }]} onDone={() => go("thanks")} />
+          <ReadStage key="personal" scene="listen" quote={request?.text} lead={speakFor(slot, today)} more={mine?.speak} centred onDone={() => go("thanks")} />
         )}
         {stage === "thanks" && (
           <ReadStage
             key="thanks"
             scene="journey"
-            pages={[{ title: thanks.ref, body: thanks.text }, ...(mine ? [{ title: "Thank Him", body: mine.praise }] : [])]}
+            title={thanks.ref}
+            lead={thanks.text}
+            more={mine ? [mine.praise] : []}
+            centred
             action="Amen"
             onDone={() => {
               const added = completeSession(slot);
@@ -362,7 +367,7 @@ function PrayerStage({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 grow">
+      <div className="read shrink-0">
         <p className="mb-2 text-balance text-center text-sm font-medium text-accent">{title}</p>
         {care ? <CareNote /> : null}
         <div data-words className={cn("space-y-3", WORDS)}>
@@ -387,30 +392,53 @@ function PrayerStage({
   );
 }
 
-type ReadPage = { title: string; body: string; note?: string; quote?: string };
-
-/** A reading, a psalm, a hymn or an invitation: a few centred words over a painting. */
-function ReadStage({ scene, pages, action = "Continue", onDone }: { scene: SceneId; pages: ReadPage[]; action?: string; onDone: () => void }) {
+/**
+ * A reading, a psalm, a hymn or an invitation, and what is said about it. Long ones turn over like the prayer does.
+ * The reading itself is centred. A teaching reads from the left, unless `centred`.
+ */
+function ReadStage({ scene, title, quote, lead, more = [], centred = false, action = "Continue", onDone }: { scene: SceneId; title?: string; quote?: string; lead: string; more?: string[]; centred?: boolean; action?: string; onDone: () => void }) {
+  const wide = useWide();
   const [at, setAt] = useState(0);
-  const { title, body, note, quote } = pages[at];
-  const last = at === pages.length - 1;
-  const size = body.length < 230 ? "text-xl tiny:text-base" : body.length < 340 ? "text-lg tiny:text-base" : "text-base tiny:text-[0.9375rem]";
+  const pages = useMemo(() => {
+    const parts = [...lead.split("\n\n"), ...more];
+    return pagesFor(parts, quote ? 60 + 24 * Math.ceil(quote.length / 40) : 0);
+  }, [lead, more.join(), quote, wide]);
+  const leads = lead.split("\n\n").length;
+  const page = Math.min(at, pages.length - 1);
+  const last = page === pages.length - 1;
   return (
-    <div className="flex min-h-0 flex-1 flex-col text-center">
-      <div className="shrink-0 grow">
-        {title ? <p className="text-sm font-medium text-accent">{title}</p> : null}
-        {quote ? <p className="mb-3 bg-water-soft p-3 text-base leading-relaxed text-water">“{quote}”</p> : null}
-        <p className={cn("mt-2 whitespace-pre-line text-pretty leading-relaxed", size)}>{body}</p>
-        {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="read shrink-0">
+        {title ? <p className="mb-2 text-center text-sm font-medium text-accent">{title}</p> : null}
+        {quote && page === 0 ? <p className="mb-3 bg-water-soft p-3 text-center text-sm leading-relaxed text-water">“{quote}”</p> : null}
+        <div data-words className={cn("space-y-3", WORDS)}>
+          {pages[page].text.split("\n\n").map((words, i) => (
+            <p key={i} className={centred || pages[page].first + i < leads ? "text-center" : undefined}>
+              {words}
+            </p>
+          ))}
+        </div>
       </div>
       <Scene id={scene} className="art picture -mx-5 mt-3" />
       <div className="foot mb-3 mt-3 flex items-center gap-2">
+        {page > 0 ? (
+          <Btn
+            tone="ghost"
+            className="flex-1"
+            onClick={() => {
+              haptic("tap");
+              setAt(page - 1);
+            }}
+          >
+            Previous
+          </Btn>
+        ) : null}
         <Btn
           className="flex-1"
           onClick={() => {
             if (last) return onDone();
             haptic("tap");
-            setAt(at + 1);
+            setAt(page + 1);
           }}
         >
           {last ? action : "Continue"}
