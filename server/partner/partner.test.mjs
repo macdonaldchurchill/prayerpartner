@@ -4,11 +4,11 @@ import { test } from "node:test";
 import { bible, buildPrompt, makeHandler, parseRef, readRequest } from "./partner.js";
 
 const ORIGIN = "https://macdonaldchurchill.github.io";
-const long = Array.from({ length: 7 }, (_, i) => `Lord, part ${i}. ${"I am still here and I need You. ".repeat(6)}`.trim());
+const long = (n) => Array.from({ length: 7 }, (_, i) => `Lord, part ${i}. ${`I am still here and I need You ${n}. `.repeat(6)}`.trim());
 const slot = (n, extra = {}) => ({
   title: `Father, My Exam ${n}`,
-  prayer: ["Lord, I am afraid of this exam.", "Your word says in John 14:27, {verse} I need that.", "Help me remember what I read.", ...long, "I leave it with You. Amen."],
-  verse: "Psalm 56:3", passage: "Isaiah 43:1-2", reflection: "He knows your name.", praise: "Thank You for being near.", ...extra,
+  prayer: [`Lord, I am afraid of this exam ${n}.`, "Your word says in John 14:27, {verse} I need that.", `Help me remember what I read ${n}.`, ...long(n), "I leave it with You. Amen."],
+  verse: "Psalm 56:3", passage: "Isaiah 43:1-2", reflection: "He knows your name.", worship: "Psalm 145:1-3", thanks: "Psalm 116:1-2", praise: "Thank You for being near.", ...extra,
 });
 const good = () => ({ morning: slot(1), afternoon: slot(2), night: slot(3), care: false });
 const body = (o = {}) => ({ v: 1, install: "abc-12345", date: "2026-12-24", request: "My JAMB exam on Saturday", category: "Guidance", day: 3, recent: ["Psalm 23:1"], ...o });
@@ -54,10 +54,23 @@ test("a bad answer is sent back once to be fixed", async () => {
   }
 });
 
+test("nothing used before comes back", async () => {
+  const ask = (b, ...answers) => { const w = world(...answers); return w.handler(post(b)).then(async (res) => ({ res, w, day: await res.json() })); };
+  const psalms = await ask(body({ recent: ["Psalm 145:1–3", "Psalm 116:1–2"] }), good());
+  assert.ok(psalms.day.morning.worship.text && psalms.day.morning.worship.ref !== "Psalm 145:1–3" && psalms.day.morning.thanks.ref !== "Psalm 116:1–2");
+  for (const old of ["Father, My Exam 1", "Isaiah 43:1–2"]) assert.equal((await ask(body({ recent: [old] }), good())).res.status, 502);
+  assert.equal((await ask(body({ openings: ["Lord, I am afraid of this exam 2."] }), good())).res.status, 502);
+  const twin = good();
+  twin.night.prayer = twin.morning.prayer;
+  const again = await ask(body(), twin, good());
+  assert.equal(again.res.status, 200);
+  assert.match(JSON.stringify(again.w.sent[1].body), /repeats a sentence/);
+});
+
 test("refuses strangers, junk and too many asks, and says when it is not ready", async () => {
   const { sent, handler } = world(good());
   assert.equal((await handler(post(body(), "https://evil.example"))).status, 403);
-  for (const junk of ["nope", body({ request: "" }), body({ request: "x".repeat(401) }), body({ date: "today" }), "x".repeat(7000)]) assert.equal((await handler(post(junk))).status, 400);
+  for (const junk of ["nope", body({ request: "" }), body({ request: "x".repeat(401) }), body({ date: "today" }), "x".repeat(25000)]) assert.equal((await handler(post(junk))).status, 400);
   assert.equal(sent.length, 0);
   for (let i = 0; i < 12; i++) assert.equal((await handler(post(body()))).status, 200);
   assert.equal((await handler(post(body()))).status, 429);
