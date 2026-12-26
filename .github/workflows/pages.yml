@@ -4,7 +4,7 @@ name: Publish web app
 
 on:
   push:
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "website/pictures/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Pictures for prayerpartner.online
+      - run: cp -r ../website/pictures dist/website
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
