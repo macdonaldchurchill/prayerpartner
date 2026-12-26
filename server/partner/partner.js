@@ -260,7 +260,9 @@ export async function writeDay(req, env, fetcher) {
     const refs = (d) => [d.verse, d.passage.ref].map(same);
     const read = new Set(Object.values(day).flatMap(refs));
     // Not even another part of a psalm from today or the last two days
-    const sung = [...req.recent.slice(-30), ...Object.values(day).flatMap((d) => [d.worship.ref, d.thanks.ref])].map(chapter);
+    const sung = [...req.recent.slice(-30), ...Object.values(day).flatMap((d) => [d.worship.ref, d.thanks.ref]),
+      // nor the chapter that is read as The Word at any time today
+      ...[...Object.values(day), ...done].filter((d) => typeof d !== "string").map((d) => d.passage.ref)].map(chapter);
     for (const [n, d] of done.entries()) {
       if (typeof d === "string") continue;
       if (refs(d).some((t) => read.has(t))) {
