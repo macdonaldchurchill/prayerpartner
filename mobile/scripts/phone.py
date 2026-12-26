@@ -98,12 +98,18 @@ def personal(word, secs=100):
         elif find("Psalm 46:10") is None and find("Continue"):
             break
         time.sleep(2)
+    # The same thing can be said in other words: an exam is also a paper, a test, studying
+    seen = []
     for _ in range(6):
-        if find(word, cls="TextView") or find(word):
+        page = " ".join(n.get("text") or "" for n in nodes())
+        if re.search(rf"\b({word})", page, re.I):
             return
+        seen.append(page)
+        if find("Continue") is None:
+            break
         tap("Continue")
     shot("not-personal")
-    raise SystemExit(f"FAIL: the prayer never mentions {word}")
+    raise SystemExit(f"FAIL: the prayer never mentions {word}. It said:\n" + "\n".join(seen))
 
 
 def set_clock(hour, minute, second=0, days=0):
