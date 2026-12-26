@@ -10,13 +10,12 @@ import { cn } from "@/lib/cn";
 import { WORDS, wordsFit } from "@/lib/fit-text";
 import { useWide } from "@/lib/layout";
 import { native } from "@/lib/native";
-import { guidedPrayer, pagesOf, praiseFor } from "@/lib/prayers";
-import { passageFor } from "@/lib/scripture";
+import { hymnFor, psalmFor, speakFor, STAGES, STAGE_TITLE, thanksFor, wordFor, type Reading, type Stage } from "@/lib/liturgy";
+import { guidedPrayer, pagesOf, spareTitles } from "@/lib/prayers";
 import { pauseSpeech, resumeSpeech, speak, stopSpeech } from "@/lib/speech";
-import { usePartner } from "@/lib/partner";
+import { spareTitle, usePartner } from "@/lib/partner";
 import { rainSound } from "@/lib/sound";
 import { usePrayer } from "@/lib/store";
-import { readingLine } from "@/lib/voice";
 import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
 
 export const Route = createFileRoute("/session")({
@@ -27,8 +26,6 @@ export const Route = createFileRoute("/session")({
   },
   component: SessionRoute,
 });
-
-type Stage = "prayer" | "scripture" | "praise" | "still" | "done";
 
 /** A reminder can open the next prayer while another is still on the screen. Each one starts from its beginning. */
 function SessionRoute() {
@@ -56,13 +53,11 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     ) {
       return "still";
     }
-    return "prayer";
+    return "opening";
   });
   const [page, setPage] = useState(0);
   const [voice, setVoice] = useState<"idle" | "playing" | "paused">("idle");
   const [now, setNow] = useState(() => Date.now());
-  const [note, setNote] = useState("");
-  const [justFinished, setJustFinished] = useState(false);
 
   useEffect(() => {
     setActiveSlot(slot);
@@ -94,23 +89,23 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
   }, [stage]);
 
   const [partner, askAgain] = usePartner(request, slot, today);
-  const [useReady, setUseReady] = useState(false);
-  const mine = partner.state === "ready" && !useReady ? partner.prayer : null;
-  const waiting = !mine && !useReady && partner.state !== "off";
+  // With no internet: the title of a prayer kept in the app, or null to go on without one
+  const [spare, setSpare] = useState<string | null | undefined>(undefined);
+  const mine = partner.state === "ready" && spare === undefined ? partner.prayer : null;
+  const [opened, setOpened] = useState(partner.state === "off");
+  const waiting = !opened && spare === undefined;
   // `spoken` is empty for a person's own prayer: it was written for them, so there is no recording of it.
   const prayer = useMemo(() => {
     if (mine) return { title: mine.title, shown: mine.lines, spoken: [] as string[] };
-    return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today }) : null;
-  }, [mine, request, slot, today]);
+    return request ? guidedPrayer({ text: request.text, category: request.category, slot, date: today, title: spare }) : null;
+  }, [mine, request, slot, today, spare]);
   const wide = useWide();
   const care = (partner.state === "ready" || partner.state === "away") && partner.care;
   const pages = useMemo(() => pagesOf(prayer?.shown ?? [], wordsFit(care ? 120 : 0)), [prayer, wide, care]);
   useEffect(() => setPage((n) => Math.min(n, Math.max(0, pages.length - 1))), [pages]);
-  const passage = mine
-    ? mine.passage
-    : request
-    ? passageFor(request.category, slot, settings.bible, today)
-    : null;
+  const word: Reading & { reflection?: string } = mine?.passage ?? wordFor(request?.category ?? "other", slot, today);
+  const worship = hymnFor(slot, today) ?? mine?.worship ?? psalmFor(slot, today);
+  const thanks = mine?.thanks ?? thanksFor(slot, today);
 
   useEffect(() => {
     stopSpeech();
@@ -126,7 +121,6 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     : duration;
   const stillnessDone = Boolean(activeStill) && remaining <= 0;
 
-  const praise = mine ? { kicker: "Thank Him", text: mine.praise } : praiseFor(slot, today);
   const recorded = settings.narration && !mine;
   const speakLines = (lines: string[], from = 0, onLine?: (index: number) => void) =>
     speak(lines, { onLine, onPause: () => setVoice("paused"), onEnd: () => setVoice("idle") }, from);
@@ -157,6 +151,14 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
     setVoice("playing");
   };
 
+  const [fresh, setFresh] = useState(false);
+  const go = (next: Stage) => {
+    haptic("tap");
+    stopSpeech();
+    setVoice("idle");
+    setStage(next);
+  };
+
   const leave = () => {
     haptic("tap");
     stopSpeech();
@@ -165,75 +167,70 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
-      <header className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs text-muted">{SLOT_LABEL[slot]}</p>
-          <h1 className="text-xl font-medium">{stageTitle(stage)}</h1>
-        </div>
-        <button type="button" onClick={leave} className="h-11 whitespace-nowrap px-2 text-sm">
-          {focus ? "Leave" : "Back"}
-        </button>
+      <header className="relative text-center">
+        <p className="text-xs text-muted">{SLOT_LABEL[slot]}</p>
+        <h1 className="text-xl font-medium">{STAGE_TITLE[stage]}</h1>
+        {stage === "amen" ? null : (
+          <button type="button" onClick={leave} className="absolute -left-2 top-0 h-11 whitespace-nowrap px-2 text-sm">
+            {focus ? "Leave" : "Back"}
+          </button>
+        )}
       </header>
       <StageDots stage={stage} />
       <section className="mt-3 flex min-h-0 flex-1 flex-col">
-        {stage === "prayer" && waiting && (
-          <WritingStage away={partner.state === "away"} care={partner.state === "away" && partner.care} onAgain={askAgain} onReady={() => setUseReady(true)} />
+        {stage === "opening" && waiting && (
+          <PrepareStage
+            ready={partner.state === "ready"}
+            away={partner.state === "away"}
+            care={partner.state === "away" && partner.care}
+            onOpen={() => setOpened(true)}
+            onAgain={askAgain}
+            onGoOn={() => {
+              void spareTitle(spareTitles(request?.category ?? "other")).then((title) => {
+                setSpare(title);
+                if (!title) setStage("word");
+              });
+            }}
+          />
         )}
-        {stage === "prayer" && !waiting && (
+        {stage === "opening" && !waiting && (
           <PrayerStage
             scene={SLOT_SCENE[slot]}
             title={prayer?.title ?? ""}
             care={care}
             text={pages[page]?.text ?? ""}
             page={page}
-            pages={pages.length}
             voice={voice}
             onVoice={recorded ? () => voiceButton(() => readPrayer(pages[page]?.first ?? 0)) : undefined}
             onPrev={() => turnTo(Math.max(0, page - 1))}
             onNext={() => {
-              haptic("tap");
-              if (page < pages.length - 1) turnTo(page + 1);
-              else {
-                stopSpeech();
-                setVoice("idle");
-                setStage("scripture");
-              }
+              if (page < pages.length - 1) {
+                haptic("tap");
+                turnTo(page + 1);
+              } else go("word");
             }}
           />
         )}
-        {stage === "scripture" && passage && (
-          <CopyStage
-            scene="scripture"
-            kicker={passage.ref}
-            body={passage.text}
-            note={passage.reflection}
-            action="Continue"
-            playing={voice === "playing"}
-            onPlay={recorded ? () => voiceButton(() => speakLines([readingLine(passage.ref, passage.text)])) : undefined}
-            onAction={() => {
-              stopSpeech();
-              setVoice("idle");
-              haptic("tap");
-              setStage("praise");
+        {stage === "word" && <ReadStage key="word" scene="scripture" pages={[{ title: word.ref, body: word.text, note: word.reflection }]} onDone={() => go("worship")} />}
+        {stage === "worship" && <ReadStage key="worship" scene="praise" pages={[{ title: worship.ref, body: worship.text }]} onDone={() => go("still")} />}
+        {stage === "personal" && (
+          <ReadStage key="personal" scene="listen" pages={[{ title: "", body: speakFor(slot, today), quote: request?.text }]} onDone={() => go("thanks")} />
+        )}
+        {stage === "thanks" && (
+          <ReadStage
+            key="thanks"
+            scene="journey"
+            pages={[{ title: thanks.ref, body: thanks.text }, ...(mine ? [{ title: "Thank Him", body: mine.praise }] : [])]}
+            action="Amen"
+            onDone={() => {
+              const added = completeSession(slot);
+              if (added) haptic("success");
+              setFresh(added);
+              setStage("amen");
             }}
           />
         )}
-        {stage === "praise" && (
-          <CopyStage
-            scene="praise"
-            kicker={praise.kicker}
-            body={praise.text}
-            action="Continue"
-            playing={voice === "playing"}
-            onPlay={recorded ? () => voiceButton(() => speakLines([readingLine(praise.kicker, praise.text)])) : undefined}
-            onAction={() => {
-              stopSpeech();
-              setVoice("idle");
-              haptic("tap");
-              setStage("still");
-            }}
-          />
-        )}
+        {stage === "amen" && <AmenStage onEnd={() => void navigate({ to: "/reward", replace: true, search: { slot, ...(fresh ? { fresh: true } : {}) } })} />}
         {stage === "still" && (
           <StillStage
             sheep={settings.activeSheep}
@@ -274,22 +271,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
               });
               setNow(Date.now());
             }}
-            onComplete={() => {
-              const added = completeSession(slot);
-              if (added) haptic("success");
-              setJustFinished(added);
-              setStage("done");
-            }}
-          />
-        )}
-        {stage === "done" && (
-          <DoneStage
-            note={note}
-            onNote={setNote}
-            onHome={() => {
-              if (note.trim()) completeSession(slot, note);
-              void navigate({ to: "/reward", search: { slot, ...(justFinished ? { fresh: true } : {}) } });
-            }}
+            onComplete={() => go("personal")}
           />
         )}
       </section>
@@ -297,20 +279,11 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
   );
 }
 
-function stageTitle(stage: Stage) {
-  if (stage === "prayer") return "Prayer";
-  if (stage === "scripture") return "Scripture";
-  if (stage === "praise") return "Praise";
-  if (stage === "still") return "Meditation";
-  return "Amen";
-}
-
 function StageDots({ stage }: { stage: Stage }) {
-  const order: Stage[] = ["prayer", "scripture", "praise", "still", "done"];
-  const index = order.indexOf(stage);
+  const index = stage === "amen" ? STAGES.length : STAGES.indexOf(stage);
   return (
     <div className="mt-3 flex gap-1.5" aria-hidden="true">
-      {order.map((item, i) => (
+      {STAGES.map((item, i) => (
         <span key={item} className={i <= index ? "h-1 flex-1 bg-primary" : "h-1 flex-1 bg-line"} />
       ))}
     </div>
@@ -325,27 +298,41 @@ function CareNote() {
   );
 }
 
-function WritingStage({ away, care, onAgain, onReady }: { away: boolean; care: boolean; onAgain: () => void; onReady: () => void }) {
+/** A quiet moment before the prayer, with a bar that fills. It never talks about how the prayer comes to be. */
+function PrepareStage({ ready, away, care, onOpen, onAgain, onGoOn }: { ready: boolean; away: boolean; care: boolean; onOpen: () => void; onAgain: () => void; onGoOn: () => void }) {
+  const [filled, setFilled] = useState(4);
+  const [since] = useState(() => Date.now());
+  useEffect(() => {
+    if (away) return setFilled(4);
+    if (ready) {
+      // A prayer already on the phone opens straight away
+      if (Date.now() - since < 400) return onOpen();
+      setFilled(100);
+      const id = window.setTimeout(onOpen, 550);
+      return () => window.clearTimeout(id);
+    }
+    // Quick at first, slower as it goes, and never quite full until the prayer is there
+    const id = window.setInterval(() => setFilled((n) => n + (96 - n) * 0.022), 400);
+    return () => window.clearInterval(id);
+  }, [ready, away]);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <p className="mt-2 text-base leading-relaxed" role="status">
-        {away ? "I could not write your prayer just now." : "Your prayer is being written from your own words."}
-      </p>
+    <div className="flex min-h-0 flex-1 flex-col text-center">
+      <p className="mt-2 text-balance text-xl leading-relaxed">{away ? (navigator.onLine ? "Today's prayer is not here yet." : "There is no internet right now.") : "Be still, and know that I am God."}</p>
+      <p className="mt-1 text-sm text-muted">{away ? "God still hears you." : "Psalm 46:10"}</p>
       {care ? <CareNote /> : null}
-      <p className="mt-1 text-sm text-muted">{away ? "Check your internet and try again, or pray with a ready prayer for now." : "Take a slow breath. Bring it to mind."}</p>
       <Scene id="listen" className="art -mx-5 mt-3 min-h-28 flex-1" />
       {away ? (
         <div className="foot mb-3 mt-3 flex gap-2">
-          <Btn tone="ghost" className="flex-1" onClick={onReady}>
-            Ready prayer
-          </Btn>
-          <Btn className="flex-1" onClick={onAgain}>
+          <Btn tone="ghost" className="flex-1" onClick={onAgain}>
             Try again
+          </Btn>
+          <Btn className="flex-1" onClick={onGoOn}>
+            Pray now
           </Btn>
         </div>
       ) : (
-        <div className="mb-3 mt-3 h-1 overflow-hidden bg-line">
-          <div className="writing h-full bg-primary" />
+        <div role="progressbar" aria-label="Getting ready to pray" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(filled)} className="foot mb-6 mt-5 h-2.5 overflow-hidden bg-line">
+          <div className="h-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${filled}%` }} />
         </div>
       )}
     </div>
@@ -358,7 +345,6 @@ function PrayerStage({
   title,
   text,
   page,
-  pages,
   voice,
   onVoice,
   onPrev,
@@ -369,7 +355,6 @@ function PrayerStage({
   title: string;
   text: string;
   page: number;
-  pages: number;
   voice: "idle" | "playing" | "paused";
   onVoice?: () => void;
   onPrev: () => void;
@@ -378,7 +363,7 @@ function PrayerStage({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 grow">
-        <p className="mb-1.5 text-xs font-medium text-accent">{title}</p>
+        <p className="mb-2 text-balance text-center text-sm font-medium text-accent">{title}</p>
         {care ? <CareNote /> : null}
         <div data-words className={cn("space-y-3", WORDS)}>
           {text.split("\n\n").map((words, i) => (
@@ -395,44 +380,40 @@ function PrayerStage({
           </Btn>
         )}
         <Btn className="flex-1" onClick={onNext}>
-          {page < pages - 1 ? "Continue" : "Amen"}
+          Continue
         </Btn>
       </div>
     </div>
   );
 }
 
-function CopyStage({
-  scene,
-  kicker,
-  body,
-  note,
-  action,
-  playing,
-  onPlay,
-  onAction,
-}: {
-  scene: SceneId;
-  kicker: string;
-  body: string;
-  note?: string;
-  action: string;
-  playing: boolean;
-  onPlay?: () => void;
-  onAction: () => void;
-}) {
+type ReadPage = { title: string; body: string; note?: string; quote?: string };
+
+/** A reading, a psalm, a hymn or an invitation: a few centred words over a painting. */
+function ReadStage({ scene, pages, action = "Continue", onDone }: { scene: SceneId; pages: ReadPage[]; action?: string; onDone: () => void }) {
+  const [at, setAt] = useState(0);
+  const { title, body, note, quote } = pages[at];
+  const last = at === pages.length - 1;
+  const size = body.length < 230 ? "text-xl tiny:text-base" : body.length < 340 ? "text-lg tiny:text-base" : "text-base tiny:text-[0.9375rem]";
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col text-center">
       <div className="shrink-0 grow">
-        <p className="text-xs font-medium text-accent">{kicker}</p>
-        <p className={cn("mt-2 leading-relaxed", body.length < 230 ? "text-xl tiny:text-base" : body.length < 340 ? "text-lg tiny:text-base" : "text-base tiny:text-[0.9375rem]")}>{body}</p>
+        {title ? <p className="text-sm font-medium text-accent">{title}</p> : null}
+        {quote ? <p className="mb-3 bg-water-soft p-3 text-base leading-relaxed text-water">“{quote}”</p> : null}
+        <p className={cn("mt-2 whitespace-pre-line text-pretty leading-relaxed", size)}>{body}</p>
         {note ? <p className="mt-2 text-sm text-muted">{note}</p> : null}
       </div>
       <Scene id={scene} className="art picture -mx-5 mt-3" />
       <div className="foot mb-3 mt-3 flex items-center gap-2">
-        {onPlay ? <PlayButton playing={playing} onClick={onPlay} /> : null}
-        <Btn className="flex-1" onClick={onAction}>
-          {action}
+        <Btn
+          className="flex-1"
+          onClick={() => {
+            if (last) return onDone();
+            haptic("tap");
+            setAt(at + 1);
+          }}
+        >
+          {last ? action : "Continue"}
         </Btn>
       </div>
     </div>
@@ -514,37 +495,22 @@ function StillStage({
   );
 }
 
-function DoneStage({
-  note,
-  onNote,
-  onHome,
-}: {
-  note: string;
-  onNote: (value: string) => void;
-  onHome: () => void;
-}) {
-  // The steps are finished, so it rains. Nobody has to ask for it.
-  useEffect(() => rainSound(7), []);
+/** The steps are finished: the sheep in his arms fills, the rain falls, and the day's page follows by itself. */
+function AmenStage({ onEnd }: { onEnd: () => void }) {
+  const [level, setLevel] = useState(0);
+  useEffect(() => {
+    const quiet = rainSound(7);
+    const fill = window.setTimeout(() => setLevel(100), 350);
+    const next = window.setTimeout(onEnd, 7000);
+    return () => {
+      quiet();
+      window.clearTimeout(fill);
+      window.clearTimeout(next);
+    };
+  }, []);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <p className="text-sm font-normal leading-relaxed">Your prayer is kept. The cloud is full.</p>
-      <Scene id="amen" className="art -mx-5 mt-3 min-h-28 flex-1" />
-      <label className="mt-3 block text-center text-sm font-medium" htmlFor="note">
-        A note
-      </label>
-      <input
-        id="note"
-        value={note}
-        maxLength={120}
-        onChange={(e) => onNote(e.target.value)}
-        placeholder="If you wish"
-        className="mt-2 h-12 w-full bg-cloud px-3 text-center text-sm font-normal ring-1 ring-line outline-none"
-      />
-      <div className="foot mb-3 mt-auto pt-3">
-        <Btn className="w-full" onClick={onHome}>
-          Done
-        </Btn>
-      </div>
-    </div>
+    <button type="button" aria-label="Go on" onClick={onEnd} className="art relative -mx-5 min-h-0 flex-1">
+      <Scene id="amen" percent={level} className="!absolute inset-0" />
+    </button>
   );
 }

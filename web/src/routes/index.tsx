@@ -41,7 +41,7 @@ function Home() {
           </Link>
           <div className="pt-1 text-center text-white">
             <p className="text-sm">Prayers</p>
-            <p className="mt-1 text-5xl font-medium leading-none tabular-nums">{percent}%</p>
+            <p className="mt-1 text-2xl font-medium leading-none tabular-nums">{percent}%</p>
           </div>
           <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 rounded-full bg-cloud p-1.5">
             <SheepStill sheep={settings.activeSheep} />

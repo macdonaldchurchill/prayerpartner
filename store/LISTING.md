@@ -14,12 +14,16 @@ Do you want to pray, but you do not know what to say?
 
 Tell Prayer Partner what is on your heart. It could be work, rent, your health, your marriage, or a child you are worried about. Prayer Partner writes a prayer for you, about your own need, in simple English.
 
-EACH PRAYER HAS FIVE SHORT STEPS
-- Prayer: a full prayer written from your own words
-- Scripture: a Bible passage for your need
-- Praise: a moment to thank God
+EACH PRAYER TIME HAS SIX STEPS
+- Opening prayer: a full prayer about your own need
+- The Word: a Bible passage for you
+- Praise and worship: a psalm or a hymn
 - Meditation: three quiet minutes
-- Amen: and the rain begins
+- Personal prayer: you speak to your Father in your own words
+- Thanksgiving: a psalm of thanks
+
+A NEW PRAYER EVERY TIME
+Your prayers are not taken from a list. Each one is new, morning, afternoon and night.
 
 WATCH YOUR SHEEP FILL
 Every prayer fills your sheep. When the day is full, the rain comes and your sheep jumps for joy. Keep praying and new sheep join your flock.

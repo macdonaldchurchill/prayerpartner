@@ -58,3 +58,11 @@ Reminders only work while the app is open. The Android app in [`../mobile`](../m
 - `server/partner/` takes one person's request and has Gemini write that person's morning, afternoon and night prayers, in the owner's "How to Pray" style. The Gemini key and the style document are settings on the server, never in this public repository.
 - Gemini picks Bible references only. The words come from `public/bible/` (World English Bible), so a verse can never be made up.
 - `src/lib/partner.ts` asks for the day's prayers and keeps them on the phone. It is switched on by building with `VITE_PARTNER_URL`. Without it the app falls back to the prayer book.
+
+## The flow of a prayer time
+
+The owner's order, from section 6 of `docs/PRD.md`. Do not shorten or reorder it: Opening Prayer, The Word, Praise and Worship, Meditation, Personal Prayer, Thanksgiving, then Amen (the sheep fills and it rains by itself). It lives in `src/lib/liturgy.ts`.
+
+- No prayer, verse, reading or opening may repeat. The phone remembers what was used and the prayer service refuses it.
+- While praying, never mention AI, writing or generating. A wait shows a verse and a progress bar. Who handles the words is explained in Settings and in the privacy policy.
+- Headings, readings and short words are centred.

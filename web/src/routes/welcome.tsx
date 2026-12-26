@@ -81,9 +81,9 @@ function Welcome() {
       )}
       {step === 1 && (
         <>
-          <div className="flex items-center justify-between">
+          <div className="relative flex h-11 items-center justify-center">
             <p className="text-sm text-muted">Your prayer goal</p>
-            <button type="button" className="h-11 px-2 text-sm text-muted" onClick={() => finish(false)}>
+            <button type="button" className="absolute right-0 h-11 px-2 text-sm text-muted" onClick={() => finish(false)}>
               Skip
             </button>
           </div>
@@ -135,8 +135,8 @@ function Welcome() {
           <h1 className="mt-4 text-center text-2xl font-medium">Reminders</h1>
           <p className="mt-2 text-center text-sm leading-relaxed text-muted">{native ? "Your phone will ring when it is time to pray, even when the app is closed." : "A quiet nudge while the app is open."}</p>
           <div className="mx-auto mt-8 w-full max-w-xs bg-cloud p-4 shadow-card ring-1 ring-line">
-            <p className="text-sm font-medium">Time to pray</p>
-            <p className="mt-1 text-sm text-muted">Your Shepherd is waiting for you.</p>
+            <p className="text-center text-sm font-medium">Time to pray</p>
+            <p className="mt-1 text-center text-sm text-muted">Your Shepherd is waiting for you.</p>
           </div>
           <div className="mx-auto min-h-0 w-64 flex-1 py-6 wide:h-8 wide:flex-none wide:invisible">
             <SheepStill percent={34} />

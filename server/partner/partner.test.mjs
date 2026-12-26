@@ -59,7 +59,7 @@ test("nothing used before comes back", async () => {
   const psalms = await ask(body({ recent: ["Psalm 145:1–3", "Psalm 116:1–2"] }), good());
   assert.ok(psalms.day.morning.worship.text && psalms.day.morning.worship.ref !== "Psalm 145:1–3" && psalms.day.morning.thanks.ref !== "Psalm 116:1–2");
   const songs = ["morning", "afternoon", "night"].flatMap((s) => [psalms.day[s].worship.ref, psalms.day[s].thanks.ref]);
-  assert.equal(new Set(songs).size, 6);
+  assert.equal(new Set(songs.map((x) => x.split(":")[0])).size, 6);
   const samePassage = good();
   samePassage.night.passage = samePassage.morning.passage;
   assert.equal((await ask(body(), samePassage)).res.status, 502);

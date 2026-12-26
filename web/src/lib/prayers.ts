@@ -12,10 +12,10 @@ export type GuidedPrayer = {
 };
 
 /** Three different prayers a day, and 64 days before a morning, afternoon or night is exactly the same again. */
-export function guidedPrayer(input: { text: string; category: CategoryId; slot: SessionSlot; date: string }): GuidedPrayer {
+export function guidedPrayer(input: { text: string; category: CategoryId; slot: SessionSlot; date: string; title?: string | null }): GuidedPrayer {
   const day = Math.floor(Date.parse(`${input.date}T00:00:00Z`) / 86400000) || 0;
   const prayers = book[input.category];
-  const prayer = prayers[(day * 3 + SLOTS.indexOf(input.slot)) % prayers.length];
+  const prayer = Object.values(book).flat().find((p) => p.title === input.title) ?? prayers[(day * 3 + SLOTS.indexOf(input.slot)) % prayers.length];
   const opener = openers[input.slot][(day + Math.floor(day / 4)) % 4];
   const close = closes[input.slot][(day + Math.floor(day / 16)) % 4];
   const ask = input.text.trim();
@@ -26,6 +26,9 @@ export function guidedPrayer(input: { text: string; category: CategoryId; slot: 
     spoken: [opener, CARRYING, ...prayer.lines, close],
   };
 }
+
+/** Every prayer kept in the app, the ones about this need first. */
+export const spareTitles = (category: CategoryId) => [...book[category], ...book.other].map((p) => p.title);
 
 export type PraiseReading = { kicker: string; text: string };
 

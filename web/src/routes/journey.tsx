@@ -23,7 +23,7 @@ function Journey() {
 
   return (
     <main className="split flex h-full flex-col px-5 pb-3 pt-5">
-      <h1 className="text-xl font-medium">Journey</h1>
+      <h1 className="text-center text-xl font-medium">Journey</h1>
       <Scene id="journey" className="art -mx-5 mt-3 min-h-28 flex-1" />
       <div className="mt-3 grid grid-cols-3 gap-2">
         {totals.map(([n, name]) => (
@@ -33,7 +33,7 @@ function Journey() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-sm font-medium">Last 7 days</p>
+      <p className="mt-4 text-center text-sm font-medium">Last 7 days</p>
       <div className="mt-2 grid shrink-0 grid-cols-7 gap-1">
         {lastDays(7).map((date) => {
           const value = goalPercent(completions, date, slots);

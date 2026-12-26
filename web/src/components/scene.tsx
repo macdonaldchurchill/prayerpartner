@@ -37,7 +37,7 @@ const PAINTED: Partial<Record<SceneId, Painting>> = {
 const NEEDS: Record<SceneId, ArtName[]> = {
   splash: ["splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud"],
   morning: ["morning"],
-  amen: ["rain-sky", "rain-land", "shepherd", "bigcloud"],
+  amen: ["rain-sky", "rain-land", "shepherd", "held-wool", "bigcloud"],
   afternoon: ["afternoon", "afternoon-fig"],
   night: ["night", "night-fig"],
   scripture: ["scripture", "scripture-fig"],
@@ -282,7 +282,7 @@ function draw(id: SceneId, f: Frame, rain: Rain, level: number, wet: { v: number
     }
   }
   layer(ctx, full ? "splash-land" : "rain-land", p);
-  shepherd(f, p, full ? level : 0);
+  shepherd(f, p, level);
   if (!full) {
     rain.draw(ctx, dt, 0.8);
     rain.drawBits(ctx, dt, 0.8);

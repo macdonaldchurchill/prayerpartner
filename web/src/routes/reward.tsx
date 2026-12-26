@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
-import { enabledSlots, goalPercent, isKept, localDate } from "@/lib/dates";
+import { enabledSlots, goalPercent, localDate } from "@/lib/dates";
 import { flockStats, ownedIds, sheepById } from "@/lib/flock";
 import { haptic } from "@/lib/haptics";
 import { shareSheep } from "@/lib/share";
 import { rainSound } from "@/lib/sound";
 import { usePrayer } from "@/lib/store";
-import { SLOT_LABEL, type SessionSlot } from "@/lib/types";
+import { type SessionSlot } from "@/lib/types";
 
 type Search = { slot: SessionSlot; fresh?: boolean };
 
@@ -29,7 +29,6 @@ function Reward() {
   const slots = enabledSlots(settings);
   const today = localDate();
   const percent = goalPercent(completions, today, slots);
-  const kept = slots.filter((s) => isKept(completions, today, s)).length;
 
   // Compare with and without this prayer, so a sheep is announced once and only once.
   const without = completions.filter((c) => !(c.date === today && c.slot === slot));
@@ -106,24 +105,22 @@ function Reward() {
           onTap={() => haptic("select")}
         />
         <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44 pt-7 text-center text-white">
-          <p className="text-6xl font-medium leading-none tabular-nums">{shown}%</p>
-          <p className="mt-2 text-sm">{full && settled ? "Full. Today is kept." : `${SLOT_LABEL[slot]} prayer · ${kept} of ${slots.length} today`}</p>
+          <p className="text-sm">Prayers</p>
+          <p className="mt-1 text-3xl font-medium leading-none tabular-nums">{shown}%</p>
         </div>
       </div>
-      <div className="flex min-h-20 flex-col justify-center py-2 text-center">
-        {settled ? (
-          full ? (
+      {full ? (
+        <div className="flex min-h-20 flex-col justify-center py-2 text-center">
+          {settled ? (
             <p className="rise text-sm leading-relaxed">
               “If the clouds be full of rain, they empty themselves upon the earth.”
               <span className="mt-1 block text-xs text-muted">Ecclesiastes 11:3</span>
             </p>
-          ) : (
-            <p className="rise pt-2 text-sm text-muted">
-              {slots.length - kept === 1 ? "One more prayer and it rains." : `${slots.length - kept} more prayers and it rains.`}
-            </p>
-          )
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      ) : (
+        <div className="h-4" />
+      )}
       <div className="flex gap-2">
         {full ? (
           <Btn

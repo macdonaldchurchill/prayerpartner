@@ -98,7 +98,7 @@ def personal(word, secs=100):
     while time.time() < end:
         if find("Try again"):
             tap("Try again")
-        elif find("being written") is None and find("Continue"):
+        elif find("Psalm 46:10") is None and find("Continue"):
             break
         time.sleep(2)
     for _ in range(6):

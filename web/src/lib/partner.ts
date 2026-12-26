@@ -14,10 +14,13 @@ export type PersonalPrayer = {
   lines: string[];
   verse: string;
   passage: { ref: string; text: string; reflection: string };
+  /** a psalm of praise, and a psalm of thanksgiving */
+  worship?: { ref: string; text: string };
+  thanks?: { ref: string; text: string };
   praise: string;
 };
 export type PersonalDay = Record<SessionSlot, PersonalPrayer> & { care: boolean };
-type Saved = { install: string; days: Record<string, PersonalDay>; used: string[] };
+type Saved = { install: string; days: Record<string, PersonalDay>; used: string[]; openings?: string[] };
 
 // The words themselves are part of the name, so a changed request always gets new prayers.
 const keyOf = (request: PrayerRequest, date: string) => `${date}|${request.category}|${request.text}`;
@@ -50,7 +53,8 @@ async function write(key: string, request: PrayerRequest, date: string) {
       request: request.text,
       category: categoryLabel(request.category),
       day: dayNumber(request, date),
-      recent: saved.used.slice(-24),
+      recent: saved.used.slice(-240),
+      openings: (saved.openings ?? []).slice(-30),
     }),
     signal: AbortSignal.timeout(130000),
   });
@@ -65,9 +69,20 @@ async function write(key: string, request: PrayerRequest, date: string) {
   await idbSet("partner", {
     install: saved.install,
     days: { ...Object.fromEntries(Object.entries(now.days).filter(([k]) => k.slice(0, 10) >= cutoff)), [key]: day },
-    used: [...now.used, ...prayers.flatMap((p) => [p.title, p.verse])].slice(-48),
+    used: [...now.used, ...prayers.flatMap((p) => [p.title, p.verse, p.passage.ref, p.worship?.ref ?? "", p.thanks?.ref ?? ""]).filter(Boolean)].slice(-240),
+    openings: [...(now.openings ?? []), ...prayers.map((p) => begins(p.lines))].slice(-30),
   } satisfies Saved);
   return day;
+}
+
+const begins = (lines: string[]) => lines[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(" ").slice(0, 150);
+
+/** With no internet: a prayer kept in the app that this person has not had yet, or null when all have been used. */
+export async function spareTitle(titles: string[]) {
+  const saved = await load();
+  const title = titles.find((t) => !saved.used.includes(t)) ?? null;
+  if (title) await idbSet("partner", { ...saved, used: [...saved.used, title] } satisfies Saved);
+  return title;
 }
 
 export const forgetPrayers = () => idbSet("partner", undefined);

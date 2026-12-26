@@ -37,11 +37,9 @@ function History() {
     <main className="flex h-full flex-col px-5 pt-4 wide:flex-row wide:items-center wide:gap-10 wide:overflow-y-auto wide:px-8 wide:py-4">
       <div className="flex min-h-0 flex-1 flex-col wide:h-full wide:justify-center">
       <div className="flex items-center justify-between">
+        <button type="button" aria-label="Month before" className="press grid h-11 w-11 place-items-center bg-cloud ring-1 ring-line" onClick={() => setCursor(shiftDate(`${year}-${String(month).padStart(2, "0")}-01`, -1))}><ChevronLeft className="size-5" /></button>
         <StreakBadge percent={goalPercent(completions, today, slots)} large />
-        <div className="flex gap-2">
-          <button type="button" aria-label="Month before" className="press grid h-11 w-11 place-items-center bg-cloud ring-1 ring-line" onClick={() => setCursor(shiftDate(`${year}-${String(month).padStart(2, "0")}-01`, -1))}><ChevronLeft className="size-5" /></button>
-          <button type="button" aria-label="Month after" className="press grid h-11 w-11 place-items-center bg-cloud ring-1 ring-line" onClick={() => setCursor(shiftDate(`${year}-${String(month).padStart(2, "0")}-28`, 10))}><ChevronRight className="size-5" /></button>
-        </div>
+        <button type="button" aria-label="Month after" className="press grid h-11 w-11 place-items-center bg-cloud ring-1 ring-line" onClick={() => setCursor(shiftDate(`${year}-${String(month).padStart(2, "0")}-28`, 10))}><ChevronRight className="size-5" /></button>
       </div>
       <h1 className="mt-2 text-center text-base font-medium">{title}</h1>
       <div className="mt-2 tiny:mt-1 grid grid-cols-7 gap-1 text-center text-[0.6875rem] text-muted">
@@ -76,7 +74,7 @@ function History() {
       </div>
       </div>
       <div className="pb-3 wide:flex-1">
-      <div className="mt-3 tiny:mt-1 flex items-center gap-3 bg-cloud p-2 ring-1 ring-line wide:flex-col wide:py-6 wide:text-center">
+      <div className="mt-3 tiny:mt-1 flex flex-col items-center gap-1 bg-cloud p-2 text-center ring-1 ring-line wide:gap-3 wide:py-6">
         <div className="h-20 w-20 short:h-14 short:w-14 shrink-0 wide:h-60 wide:w-60">
           <SheepStill percent={percent} sheep={settings.activeSheep} />
         </div>
@@ -86,14 +84,14 @@ function History() {
         </div>
       </div>
       {keptToday.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">No prayer this day</p>
+        <p className="mt-3 text-center text-sm text-muted">No prayer this day</p>
       ) : (
-        <ul className="mt-2 grid grid-cols-3 gap-2">
+        <ul className="mt-2 flex justify-center gap-2">
           {keptToday.map((slot) => {
             const row = completions.find((item) => item.date === selected && item.slot === slot);
             const time = row ? new Date(row.completedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
             return (
-              <li key={slot} className="bg-water-soft px-2 py-2 text-center">
+              <li key={slot} className="max-w-40 flex-1 bg-water-soft px-2 py-2 text-center">
                 <span className="block text-sm">{SLOT_LABEL[slot]}</span>
                 <span className="block text-xs text-muted">{time}</span>
               </li>

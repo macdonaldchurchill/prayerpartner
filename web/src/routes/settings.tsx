@@ -51,7 +51,7 @@ function SettingsScreen() {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
-      <h1 className="text-xl font-medium">Settings</h1>
+      <h1 className="text-center text-xl font-medium">Settings</h1>
       <TimeRing
         slot={slot}
         morningOn={settings.morningOn}
@@ -208,7 +208,7 @@ function SettingsScreen() {
               ))}
             </div>
             <div className="mt-4 flex flex-col gap-1">
-              <Toggle label={PARTNER_URL ? "Voice in ready prayers" : "Voice"} on={settings.narration} onToggle={() => set({ narration: !settings.narration })} />
+              <Toggle label={PARTNER_URL ? "Voice when there is no internet" : "Voice"} on={settings.narration} onToggle={() => set({ narration: !settings.narration })} />
             </div>
           </Panel>
         )}
@@ -257,7 +257,7 @@ function SettingsScreen() {
                 ? "Your request goes to our prayer service and Google Gemini only to write your prayers. We do not store it. Your notes and history stay on this phone. There is no account."
                 : "Your prayers stay on this phone. You can save a copy from the App tab. There is no account, and nothing is sent anywhere."}{native ? "" : " Reminders work while the app is open."}
             </p>
-            <p className="mt-3 text-sm leading-relaxed">For people aged 18 and over. Prayers are written by AI, so read them with your Bible.</p>
+            <p className="mt-3 text-sm leading-relaxed">For people aged 18 and over.</p>
             <a href={PRIVACY} target="_blank" rel="noreferrer" className="press mt-4 flex h-11 items-center justify-center bg-water-soft text-sm text-water">
               Privacy policy
             </a>

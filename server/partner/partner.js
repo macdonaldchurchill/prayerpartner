@@ -141,10 +141,11 @@ const sentences = (lines) => lines.join(" ").split(/(?<=[.!?])\s+/).map(same).fi
 const PRAISES = ["Psalm 8:1-4", "Psalm 19:1-4", "Psalm 135:1-3", "Psalm 29:1-4", "Psalm 33:1-5", "Psalm 36:5-7", "Psalm 47:1-2", "Psalm 66:1-4", "Psalm 84:1-2", "Psalm 92:1-4", "Psalm 93:1-2", "Psalm 95:1-5", "Psalm 96:1-4", "Psalm 98:1-4", "Psalm 99:1-3", "Psalm 100:1-3", "Psalm 104:33-34", "Psalm 113:1-4", "Psalm 145:1-4", "Psalm 146:1-2", "Psalm 147:1-5", "Psalm 148:1-4", "Psalm 150:1-3"];
 const THANKS = ["Psalm 9:1-2", "Psalm 30:11-12", "Psalm 65:9-10", "Psalm 107:1-3", "Psalm 116:1-2", "Psalm 118:28-29", "Psalm 136:1-3", "Psalm 138:1-3", "Psalm 111:1-4", "Psalm 105:1-3", "Psalm 126:1-3"];
 /** Gemini's psalm when it is real, short enough and new. Otherwise one from the approved list that has not been used. */
-async function psalm(ref, list, used, site, fetcher) {
+const chapter = (ref) => same(ref).split(":")[0];
+async function psalm(ref, list, used, site, fetcher, near = []) {
   const start = used.length % list.length;
   for (const next of [ref, ...list.slice(start), ...list.slice(0, start)]) {
-    if (typeof next !== "string" || !/^\s*Psalms? /.test(next) || used.includes(same(next.replace("Psalms", "Psalm")))) continue;
+    if (typeof next !== "string" || !/^\s*Psalms? /.test(next) || used.includes(same(next.replace("Psalms", "Psalm"))) || near.includes(chapter(next.replace("Psalms", "Psalm")))) continue;
     const found = await bible(next, site, fetcher);
     if (found && found.text.length <= 560) return found;
   }
@@ -248,7 +249,8 @@ export async function writeDay(req, env, fetcher) {
     const said = new Set(Object.values(day).flatMap((d) => sentences(d.lines)));
     const refs = (d) => [d.verse, d.passage.ref].map(same);
     const read = new Set(Object.values(day).flatMap(refs));
-    const sung = Object.values(day).flatMap((d) => [d.worship.ref, d.thanks.ref].map(same));
+    // Not even another part of a psalm from today or the last two days
+    const sung = [...req.recent.slice(-30), ...Object.values(day).flatMap((d) => [d.worship.ref, d.thanks.ref])].map(chapter);
     for (const [n, d] of done.entries()) {
       if (typeof d === "string") continue;
       if (refs(d).some((t) => read.has(t))) {
@@ -256,10 +258,11 @@ export async function writeDay(req, env, fetcher) {
         continue;
       }
       refs(d).forEach((t) => read.add(t));
-      const past = [...req.recent.map(same), ...sung];
-      if (sung.includes(same(d.worship.ref))) d.worship = await psalm(null, PRAISES, past, site, fetcher);
-      if (sung.includes(same(d.thanks.ref)) || d.thanks.ref === d.worship.ref) d.thanks = await psalm(null, THANKS, [...past, same(d.worship.ref)], site, fetcher);
-      sung.push(same(d.worship.ref), same(d.thanks.ref));
+      const past = req.recent.map(same);
+      if (sung.includes(chapter(d.worship.ref))) d.worship = await psalm(null, PRAISES, past, site, fetcher, sung);
+      sung.push(chapter(d.worship.ref));
+      if (sung.includes(chapter(d.thanks.ref))) d.thanks = await psalm(null, THANKS, past, site, fetcher, sung);
+      sung.push(chapter(d.thanks.ref));
     }
     done.forEach((d, n) => {
       if (typeof d === "string") return;

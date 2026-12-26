@@ -24,7 +24,7 @@ function PrayerHome() {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-5">
-      <h1 className="text-xl font-medium">Today</h1>
+      <h1 className="text-center text-xl font-medium">Today</h1>
       <Scene id={SLOT_SCENE[nextOpenSlot(completions, today, enabledSlots(settings))]} className="art -mx-5 mt-3 min-h-28 flex-1" />
       <div className="mt-3 grid shrink-0 gap-2 pb-3">
         {enabledSlots(settings).map((slot) => {
