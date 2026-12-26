@@ -1,10 +1,10 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// The Android app. Its screens are the web app in ../web, built and packed inside the APK.
-// What lives here is what only Android can do: alarms, notifications, speech, saving and sharing.
+// The Android app: native Kotlin and Jetpack Compose. It shares its paintings, voice and readings with ../web.
 plugins {
     id("com.android.application") version "8.13.2"
     id("org.jetbrains.kotlin.android") version "2.2.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.21"
 }
 
 android {
@@ -16,8 +16,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
-        versionName = "2.0.${System.getenv("BUILD_NUMBER") ?: "0"}"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionName = "3.0.${System.getenv("BUILD_NUMBER") ?: "0"}"
     }
 
     signingConfigs {
@@ -51,33 +50,33 @@ android {
         }
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures { buildConfig = true; compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("webAssets"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("shared"))
     lint { warningsAsErrors = false; abortOnError = true }
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
-val webDist = file("../web/dist")
-val packWeb by tasks.registering(Sync::class) {
-    description = "Packs the built web app into the APK."
-    from(webDist) { exclude("bible/**", "sw.js", "manifest.webmanifest", "**/*.woff", "icon-*.png") }
-    into(layout.buildDirectory.dir("webAssets/www"))
-    doFirst { require(File(webDist, "index.html").exists()) { "Build the web app first: cd web && npm ci && npm run build" } }
+// The paintings, the recorded voice and the readings are shared with the website.
+val shared by tasks.registering(Sync::class) {
+    description = "Packs the paintings, the voice and the readings."
+    from("../web/public") { include("art/*.webp", "voice/*.mp3") }
+    from("../web/src/lib") { include("liturgy.json") }
+    into(layout.buildDirectory.dir("shared"))
 }
-tasks.named("preBuild") { dependsOn(packWeb) }
+tasks.named("preBuild") { dependsOn(shared) }
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.12.01"))
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
-    implementation("androidx.activity:activity-ktx:1.11.0")
-    implementation("androidx.webkit:webkit:1.14.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }
