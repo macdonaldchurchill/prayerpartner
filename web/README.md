@@ -66,3 +66,4 @@ The owner's order, from section 6 of `docs/PRD.md`. Do not shorten or reorder it
 - No prayer, verse, reading or opening may repeat. The phone remembers what was used and the prayer service refuses it.
 - While praying, never mention AI, writing or generating. A wait shows a verse and a progress bar. Who handles the words is explained in Settings and in the privacy policy.
 - Headings, readings and short words are centred.
+- Never tell people how to pray or what to leave out, and never put legal words or privacy links on a prayer screen. Those belong in Settings. "What are you praying for?" stands alone.

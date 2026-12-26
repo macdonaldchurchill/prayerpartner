@@ -3,7 +3,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Scene } from "@/components/scene";
 import { Btn } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
-import { PARTNER_URL } from "@/lib/partner";
 import { usePrayer } from "@/lib/store";
 import { CATEGORIES, type CategoryId, type SessionSlot } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -31,14 +30,6 @@ function RequestScreen() {
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
       <h1 className="text-center text-2xl font-medium">What are you praying for?</h1>
-      <p className="mt-1 text-center text-sm text-muted">
-        {PARTNER_URL ? "Say it in your own words. Leave out full names and phone numbers. " : "One request. Bring it every time you pray."}
-        {PARTNER_URL ? (
-          <a href="https://macdonaldchurchill.github.io/prayerpartner/privacy.html" target="_blank" rel="noreferrer" className="underline">
-            How your words are kept private
-          </a>
-        ) : null}
-      </p>
       <div className="mt-4 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
         <textarea
           value={text}

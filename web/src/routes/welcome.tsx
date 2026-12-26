@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
-import { SheepStill } from "@/components/sheep-scene";
+import { SheepScene } from "@/components/sheep-scene";
 import { Btn } from "@/components/ui";
 import { goalPatch } from "@/lib/flock";
 import { haptic } from "@/lib/haptics";
@@ -55,7 +55,7 @@ function Welcome() {
 
   return (
     <main className="split flex h-full flex-col px-5 pb-6 pt-6">
-      {wide && step > 0 ? <Scene id={step === 1 ? "morning" : "listen"} className="art" /> : null}
+      {wide && step === 1 ? <Scene id="morning" className="art" /> : null}
       {step === 0 && (
         <>
           <div className="relative -mx-5 -mt-6 min-h-0 flex-1 wide:absolute wide:inset-0 wide:m-0">
@@ -127,21 +127,25 @@ function Welcome() {
       )}
       {step === 2 && (
         <>
-          <div className="flex justify-end">
-            <button type="button" className="h-11 px-2 text-sm text-muted" onClick={() => finish(false)}>
+          <div className="relative -mx-5 -mt-6 min-h-0 flex-1 wide:absolute wide:inset-0 wide:m-0">
+            <div className="art h-full overflow-hidden">
+              <SheepScene percent={34} top={wide ? 0 : 200} label="Your sheep in the meadow" />
+            </div>
+            <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-12 pt-6 text-center text-white">
+              <h1 className="text-2xl font-medium leading-[2.75rem]">Reminders</h1>
+              <div className="mx-auto mt-3 w-full max-w-xs bg-white p-4 text-[#0b1a33] shadow-card">
+                <p className="text-sm font-medium">Time to pray</p>
+                <p className="mt-1 text-sm">Your Shepherd is waiting for you.</p>
+              </div>
+            </div>
+            <button type="button" className="absolute right-3 top-6 h-11 px-3 text-sm text-white" onClick={() => finish(false)}>
               Skip
             </button>
           </div>
-          <h1 className="mt-4 text-center text-2xl font-medium">Reminders</h1>
-          <p className="mt-2 text-center text-sm leading-relaxed text-muted">{native ? "Your phone will ring when it is time to pray, even when the app is closed." : "A quiet nudge while the app is open."}</p>
-          <div className="mx-auto mt-8 w-full max-w-xs bg-cloud p-4 shadow-card ring-1 ring-line">
-            <p className="text-center text-sm font-medium">Time to pray</p>
-            <p className="mt-1 text-center text-sm text-muted">Your Shepherd is waiting for you.</p>
-          </div>
-          <div className="mx-auto min-h-0 w-64 flex-1 py-6 wide:h-8 wide:flex-none wide:invisible">
-            <SheepStill percent={34} />
-          </div>
-          <Btn className="h-14 w-full text-base" onClick={() => finish(true)}>
+          <Btn
+            className="mt-5 h-14 w-full text-base wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
+            onClick={() => finish(true)}
+          >
             Remind me to pray
           </Btn>
         </>
