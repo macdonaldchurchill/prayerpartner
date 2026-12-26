@@ -5,10 +5,11 @@ import { bible, buildPrompt, makeHandler, parseRef, readRequest } from "./partne
 
 const ORIGIN = "https://macdonaldchurchill.github.io";
 const long = (n) => Array.from({ length: 7 }, (_, i) => `Lord, part ${i}. ${`I am still here and I need You ${n}. `.repeat(6)}`.trim());
+const taught = (n) => Array.from({ length: 4 }, (_, i) => `Part ${i} for ${n}. ${`God is near to you in this today ${n}${i}. `.repeat(5)}`.trim());
 const slot = (n, extra = {}) => ({
   title: `Father, My Exam ${n}`, // a different verse and reading for each time of day
   prayer: [`Lord, I am afraid of this exam ${n}.`, "Your word says in John 14:27, {verse} I need that.", `Help me remember what I read ${n}.`, ...long(n), "I leave it with You. Amen."],
-  verse: ["Psalm 56:3", "John 14:27", "Psalm 4:8"][n - 1], passage: ["Isaiah 41:10", "Isaiah 40:31", "Isaiah 43:1-2"][n - 1], reflection: "He knows your name.", worship: "Psalm 145:1-3", thanks: "Psalm 116:1-2", praise: "Thank You for being near.", ...extra,
+  verse: ["Psalm 56:3", "John 14:27", "Psalm 4:8"][n - 1], passage: ["Isaiah 41:10", "Isaiah 40:31", "Isaiah 43:1-2"][n - 1], reflection: "He knows your name.", teaching: taught(n), speak: [`Tell Him about it ${n}.`, "Ask Him for help.", "Bring your friends to Him."], worship: "Psalm 145:1-3", thanks: "Psalm 116:1-2", praise: "Thank You for being near.", ...extra,
 });
 const good = () => ({ morning: slot(1), afternoon: slot(2), night: slot(3), care: false });
 const body = (o = {}) => ({ v: 1, install: "abc-12345", date: "2026-12-24", request: "My JAMB exam on Saturday", category: "Guidance", day: 3, recent: ["Psalm 23:1"], ...o });
@@ -33,6 +34,8 @@ test("writes a day from the person's own words, with real Bible text", async () 
   assert.match(day.morning.lines[1], /“When I am afraid, I will put my trust in you\.”/);
   assert.equal(day.night.passage.ref, "Isaiah 43:1–2");
   assert.match(day.night.passage.text, /I have called you by your name/);
+  assert.equal(day.night.passage.teaching.length, 4);
+  assert.equal(day.night.speak.length, 3);
   const said = JSON.stringify(sent[0].body);
   for (const part of ["My JAMB exam on Saturday", "day 3", "Psalm 23:1", "STYLE GUIDE"]) assert.ok(said.includes(part), part);
   assert.ok(!said.includes("abc-12345") && !JSON.stringify(day).includes("secret-key"));
@@ -47,7 +50,7 @@ test("a bad answer is sent back once to be fixed", async () => {
   assert.match(JSON.stringify(sent[1].body), /Psalm 200:1 does not exist/);
   // the two good prayers were kept, so only the night was asked for again
   assert.deepEqual(sent[1].body.generationConfig.responseJsonSchema.required, ["night", "care", "gently"]);
-  for (const broken of [{ prayer: slot(1).prayer.slice(0, 5).concat("Amen.") }, { prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }]) {
+  for (const broken of [{ prayer: slot(1).prayer.slice(0, 5).concat("Amen.") }, { prayer: ["Hi. Amen."] }, { praise: "God told me you will pass." }, { reflection: "See http://x.y" }, { teaching: ["God is good."] }, { speak: [] }]) {
     const w = world({ ...good(), morning: slot(1, broken) });
     assert.equal((await w.handler(post(body()))).status, 502);
     assert.equal(w.sent.length, 3);

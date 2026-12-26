@@ -37,10 +37,12 @@ FORMAT, for each of morning, afternoon and night
   Use the length to go deeper, never to repeat. Move slowly through it: coming to God; what is happening; what it feels like inside; what they are afraid of or ashamed of; where God has been kind or near; the Bible words and what they mean here; the exact help they need; the other people in it; how they themselves want to change; letting go and trusting. Every paragraph must say something new about THIS request. No filler, no lists of general blessings.
    Exactly one paragraph contains the marker {verse} once, where the Bible words belong, after naming the reference, like: Your word says in John 14:27, {verse} Then say what those words mean for this request. Write only the marker, never the Bible words themselves. The last paragraph ends with "Amen."
 - verse: the reference for that marker. One verse, short, truly about this request. Example: "John 14:27".
-- passage: a different reading for them today, 1 to 3 verses in a row. Example: "Isaiah 43:1-2".
+- passage: a different reading for them today, 3 to 6 verses in a row that make one complete thought. Example: "Isaiah 43:1-4".
+- teaching: the teaching on that passage, spoken warmly to the person as "you", like a kind pastor sitting beside them. Exactly 4 paragraphs, 150 to 200 words in total, each paragraph 35 to 50 words and at most 330 characters. First: what is happening in the passage, who is speaking and to whom, only what the Bible itself shows. Second: what it teaches us about God. Third: what it means for the very thing they are praying about. Fourth: real encouragement for today, ending with one simple thing to think about while they are quiet with God. Do not copy the passage again, and do not repeat the prayer.
+- speak: exactly 3 short invitations that help them talk to God in their own words about this request. Each is one or two sentences, 15 to 30 words, at most 190 characters, spoken to them as "you". One about being honest with Him, one about asking Him, one about someone or something else in this situation to bring to Him. These are invitations, not prayers.
 - reflection: one gentle sentence, at most 90 characters, linking the passage to their request.
-- worship: a psalm of praise about who God is: His greatness, goodness or faithfulness. 2 to 5 verses in a row, always from Psalms, a different psalm each time. Example: "Psalm 145:1-4".
-- thanks: a psalm of thanksgiving to close with. 1 to 4 verses in a row, always from Psalms, not the same psalm as worship. Example: "Psalm 116:1-2".
+- worship: a psalm of praise about who God is: His greatness, goodness or faithfulness. 4 to 8 verses in a row, always from Psalms, a different psalm each time. Example: "Psalm 145:1-7".
+- thanks: a psalm of thanksgiving to close with. 3 to 6 verses in a row, always from Psalms, not the same psalm as worship. Example: "Psalm 116:1-5".
 - praise: a short prayer of thanks, at most 320 characters, that fits their situation and closes the time of prayer. No Bible quotation. Do not thank God as if the request was already granted.
 And once for the day:
 - care: true only if the words suggest the person may be in danger, being hurt, or thinking of ending their life. Otherwise false.
@@ -49,8 +51,8 @@ And once for the day:
 const text = { type: "string" };
 const slotSchema = {
   type: "object",
-  properties: { title: text, prayer: { type: "array", items: text }, verse: text, passage: text, reflection: text, worship: text, thanks: text, praise: text },
-  required: ["title", "prayer", "verse", "passage", "reflection", "worship", "thanks", "praise"],
+  properties: { title: text, prayer: { type: "array", items: text }, verse: text, passage: text, reflection: text, teaching: { type: "array", items: text }, speak: { type: "array", items: text }, worship: text, thanks: text, praise: text },
+  required: ["title", "prayer", "verse", "passage", "reflection", "teaching", "speak", "worship", "thanks", "praise"],
 };
 export const schemaFor = (slots) => ({
   type: "object",
@@ -106,7 +108,7 @@ export function parseRef(ref) {
   if (!code) return null;
   const from = Number(m[3]);
   const to = m[4] ? Number(m[4]) : from;
-  if (to < from || to - from > 4) return null;
+  if (to < from || to - from > 7) return null;
   const book = code === "PSA" ? "Psalm" : m[1];
   return { code, chapter: m[2], from, to, label: `${book} ${m[2]}:${from}${to > from ? `–${to}` : ""}` };
 }
@@ -138,6 +140,8 @@ const MIN_WORDS = 300;
 
 const same = (t) => t.toLowerCase().replace(/[–-]/g, "-").replace(/[^\p{L}\p{N}:-]+/gu, " ").trim();
 const sentences = (lines) => lines.join(" ").split(/(?<=[.!?])\s+/).map(same).filter((t) => t.split(" ").length >= 6);
+/** A reading that stops in the middle of a sentence ends with a full stop on the screen. */
+const whole = (found) => found && { ...found, text: found.text.replace(/[\s,;:–—-]+$/, ".") };
 const PRAISES = ["Psalm 8:1-4", "Psalm 19:1-4", "Psalm 135:1-3", "Psalm 29:1-4", "Psalm 33:1-5", "Psalm 36:5-7", "Psalm 47:1-2", "Psalm 66:1-4", "Psalm 84:1-2", "Psalm 92:1-4", "Psalm 93:1-2", "Psalm 95:1-5", "Psalm 96:1-4", "Psalm 98:1-4", "Psalm 99:1-3", "Psalm 100:1-3", "Psalm 104:33-34", "Psalm 113:1-4", "Psalm 145:1-4", "Psalm 146:1-2", "Psalm 147:1-5", "Psalm 148:1-4", "Psalm 150:1-3"];
 const THANKS = ["Psalm 9:1-2", "Psalm 30:11-12", "Psalm 65:9-10", "Psalm 107:1-3", "Psalm 116:1-2", "Psalm 118:28-29", "Psalm 136:1-3", "Psalm 138:1-3", "Psalm 111:1-4", "Psalm 105:1-3", "Psalm 126:1-3"];
 /** Gemini's psalm when it is real, short enough and new. Otherwise one from the approved list that has not been used. */
@@ -147,9 +151,9 @@ async function psalm(ref, list, used, site, fetcher, near = []) {
   for (const next of [ref, ...list.slice(start), ...list.slice(0, start)]) {
     if (typeof next !== "string" || !/^\s*Psalms? /.test(next) || used.includes(same(next.replace("Psalms", "Psalm"))) || near.includes(chapter(next.replace("Psalms", "Psalm")))) continue;
     const found = await bible(next, site, fetcher);
-    if (found && found.text.length <= 560) return found;
+    if (found && found.text.length <= 900) return whole(found);
   }
-  return bible(list[start], site, fetcher);
+  return whole(await bible(list[start], site, fetcher));
 }
 
 const PROMISES = /\b(guarantee|you will be (healed|cured)|god told me|thus says the lord)\b/i;
@@ -160,6 +164,11 @@ export async function finish(slot, p, site, fetcher, before = {}) {
   const used = (before.recent ?? []).map(same);
   const bad = (why) => `${slot}: ${why}`;
   if (!p || !Array.isArray(p.prayer) || ![p.title, p.verse, p.passage, p.reflection, p.praise, ...p.prayer].every((t) => typeof t === "string" && t.trim())) return bad("a field is missing");
+  const strings = (v) => Array.isArray(v) && v.every((t) => typeof t === "string" && t.trim());
+  if (!strings(p.teaching) || !strings(p.speak)) return bad("teaching or speak is missing");
+  const taught = p.teaching.join(" ").split(/\s+/).length;
+  if (taught < 110 || taught > 260 || p.teaching.length < 3 || p.teaching.length > 6 || p.teaching.some((t) => t.length > 480)) return bad(`the teaching has ${taught} words in ${p.teaching.length} paragraphs; write 150 to 200 words in 4 paragraphs`);
+  if (p.speak.length < 2 || p.speak.length > 4 || p.speak.some((t) => t.length > 260)) return bad("speak must be exactly 3 short invitations");
   const lines = p.prayer.map((l) => l.trim());
   const count = lines.join(" ").split(/\s+/).length;
   if (count < MIN_WORDS) return bad(`the prayer has only ${count} words; write 400 to 480 words in 11 or 12 paragraphs`);
@@ -168,7 +177,7 @@ export async function finish(slot, p, site, fetcher, before = {}) {
   if (lines.some((l) => l.length > 420)) return bad("a paragraph is too long");
   if (!/amen[.!]?$/i.test(lines[lines.length - 1])) return bad("end with Amen.");
   if (p.title.split(/\s+/).length > 12 || p.reflection.length > 140 || p.praise.length > 450) return bad("title, reflection or praise is too long");
-  const all = [p.title, p.reflection, p.praise, ...lines].join("\n").replace("{verse}", "");
+  const all = [p.title, p.reflection, p.praise, ...p.teaching, ...p.speak, ...lines].join("\n").replace("{verse}", "");
   if (NOISE.test(all)) return bad("no links or markup");
   if (PROMISES.test(all)) return bad("do not promise results or speak for God");
   if (used.includes(same(p.title)) || used.includes(same(p.verse)) || used.includes(same(p.passage))) return bad("the title, verse or passage was used on an earlier day; choose new ones");
@@ -176,14 +185,15 @@ export async function finish(slot, p, site, fetcher, before = {}) {
   if (began.includes(same(lines[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(" ").slice(0, 150)))) return bad("this prayer begins like an earlier one; begin differently");
   const verse = await bible(p.verse, site, fetcher);
   if (!verse || verse.text.length > 260) return bad(`${p.verse} does not exist or is too long; choose one short verse`);
-  const passage = await bible(p.passage, site, fetcher);
-  if (!passage || passage.text.length > 620) return bad(`${p.passage} does not exist or is too long; choose 1 to 3 verses`);
+  const passage = whole(await bible(p.passage, site, fetcher));
+  if (!passage || passage.text.length > 900) return bad(`${p.passage} does not exist or is too long; choose 3 to 5 shorter verses`);
   const words = verse.text.replace(/(?!^)“/g, "‘").replace(/”(?!$)/g, "’").replace(/^[“"‘]+|[”"’]+$/g, "").replace(/[;,:]$/, ".").replace(/^[a-z]/, (c) => c.toUpperCase());
   return {
     title: p.title.trim(),
     lines: lines.map((l) => l.replace(/[“"]?\{verse\}[”"]?/, `“${words}”`)),
     verse: verse.ref,
-    passage: { ...passage, reflection: p.reflection.trim() },
+    passage: { ...passage, reflection: p.reflection.trim(), teaching: p.teaching.map((t) => t.trim()) },
+    speak: p.speak.map((t) => t.trim()),
     worship: await psalm(p.worship, PRAISES, used, site, fetcher),
     thanks: await psalm(p.thanks, THANKS, used, site, fetcher),
     praise: p.praise.trim(),
@@ -246,7 +256,7 @@ export async function writeDay(req, env, fetcher) {
     }
     const done = await Promise.all(left.map((s) => finish(s, answer?.[s], site, fetcher, req)));
     // The three prayers of one day must not share a sentence either
-    const said = new Set(Object.values(day).flatMap((d) => sentences(d.lines)));
+    const said = new Set(Object.values(day).flatMap((d) => sentences([...d.lines, ...d.passage.teaching])));
     const refs = (d) => [d.verse, d.passage.ref].map(same);
     const read = new Set(Object.values(day).flatMap(refs));
     // Not even another part of a psalm from today or the last two days
@@ -266,13 +276,13 @@ export async function writeDay(req, env, fetcher) {
     }
     done.forEach((d, n) => {
       if (typeof d === "string") return;
-      const own = sentences(d.lines.filter((l) => !l.includes("“")));
+      const own = sentences([...d.lines.filter((l) => !l.includes("“")), ...d.passage.teaching]);
       if (own.some((t) => said.has(t))) done[n] = `${left[n]}: it repeats a sentence from another prayer today`;
       else own.forEach((t) => said.add(t));
     });
     if (care) {
       done.forEach((d, n) => {
-        const found = typeof d !== "string" && HOPELESS.exec([d.title, d.praise, ...d.lines].join("\n"));
+        const found = typeof d !== "string" && HOPELESS.exec([d.title, d.praise, ...d.passage.teaching, ...d.speak, ...d.lines].join("\n"));
         if (found) done[n] = `${left[n]}: this person may be in danger. Do not write "${found[0]}" or anything like it. Say only that they are hurting, then speak of being held, loved, safe and helped`;
       });
     }
