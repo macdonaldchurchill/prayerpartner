@@ -40,7 +40,7 @@ function Home() {
             <StreakBadge percent={percent} />
           </Link>
           <div className="flex h-12 items-center text-white">
-            <p className="text-2xl font-medium leading-none tabular-nums">{percent}%</p>
+            <p className="text-xl font-medium leading-none tabular-nums">{percent}%</p>
           </div>
           <Link to="/flock" aria-label="Your flock" className="press pointer-events-auto block h-12 w-12 rounded-full bg-cloud p-1.5">
             <SheepStill sheep={settings.activeSheep} />
@@ -65,7 +65,7 @@ function Home() {
           <Pencil className="size-4 shrink-0 text-muted" aria-label="Change prayer request" />
         </Link>
       ) : null}
-      <Btn className="mt-2 h-14 w-full justify-between text-base" onClick={done ? () => void navigate({ to: "/reward", search: { slot: open } }) : begin}>
+      <Btn className="mt-2 h-14 w-full justify-between" onClick={done ? () => void navigate({ to: "/reward", search: { slot: open } }) : begin}>
         {done ? "Celebrate today" : `Begin ${SLOT_LABEL[open].toLowerCase()} prayer`}
         <ArrowRight className="size-5" aria-hidden="true" />
       </Btn>

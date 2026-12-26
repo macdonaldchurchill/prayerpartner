@@ -194,7 +194,7 @@ function SettingsScreen() {
         {tab === "Prayer" && (
           <Panel>
             <p className="text-sm font-medium">Meditation</p>
-            <p className="mt-1 text-3xl font-medium">{settings.meditationMin} minutes</p>
+            <p className="mt-1 text-xl font-medium">{settings.meditationMin} minutes</p>
             <div className="mt-3 grid grid-cols-3">
               {([3, 5, 10] as const).map((mins) => (
                 <button
@@ -215,7 +215,7 @@ function SettingsScreen() {
 
         {tab === "Bible" && (
           <Panel>
-            <p className="text-3xl font-medium">Bible version</p>
+            <p className="text-sm font-medium">Bible version</p>
             <div className="mt-4 grid gap-2">
               <Choice on={settings.bible === "web"} onClick={() => set({ bible: "web" })}>
                 World English Bible
@@ -229,7 +229,7 @@ function SettingsScreen() {
 
         {tab === "Appearance" && (
           <Panel>
-            <p className="text-3xl font-medium">{settings.appearance === "sky" ? "Day" : "Dusk"}</p>
+            <p className="text-sm font-medium">{settings.appearance === "sky" ? "Day" : "Dusk"}</p>
             <div className="mt-4 grid grid-cols-2">
               <Choice on={settings.appearance === "sky"} onClick={() => set({ appearance: "sky" })}>
                 Day
@@ -243,7 +243,7 @@ function SettingsScreen() {
 
         {tab === "Haptics" && (
           <Panel>
-            <p className="text-3xl font-medium">{settings.haptics ? "On" : "Off"}</p>
+            <p className="text-sm font-medium">{settings.haptics ? "On" : "Off"}</p>
             <div className="mt-4">
               <Toggle label="Haptic feedback" on={settings.haptics} onToggle={() => set({ haptics: !settings.haptics })} />
             </div>
@@ -266,7 +266,7 @@ function SettingsScreen() {
 
         {tab === "General" && (
           <Panel>
-            <p className="text-3xl font-medium">{nativeStatus()?.version ?? "2.0"}</p>
+            <p className="text-sm font-medium">{nativeStatus()?.version ?? "2.0"}</p>
             <p className="mt-1 text-sm text-muted">Prayer Partner</p>
             <button
               type="button"
@@ -386,7 +386,7 @@ function TimeRing({
         ))}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="text-3xl font-medium tabular-nums tracking-tight">{time}</p>
+        <p className="text-2xl font-medium tabular-nums tracking-tight">{time}</p>
         <p className="mt-1 text-xs text-muted">{label}</p>
       </div>
       {arcs.map((arc, index) => (

@@ -41,7 +41,7 @@ function History() {
         <StreakBadge percent={goalPercent(completions, today, slots)} large />
         <button type="button" aria-label="Month after" className="press grid h-11 w-11 place-items-center bg-cloud ring-1 ring-line" onClick={() => setCursor(shiftDate(`${year}-${String(month).padStart(2, "0")}-28`, 10))}><ChevronRight className="size-5" /></button>
       </div>
-      <h1 className="mt-2 text-center text-base font-medium">{title}</h1>
+      <h1 className="mt-2 text-center text-sm font-medium">{title}</h1>
       <div className="mt-2 tiny:mt-1 grid grid-cols-7 gap-1 text-center text-[0.6875rem] text-muted">
         {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
           <span key={`${day}${index}`}>{day}</span>

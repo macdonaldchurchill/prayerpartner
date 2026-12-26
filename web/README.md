@@ -22,7 +22,7 @@ A push to the default branch that touches `web/` publishes the site (`.github/wo
 1. Each screen fits one phone view with no scrolling. Check 390x844 and 360x640, a tablet upright (600x895) and turned (960x552), and a computer (1440x900).
 2. Fills every screen (`src/lib/layout.ts`): one column upright, picture and words side by side when wide. Sizes are in rem, never px, so everything grows together.
 3. Square corners (except the day streak and flock badges and the sheep at the top of the flock page, which are circles), Poppins (400 and 500). The brand colour is the blue of the logo, `#012c6f` (`public/logo.svg`). Not yellow. The big cloud is white at all times, even when it rains, and never flat grey.
-4. While praying, the words get half of the page and the painting what is left. `src/lib/fit-text.ts` measures the words so each page holds as much as it can.
+4. While praying, the painting keeps about a third of the page or more and the words get the rest. `src/lib/fit-text.ts` measures the words, uses as few pages as it can and fills them evenly.
 5. Few words on screen.
 6. Prayer cannot be skipped. Meditation (3 minutes) must finish before Continue works.
 7. No ads, no paywall, and no donation request inside prayer. Sheep are earned, never bought, never taken back.
@@ -65,7 +65,9 @@ The owner's order, from section 6 of `docs/PRD.md`. Do not shorten or reorder it
 
 - No prayer, verse, reading or opening may repeat. The phone remembers what was used and the prayer service refuses it.
 - While praying, never mention AI, writing or generating. A wait shows a verse and a progress bar. Who handles the words is explained in Settings and in the privacy policy.
-- Headings, readings and short words are centred.
+- Headings and hymns are centred. Prayers, readings and teachings are justified, and no line holds one word alone.
+- Type stays small: 14px words, 16px step names, 20px for a single number. Do not enlarge text to fill a page.
+- What can go on by itself does: meditation begins and ends by itself, and after Amen the rain, any new sheep and Home follow with no taps.
 - Never tell people how to pray or what to leave out, and never put legal words or privacy links on a prayer screen. Those belong in Settings. "What are you praying for?" stands alone.
 - The Word is a full passage with a teaching and encouragement (what is happening, what it says about God, what it means for this request, one thing to think about). Never a lone verse with one line.
 - All words read while praying are one size. The painting fills whatever the words leave: no empty space.

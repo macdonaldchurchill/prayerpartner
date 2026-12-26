@@ -29,14 +29,14 @@ function RequestScreen() {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
-      <h1 className="text-center text-2xl font-medium">What are you praying for?</h1>
+      <h1 className="text-balance text-center text-lg font-medium">What are you praying for?</h1>
       <div className="mt-4 flex min-h-20 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
         <textarea
           value={text}
           maxLength={400}
           onChange={(e) => setText(e.target.value)}
           placeholder="Lord, please..."
-          className="h-24 min-h-14 max-h-full tiny:h-14 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
+          className="h-24 min-h-14 max-h-full tiny:h-14 w-full resize-none bg-transparent text-sm font-normal leading-relaxed text-ink outline-none"
         />
       </div>
       <div className="mt-3 tiny:mt-2 grid shrink-0 grid-cols-2 gap-2 tiny:gap-1.5">
@@ -49,7 +49,7 @@ function RequestScreen() {
               setCategory(item.id);
             }}
             className={cn(
-              "press flex h-12 tiny:h-10 items-center px-3 text-left text-[0.8125rem] leading-tight",
+              "press flex h-12 tiny:h-10 items-center px-3 text-left text-balance text-xs leading-tight",
               category === item.id ? "bg-primary text-on-primary" : "bg-cloud text-ink ring-1 ring-line",
             )}
           >

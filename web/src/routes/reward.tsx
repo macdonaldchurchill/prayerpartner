@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { SheepScene } from "@/components/sheep-scene";
+import { cn } from "@/lib/cn";
 import { Btn } from "@/components/ui";
 import { enabledSlots, goalPercent, localDate } from "@/lib/dates";
 import { flockStats, ownedIds, sheepById } from "@/lib/flock";
@@ -39,6 +40,7 @@ function Reward() {
   const [shown, setShown] = useState(from);
   const [settled, setSettled] = useState(!fresh);
   const [gift, setGift] = useState(false);
+  const [sharing, setSharing] = useState(0);
   const stop = useRef<() => void>(() => undefined);
   const full = percent >= 100;
   const night = settings.appearance === "dusk";
@@ -58,6 +60,18 @@ function Reward() {
     void navigate({ to: "/" });
   };
 
+  const goOn = () => {
+    stop.current();
+    if (won.length) setGift(true);
+    else home();
+  };
+  // After a prayer the page moves on by itself. A tap on the picture goes sooner.
+  useEffect(() => {
+    if (!fresh || !settled || gift) return;
+    const id = window.setTimeout(goOn, full ? 9000 : 1600);
+    return () => window.clearTimeout(id);
+  }, [fresh, settled, gift, sharing]);
+
   if (gift && won.length) {
     const sheep = sheepById(won[won.length - 1]);
     return (
@@ -66,13 +80,13 @@ function Reward() {
           <SheepScene percent={percent} sheep={sheep.id} night={night} top={110} onTap={() => haptic("select")} label={sheep.name} />
           <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-40 pt-8 text-center text-white">
             <p className="rise text-sm">A new sheep joins your flock</p>
-            <h1 className="pop mt-1 text-4xl font-medium" style={{ animationDelay: "120ms" }}>
+            <h1 className="pop mt-1 text-2xl font-medium" style={{ animationDelay: "120ms" }}>
               {sheep.name}
             </h1>
           </div>
         </div>
         <Btn
-          className="h-14 w-full text-base"
+          className="h-14 w-full"
           onClick={() => {
             patchSettings({ activeSheep: sheep.id });
             home();
@@ -88,8 +102,8 @@ function Reward() {
   }
 
   return (
-    <main className="split flex h-full flex-col px-5 pb-5">
-      <div className="art relative -mx-5 min-h-0 flex-1">
+    <main className={cn("split flex h-full flex-col px-5", (full || !fresh) && "pb-5")}>
+      <div className={cn("art relative -mx-5 min-h-0 flex-1", fresh && !full && "whole")}>
         <SheepScene
           percent={percent}
           from={from}
@@ -102,48 +116,44 @@ function Reward() {
             haptic("rain");
             setSettled(true);
           }}
-          onTap={() => haptic("select")}
+          onTap={fresh ? goOn : () => haptic("select")}
+          label={fresh ? "Go on" : undefined}
         />
         <div className="sky-veil pointer-events-none absolute inset-x-0 top-0 h-44 pt-7 text-center text-white">
-          <p className="text-3xl font-medium leading-none tabular-nums">{shown}%</p>
+          <p className="text-xl font-medium leading-none tabular-nums">{shown}%</p>
         </div>
       </div>
       {full ? (
         <div className="flex min-h-20 flex-col justify-center py-2 text-center">
           {settled ? (
-            <p className="rise text-sm leading-relaxed">
+            <p className="rise text-balance text-sm leading-relaxed">
               “If the clouds be full of rain, they empty themselves upon the earth.”
               <span className="mt-1 block text-xs text-muted">Ecclesiastes 11:3</span>
             </p>
           ) : null}
         </div>
-      ) : (
+      ) : fresh ? null : (
         <div className="h-4" />
       )}
       <div className="flex gap-2">
         {full ? (
           <Btn
             tone="ghost"
-            className="h-14 flex-1"
+            className="flex-1"
             onClick={() => {
               haptic("tap");
+              setSharing((n) => n + 1); // the page waits again after a share
               void shareSheep({ sheep: settings.activeSheep, percent, title: "My sheep is full today" });
             }}
           >
             Share
           </Btn>
         ) : null}
-        <Btn
-          className="h-14 flex-[2] text-base"
-          onClick={() => {
-            haptic("tap");
-            stop.current();
-            if (won.length) setGift(true);
-            else home();
-          }}
-        >
-          {won.length ? "See what came" : "Home"}
-        </Btn>
+        {fresh ? null : (
+          <Btn className="flex-[2]" onClick={home}>
+            Home
+          </Btn>
+        )}
       </div>
     </main>
   );

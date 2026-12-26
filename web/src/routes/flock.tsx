@@ -26,7 +26,7 @@ function Flock() {
           <SheepStill sheep={active.id} />
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-medium leading-tight">{active.name}</h1>
+          <h1 className="text-lg font-medium leading-tight">{active.name}</h1>
           <p className="mt-0.5 text-sm text-water">
             {owned.length} of {FLOCK.length} in your flock
           </p>
@@ -67,7 +67,7 @@ function Flock() {
               <span className="min-h-0 w-full flex-1">
                 <SheepStill sheep={sheep.id} locked={!open} />
               </span>
-              <span className={cn("mt-1 text-center text-[0.6875rem] leading-tight", !open && "text-muted")}>{open ? sheep.name : sheep.hint}</span>
+              <span className={cn("mt-1 text-center text-balance text-[0.6875rem] leading-tight", !open && "text-muted")}>{open ? sheep.name : sheep.hint}</span>
             </button>
           );
         })}

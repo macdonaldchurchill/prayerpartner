@@ -7,7 +7,7 @@ import { Btn } from "@/components/ui";
 import { localDate } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/cn";
-import { pagesFor, WORDS } from "@/lib/fit-text";
+import { pagesFor, tidy, WORDS } from "@/lib/fit-text";
 import { useWide } from "@/lib/layout";
 import { native } from "@/lib/native";
 import { hymnFor, psalmFor, speakFor, STAGES, STAGE_TITLE, thanksFor, wordFor, type Reading, type Stage } from "@/lib/liturgy";
@@ -167,16 +167,16 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
 
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
-      <header className="relative text-center">
+      <header className={cn("relative text-center", stage === "amen" && "wide:sr-only")}>
         <p className="text-xs text-muted">{SLOT_LABEL[slot]}</p>
-        <h1 className="text-xl font-medium">{STAGE_TITLE[stage]}</h1>
+        <h1 className="text-base font-medium">{STAGE_TITLE[stage]}</h1>
         {stage === "amen" ? null : (
           <button type="button" onClick={leave} className="absolute -left-2 top-0 h-11 whitespace-nowrap px-2 text-sm">
             {focus ? "Leave" : "Back"}
           </button>
         )}
       </header>
-      <StageDots stage={stage} />
+      {stage === "amen" && wide ? null : <StageDots stage={stage} />}
       <section className="mt-3 flex min-h-0 flex-1 flex-col">
         {stage === "opening" && waiting && (
           <PrepareStage
@@ -216,7 +216,7 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
         )}
         {stage === "worship" && <ReadStage key="worship" scene="praise" title={worship.ref} lead={worship.text} onDone={() => go("still")} />}
         {stage === "personal" && (
-          <ReadStage key="personal" scene="listen" quote={request?.text} lead={speakFor(slot, today)} more={mine?.speak} centred onDone={() => go("thanks")} />
+          <ReadStage key="personal" scene="listen" quote={request?.text} lead={speakFor(slot, today)} more={mine?.speak} onDone={() => go("thanks")} />
         )}
         {stage === "thanks" && (
           <ReadStage
@@ -225,7 +225,6 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
             title={thanks.ref}
             lead={thanks.text}
             more={mine ? [mine.praise] : []}
-            centred
             action="Amen"
             onDone={() => {
               const added = completeSession(slot);
@@ -276,7 +275,10 @@ function SessionScreen({ slot }: { slot: SessionSlot }) {
               });
               setNow(Date.now());
             }}
-            onComplete={() => go("personal")}
+            onComplete={() => {
+              haptic("success");
+              go("personal");
+            }}
           />
         )}
       </section>
@@ -322,7 +324,7 @@ function PrepareStage({ ready, away, care, onOpen, onAgain, onGoOn }: { ready: b
   }, [ready, away]);
   return (
     <div className="flex min-h-0 flex-1 flex-col text-center">
-      <p className="mt-2 text-balance text-xl leading-relaxed">{away ? (navigator.onLine ? "Today's prayer is not here yet." : "There is no internet right now.") : "Be still, and know that I am God."}</p>
+      <p className="mt-2 text-balance text-base leading-relaxed">{away ? (navigator.onLine ? "Today's prayer is not here yet." : "There is no internet right now.") : "Be still, and know that I am God."}</p>
       <p className="mt-1 text-sm text-muted">{away ? "God still hears you." : "Psalm 46:10"}</p>
       {care ? <CareNote /> : null}
       <Scene id="listen" className="art -mx-5 mt-3 min-h-28 flex-1" />
@@ -367,12 +369,12 @@ function PrayerStage({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="read shrink-0">
+      <div className="read">
         <p className="mb-2 text-balance text-center text-sm font-medium text-accent">{title}</p>
         {care ? <CareNote /> : null}
-        <div data-words className={cn("space-y-3", WORDS)}>
+        <div data-words key={page} className={cn("words-in space-y-3", WORDS)}>
           {text.split("\n\n").map((words, i) => (
-            <p key={i}>{words}</p>
+            <p key={i}>{tidy(words)}</p>
           ))}
         </div>
       </div>
@@ -394,27 +396,26 @@ function PrayerStage({
 
 /**
  * A reading, a psalm, a hymn or an invitation, and what is said about it. Long ones turn over like the prayer does.
- * The reading itself is centred. A teaching reads from the left, unless `centred`.
  */
-function ReadStage({ scene, title, quote, lead, more = [], centred = false, action = "Continue", onDone }: { scene: SceneId; title?: string; quote?: string; lead: string; more?: string[]; centred?: boolean; action?: string; onDone: () => void }) {
+function ReadStage({ scene, title, quote, lead, more = [], action = "Continue", onDone }: { scene: SceneId; title?: string; quote?: string; lead: string; more?: string[]; action?: string; onDone: () => void }) {
   const wide = useWide();
   const [at, setAt] = useState(0);
   const pages = useMemo(() => {
     const parts = [...lead.split("\n\n"), ...more];
     return pagesFor(parts, quote ? 60 + 24 * Math.ceil(quote.length / 40) : 0);
   }, [lead, more.join(), quote, wide]);
-  const leads = lead.split("\n\n").length;
   const page = Math.min(at, pages.length - 1);
   const last = page === pages.length - 1;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="read shrink-0">
+      <div className="read">
         {title ? <p className="mb-2 text-center text-sm font-medium text-accent">{title}</p> : null}
         {quote && page === 0 ? <p className="mb-3 bg-water-soft p-3 text-center text-sm leading-relaxed text-water">“{quote}”</p> : null}
-        <div data-words className={cn("space-y-3", WORDS)}>
+        <div data-words key={page} className={cn("words-in space-y-3", WORDS)}>
           {pages[page].text.split("\n\n").map((words, i) => (
-            <p key={i} className={centred || pages[page].first + i < leads ? "text-center" : undefined}>
-              {words}
+            // A hymn keeps its own short lines, so it stays centred
+            <p key={i} className={words.includes("\n") ? "text-center" : undefined}>
+              {tidy(words)}
             </p>
           ))}
         </div>
@@ -486,6 +487,13 @@ function StillStage({
   onResume: () => void;
   onComplete: () => void;
 }) {
+  // The quiet time begins by itself, and the next step comes by itself when it ends
+  useEffect(() => {
+    if (!started) onStart();
+  }, []);
+  useEffect(() => {
+    if (finished) onComplete();
+  }, [finished]);
   const total = Math.ceil(remaining / 1000);
   const m = Math.floor(total / 60);
   const s = total % 60;
@@ -494,30 +502,20 @@ function StillStage({
       <div className="art relative -mx-5 min-h-0 flex-1">
         <SheepScene mode="still" percent={0} cloud={started ? 1 - remaining / whole : 0} sheep={sheep} night={night} label="Your sheep rests while the cloud fills" />
       </div>
-      {finished ? null : (
-        <p className="mt-3 text-center text-5xl font-medium leading-none tabular-nums text-water wide:mt-auto wide:text-7xl">
-          {`${m}:${String(s).padStart(2, "0")}`}
-        </p>
-      )}
+      <p className="mt-3 text-center text-3xl font-medium leading-none tabular-nums text-water wide:mt-auto wide:text-5xl">
+        {`${m}:${String(s).padStart(2, "0")}`}
+      </p>
       <div className="foot mb-3 mt-3 flex gap-2">
-        {!finished && !started && (
-          <Btn className="flex-1" onClick={onStart}>
-            Start
-          </Btn>
-        )}
-        {!finished && started && running && (
+        {started && running && (
           <Btn tone="ghost" className="flex-1" onClick={onPause}>
             Pause
           </Btn>
         )}
-        {!finished && started && !running && (
+        {started && !running && (
           <Btn className="flex-1" onClick={onResume}>
             Resume
           </Btn>
         )}
-        <Btn className="flex-1" disabled={!finished} onClick={onComplete}>
-          Continue
-        </Btn>
       </div>
     </div>
   );
@@ -537,7 +535,7 @@ function AmenStage({ onEnd }: { onEnd: () => void }) {
     };
   }, []);
   return (
-    <button type="button" aria-label="Go on" onClick={onEnd} className="art relative -mx-5 min-h-0 flex-1">
+    <button type="button" aria-label="Go on" onClick={onEnd} className="art whole relative -mx-5 min-h-0 flex-1">
       <Scene id="amen" percent={level} className="!absolute inset-0" />
     </button>
   );

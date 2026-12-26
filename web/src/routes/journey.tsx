@@ -28,7 +28,7 @@ function Journey() {
       <div className="mt-3 grid grid-cols-3 gap-2">
         {totals.map(([n, name]) => (
           <div key={name} className="bg-cloud py-3 text-center ring-1 ring-line">
-            <p className="text-2xl font-medium leading-none text-water">{n}</p>
+            <p className="text-xl font-medium leading-none text-water">{n}</p>
             <p className="mt-1.5 text-xs text-muted">{name}</p>
           </div>
         ))}

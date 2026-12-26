@@ -23,7 +23,7 @@ export function Splash() {
       <Scene id="splash" percent={100} under={name} className="art h-full" />
       <span className="sky-veil words absolute inset-x-0 top-0 block pb-10 pt-14 text-white">
         <Logo className="pop mx-auto block h-20 w-20" />
-        <span ref={name} className="rise mt-4 block text-2xl font-medium">Prayer Partner</span>
+        <span ref={name} className="rise mt-4 block text-xl font-medium">Prayer Partner</span>
       </span>
     </button>
   );

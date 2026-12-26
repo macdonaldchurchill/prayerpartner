@@ -62,14 +62,14 @@ function Welcome() {
             <Scene id="splash" percent={demo} under={verse} className="art h-full" />
             <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-8 pt-6 tiny:pt-4 text-center text-white">
               <Logo className="mx-auto h-14 w-14 tiny:h-10 tiny:w-10" />
-              <h1 className="mt-3 tiny:mt-2 text-balance text-[1.375rem] tiny:text-lg font-medium leading-snug">
+              <h1 className="mt-3 tiny:mt-2 text-balance text-lg font-medium leading-snug">
                 When the clouds be full of rain, they empty themselves upon the earth.
               </h1>
               <p ref={verse} className="mt-1 text-sm">Ecclesiastes 11:3</p>
             </div>
           </div>
           <Btn
-            className="mt-5 h-14 w-full text-base wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
+            className="mt-5 h-14 w-full wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
             onClick={() => {
               haptic("tap");
               setStep(1);
@@ -87,7 +87,7 @@ function Welcome() {
               Skip
             </button>
           </div>
-          <p className="mt-6 wide:short:mt-0 text-center text-6xl font-medium text-water">{GOALS.find((item) => item.id === goal)?.count}</p>
+          <p className="mt-6 wide:short:mt-0 text-center text-4xl font-medium text-water">{GOALS.find((item) => item.id === goal)?.count}</p>
           <p className="mt-1 text-center text-sm text-muted">prayers a day</p>
           <div className="mt-6 wide:short:mt-3 flex flex-col gap-2">
             {GOALS.map((item) => (
@@ -108,13 +108,13 @@ function Welcome() {
                   <span className="block text-sm">{item.label}</span>
                   <span className="block text-xs opacity-80">{item.note}</span>
                 </span>
-                <span className="text-lg">{item.count}</span>
+                <span className="text-base">{item.count}</span>
               </button>
             ))}
           </div>
           <div className="mt-auto pt-4 wide:mt-4">
             <Btn
-              className="h-14 w-full text-base"
+              className="h-14 w-full"
               onClick={() => {
                 haptic("tap");
                 setStep(2);
@@ -132,7 +132,7 @@ function Welcome() {
               <SheepScene percent={34} top={wide ? 0 : 200} label="Your sheep in the meadow" />
             </div>
             <div className="sky-veil words absolute inset-x-0 top-0 px-6 pb-12 pt-6 text-center text-white">
-              <h1 className="text-2xl font-medium leading-[2.75rem]">Reminders</h1>
+              <h1 className="text-lg font-medium leading-[2.75rem]">Reminders</h1>
               <div className="mx-auto mt-3 w-full max-w-xs bg-white p-4 text-[#0b1a33] shadow-card">
                 <p className="text-sm font-medium">Time to pray</p>
                 <p className="mt-1 text-sm">Your Shepherd is waiting for you.</p>
@@ -143,7 +143,7 @@ function Welcome() {
             </button>
           </div>
           <Btn
-            className="mt-5 h-14 w-full text-base wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
+            className="mt-5 h-14 w-full wide:absolute wide:bottom-8 wide:left-[calc(50%+3rem)] wide:right-12 wide:w-auto wide:bg-white wide:text-[#012c6f]"
             onClick={() => finish(true)}
           >
             Remind me to pray
