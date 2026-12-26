@@ -30,13 +30,13 @@ function RequestScreen() {
   return (
     <main className="split flex h-full flex-col px-5 pt-4">
       <h1 className="text-center text-2xl font-medium">What are you praying for?</h1>
-      <div className="mt-4 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
+      <div className="mt-4 flex min-h-20 tiny:mt-2 bg-cloud p-3 shadow-card ring-1 ring-line">
         <textarea
           value={text}
           maxLength={400}
           onChange={(e) => setText(e.target.value)}
           placeholder="Lord, please..."
-          className="h-24 tiny:h-14 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
+          className="h-24 min-h-14 max-h-full tiny:h-14 w-full resize-none bg-transparent text-base font-normal leading-relaxed text-ink outline-none"
         />
       </div>
       <div className="mt-3 tiny:mt-2 grid shrink-0 grid-cols-2 gap-2 tiny:gap-1.5">
@@ -57,7 +57,7 @@ function RequestScreen() {
           </button>
         ))}
       </div>
-      <Scene id="listen" className="art -mx-5 mt-3 min-h-0 flex-1" />
+      <Scene id="listen" className="art -mx-5 mt-3 min-h-0 flex-1 [@media(min-height:620px)]:min-h-28" />
       <div className="mb-3 mt-3">
         <Btn
           className="w-full"

@@ -141,7 +141,23 @@ const MIN_WORDS = 300;
 const same = (t) => t.toLowerCase().replace(/[–-]/g, "-").replace(/[^\p{L}\p{N}:-]+/gu, " ").trim();
 const sentences = (lines) => lines.join(" ").split(/(?<=[.!?])\s+/).map(same).filter((t) => t.split(" ").length >= 6);
 /** A reading that stops in the middle of a sentence ends with a full stop on the screen. */
-const whole = (found) => found && { ...found, text: found.text.replace(/[\s,;:–—-]+$/, ".") };
+/** A few verses cut from a longer speech can hold half a pair of quote marks. Only whole pairs stay. */
+function pairs(text) {
+  const out = [...text];
+  let open = -1;
+  out.forEach((c, i) => {
+    if (c === "“") {
+      if (open >= 0) out[i] = "";
+      else open = i;
+    } else if (c === "”") {
+      if (open < 0) out[i] = "";
+      open = -1;
+    }
+  });
+  if (open >= 0) out[open] = "";
+  return out.join("").trim();
+}
+const whole = (found) => found && { ...found, text: pairs(found.text).replace(/[\s,;:–—-]+$/, ".") };
 const PRAISES = ["Psalm 8:1-4", "Psalm 19:1-4", "Psalm 135:1-3", "Psalm 29:1-4", "Psalm 33:1-5", "Psalm 36:5-7", "Psalm 47:1-2", "Psalm 66:1-4", "Psalm 84:1-2", "Psalm 92:1-4", "Psalm 93:1-2", "Psalm 95:1-5", "Psalm 96:1-4", "Psalm 98:1-4", "Psalm 99:1-3", "Psalm 100:1-3", "Psalm 104:33-34", "Psalm 113:1-4", "Psalm 145:1-4", "Psalm 146:1-2", "Psalm 147:1-5", "Psalm 148:1-4", "Psalm 150:1-3"];
 const THANKS = ["Psalm 9:1-2", "Psalm 30:11-12", "Psalm 65:9-10", "Psalm 107:1-3", "Psalm 116:1-2", "Psalm 118:28-29", "Psalm 136:1-3", "Psalm 138:1-3", "Psalm 111:1-4", "Psalm 105:1-3", "Psalm 126:1-3"];
 /** Gemini's psalm when it is real, short enough and new. Otherwise one from the approved list that has not been used. */
