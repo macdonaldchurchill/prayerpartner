@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Photographs every screen on phones and tablets of different sizes, with some history already in the app.
 Needs a debug build: tour.py path/to-debug.apk out-folder [size ...]"""
-import json, sys, time, datetime as dt
+import json, re, sys, time, datetime as dt
 import phone
 from phone import *
 
 SIZES = {"phone": ("1080x2340", 420, 0), "small": ("720x1280", 320, 0), "tablet": ("1200x1920", 240, 0), "turned": ("1200x1920", 240, 1)}
 phone.OUT = OUT = pathlib.Path(sys.argv[2])
 wanted = sys.argv[3:] or list(SIZES)
+turn = 0
 wake()
 adb("install", "-r", sys.argv[1])
 allow()
@@ -41,10 +42,25 @@ def seed(done=("",), look="sky", still=None, onboarded=True):
     put("partner.json", {"install": "tour", "days": {f"{today}|provision|{TEXT}": DAY, f"{today + dt.timedelta(days=1)}|provision|{TEXT}": DAY}, "used": []})
 
 
+def turn_to(turn):
+    sh(f"wm user-rotation lock {turn} || wm set-user-rotation lock {turn}; settings put system user_rotation {turn}")
+
+
 def fresh(**k):
     sh(f"am force-stop {PKG}")
     seed(**k)
     start()
+    if turn:
+        time.sleep(2)
+        turn_to(0)
+        turn_to(turn)
+
+
+def tab(label, which):
+    """The menu and the settings share the word Prayer: `which` takes the highest or the lowest on the screen."""
+    at = [tuple(map(int, re.findall(r"\d+", v.get("bounds")))) for v in nodes() if label in (v.get("text"), v.get("content-desc"))]
+    x0, y0, x1, y1 = which(at, key=lambda b: b[1])
+    sh(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
 
 
 for name in wanted:
@@ -60,7 +76,7 @@ for name in wanted:
     sh(f"run-as {PKG} rm -rf files")
     start()
     time.sleep(4)
-    sh(f"wm user-rotation lock {turn} || wm set-user-rotation lock {turn}; settings put system user_rotation {turn}")
+    turn_to(turn)
     wait("Get started", secs=60)
     snap("welcome", 6)
     tap("Get started"); snap("goal")
@@ -68,15 +84,13 @@ for name in wanted:
     fresh(done=("morning",))
     snap("splash", 2.2)
     wait("Begin afternoon prayer"); snap("home", 5)
-    tap("Prayer"); snap("prayer", 2)
+    tab("Prayer", max); snap("prayer", 2)
     tap("Journey"); snap("journey", 2)
     tap("History"); snap("history")
     tap("Settings"); snap("settings")
-    for tab in ("Prayer", "Look", "Touch", "Private", "App"):
-        at = [tuple(map(int, re.findall(r"\d+", v.get("bounds")))) for v in nodes() if v.get("text") == tab or v.get("content-desc") == tab]
-        x0, y0, x1, y1 = min(at, key=lambda b: b[1])
-        sh(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
-        snap(f"settings-{tab.lower()}", 1)
+    for name_of in ("Prayer", "Look", "Touch", "Private", "App"):
+        tab(name_of, min)
+        snap(f"settings-{name_of.lower()}", 1)
     tap("Home"); tap("Your flock"); snap("flock", 2)
     tap("Close"); tap("Change prayer request"); snap("request", 2)
     fresh(done=("morning",))

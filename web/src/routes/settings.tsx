@@ -13,7 +13,6 @@ const PRIVACY = "https://macdonaldchurchill.github.io/prayerpartner/privacy.html
 const TABS = [
   { id: "Reminders", label: "Times" },
   { id: "Prayer", label: "Prayer" },
-  { id: "Bible", label: "Bible" },
   { id: "Appearance", label: "Look" },
   { id: "Haptics", label: "Touch" },
   { id: "Privacy", label: "Private" },
@@ -65,7 +64,7 @@ function SettingsScreen() {
           setTab("Reminders");
         }}
       />
-      <div className="mt-2 grid grid-cols-7 gap-1" role="tablist">
+      <div className="mt-2 grid grid-cols-6 gap-1" role="tablist">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -209,20 +208,6 @@ function SettingsScreen() {
             </div>
             <div className="mt-4 flex flex-col gap-1">
               <Toggle label={PARTNER_URL ? "Voice when there is no internet" : "Voice"} on={settings.narration} onToggle={() => set({ narration: !settings.narration })} />
-            </div>
-          </Panel>
-        )}
-
-        {tab === "Bible" && (
-          <Panel>
-            <p className="text-sm font-medium">Bible version</p>
-            <div className="mt-4 grid gap-2">
-              <Choice on={settings.bible === "web"} onClick={() => set({ bible: "web" })}>
-                World English Bible
-              </Choice>
-              <Choice on={settings.bible === "brenton"} onClick={() => set({ bible: "brenton" })}>
-                Brenton Bible
-              </Choice>
             </div>
           </Panel>
         )}

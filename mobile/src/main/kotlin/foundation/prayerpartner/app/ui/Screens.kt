@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -262,7 +260,7 @@ fun RequestScreen(world: World, next: String?) {
         Words("What are you praying for?", 18f, side.fillMaxWidth().padding(top = if (screen.wide) 0.dp else 16.dp), line = 28f, medium = true, align = TextAlign.Center)
         Box(side.padding(top = if (tiny) 8.dp else 16.dp).lifted().fillMaxWidth().background(c.cloud).ring(c.line).padding(12.dp)) {
             BasicTextField(
-                text, { text = it.take(400) }, Modifier.fillMaxWidth().height(if (tiny) 56.dp else 96.dp).verticalScroll(rememberScrollState()).heightIn(min = if (tiny) 56.dp else 96.dp),
+                text, { text = it.take(400) }, Modifier.fillMaxWidth().height(if (tiny) 56.dp else 96.dp),
                 textStyle = type(14f, 22.75f, color = c.ink), cursorBrush = SolidColor(c.primary), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
                 decorationBox = { field -> if (text.isEmpty()) Words("Lord, please...", 14f, line = 22.75f, color = c.muted); field() },
             )

@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import foundation.prayerpartner.app.Phone
+import foundation.prayerpartner.app.art.Art
 import foundation.prayerpartner.app.art.SceneId
 import foundation.prayerpartner.app.data.Store
 import foundation.prayerpartner.app.data.isKept
@@ -210,11 +212,17 @@ private var greeted = false
 @Composable
 private fun BoxScope.Splash(home: Boolean) {
     var phase by remember { mutableStateOf(if (greeted || !home) 2 else 0) }
-    LaunchedEffect(phase) {
-        greeted = true
-        if (phase == 0) { delay(2600); phase = 1 }
-    }
     if (phase == 2) return
+    val context = LocalContext.current
+    var here by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        greeted = true
+        Art.load(context, SceneId.Splash.needs) // on a slow phone the blue page stays until the picture can be seen
+        here = true
+        delay(2600)
+        if (phase == 0) phase = 1
+    }
+    if (!here) return Box(Modifier.matchParentSize().background(Brand))
     val fade = remember { Animatable(1f) }
     LaunchedEffect(phase) { if (phase == 1) { fade.animateTo(0f, tween(300, easing = Settle)); phase = 2 } }
     Box(Modifier.matchParentSize().graphicsLayer { alpha = fade.value }.press(push = false) { phase = 1 }.semantics { contentDescription = "Open Prayer Partner" }) {

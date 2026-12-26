@@ -23,6 +23,8 @@ private class Painting(
     val horizon: Float,
     val sunX: Float, val sunY: Float, val sun: Float,
     vararg val parts: Part,
+    /** the top of his hair, when something else, such as his staff, is higher */
+    val hair: Float = parts.minOf { it.y },
 )
 
 /** One shepherd, one flock, many moments. */
@@ -45,7 +47,7 @@ enum class SceneId(val label: String, val needs: List<String>) {
 private val PAINTED = mapOf(
     SceneId.Scripture to Painting(550f, 1050f, 1000f, 1080f, 850f, 560f, 800f, 0.12f, Part("scripture-fig", 49f, 550f, 1003f, 1028f, Move.Breathe)),
     SceneId.Listen to Painting(550f, 960f, 1080f, 860f, 860f, 820f, 720f, 0.05f, Part("listen-fig", 41f, 560f, 1030f, 907f, Move.Breathe)),
-    SceneId.Afternoon to Painting(560f, 960f, 1000f, 1080f, 800f, 860f, 640f, 0.05f, Part("afternoon-fig", 145f, 459f, 726f, 931f, Move.Breathe)),
+    SceneId.Afternoon to Painting(560f, 960f, 1000f, 1080f, 800f, 860f, 640f, 0.05f, Part("afternoon-fig", 145f, 459f, 726f, 931f, Move.Breathe), hair = 590f),
     SceneId.Night to Painting(560f, 930f, 1000f, 1240f, 860f, 838f, 282f, 0.07f, Part("night-fig", 343f, 644f, 349f, 812f, Move.Breathe)),
     SceneId.Praise to Painting(510f, 1010f, 1080f, 1180f, 1240f, 490f, 720f, 0.16f, Part("praise-fig", 136f, 540f, 738f, 1013f, Move.Sway)),
     SceneId.Journey to Painting(
@@ -93,7 +95,7 @@ class SceneArt(private val id: SceneId) {
         val zoom = 1.02f + 0.02f * sin(t * 0.16f)
         // When the box is wide and low only a strip of the painting shows. Let it be the strip with his face.
         val strip = h / place(w, h, q.cx, q.cy, q.vw, q.vh, zoom).s
-        val head = q.parts.minOf { it.y } - 30
+        val head = q.hair - 30
         val p = place(w, h, q.cx, min(q.cy, head + strip / 2), q.vw, q.vh, zoom)
         backdrop(q.parts[0].art.substringBefore('-'), p, q.horizon)
         rays(p.x + q.sunX * p.s, p.y + q.sunY * p.s, 950 * p.s, q.sun, if (id == SceneId.Night) 0xaac8ff else 0xfff4c8)

@@ -110,7 +110,10 @@ def set_clock(hour, minute, second=0, days=0):
     now = dt.datetime.strptime(sh("date '+%Y-%m-%d %H:%M:%S'").strip(), "%Y-%m-%d %H:%M:%S")
     want = (now + dt.timedelta(days=days)).replace(hour=hour, minute=minute, second=second)
     sh("settings put global auto_time 0")
-    ms = int(sh(f"date -d '{want:%Y-%m-%d %H:%M:%S}' +%s").strip()) * 1000
+    seconds = sh(f"date -d '{want:%Y-%m-%d %H:%M:%S}' +%s").strip()
+    if not seconds.isdigit():
+        return print("clock: this Android cannot be told the time, so it stays as it is")
+    ms = int(seconds) * 1000
     print("clock:", sh(f"cmd alarm set-time {ms}").strip(), sh("date").strip())
 
 

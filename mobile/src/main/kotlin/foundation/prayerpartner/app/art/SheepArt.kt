@@ -52,7 +52,7 @@ class Pose(
     val night: Float = 0f,
 )
 
-private val inside = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
+private val within = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
 private val times = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY) }
 private val pale = Paint(Paint.FILTER_BITMAP_FLAG)
 private val whole = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -61,50 +61,56 @@ private val shape = Path()
 private val area = RectF()
 
 /**
- * Lays water over paint so the brush strokes still show through it. Inside `mask` the paint is made a little paler,
- * then multiplied by the colour of the water. `surface` is where the water begins, `mask` draws the shape it fills.
+ * Lays water over paint so the brush strokes still show through it. Under the surface the paint is made a little paler, then
+ * multiplied by the colour of the water. The water is only ever drawn on top of `mask`, so none of it can be seen outside.
  */
 internal fun soak(c: Canvas, at: RectF, surface: Float, t: Float, slosh: Float, mask: (Paint) -> Unit) {
-    c.save()
-    c.clipRect(at)
-    pale.alpha = 87 // a third
-    mask(pale)
-    c.saveLayer(at, times)
-    c.drawColor(-1)
-    c.saveLayer(at, null)
-    water(c, at, surface, t, slosh)
-    mask(inside)
-    c.restore()
-    c.restore()
-    c.restore()
-}
-
-private fun water(c: Canvas, at: RectF, y: Float, t: Float, slosh: Float) {
-    val w = at.width()
     val h = at.height()
-    fun surface(phase: Float, dy: Float, speed: Float) {
+    fun waves(phase: Float, dy: Float, speed: Float) {
         shape.rewind()
         shape.moveTo(at.left, at.bottom)
-        for (i in 0..24) shape.lineTo(at.left + i / 24f * w, y + dy + sin(i * 0.42f + t * 2.1f * speed + phase) * slosh + sin(i * 0.17f - t * 1.3f + phase) * slosh * 0.6f)
+        for (i in 0..24) {
+            val y = surface + dy + sin(i * 0.42f + t * 2.1f * speed + phase) * slosh + sin(i * 0.17f - t * 1.3f + phase) * slosh * 0.6f
+            shape.lineTo(at.left + i / 24f * at.width(), y)
+        }
         shape.lineTo(at.right, at.bottom)
         shape.close()
     }
+    c.save()
+    c.clipRect(at)
+    c.save()
+    waves(0f, 0f, 1f)
+    c.clipPath(shape)
+    pale.alpha = 87 // a third
+    mask(pale)
+    c.restore()
+
+    c.saveLayer(at, times)
+    c.drawColor(-1)
+    c.saveLayer(at, null)
+    pale.alpha = 255
+    mask(pale)
+    fill.xfermode = within
     fill.color = WATER_LIGHT
-    surface(2.4f, -h * 0.012f, 0.8f)
+    waves(2.4f, -h * 0.012f, 0.8f)
     c.drawPath(shape, fill)
     fill.color = -1
-    fill.shader = LinearGradient(0f, y, 0f, max(y + 1, at.bottom), WATER_MAIN, WATER_DEEP, Shader.TileMode.CLAMP)
-    surface(0f, 0f, 1f)
+    fill.shader = LinearGradient(0f, surface, 0f, max(surface + 1, at.bottom), WATER_MAIN, WATER_DEEP, Shader.TileMode.CLAMP)
+    waves(0f, 0f, 1f)
     c.drawPath(shape, fill)
     fill.shader = null
-    val top = y - at.top
+    val top = surface - at.top
     for (i in 0 until 11) {
         val p = (t * (0.09f + (i % 4) * 0.025f) + i * 0.37f) % 1
-        val by = h * 0.86f - p * (h * 0.86f - top)
-        if (by < top + h * 0.02f) continue
-        val r = w * (0.005f + (i % 3) * 0.0035f)
-        c.oval(at.left + w * (0.12f + ((i * 53) % 70) / 100f) + sin(t * 2 + i) * w * 0.01f, at.top + by, r, r, rgba(0xffffff, 0.55f))
+        val y = h * 0.86f - p * (h * 0.86f - top)
+        if (y < top + h * 0.02f) continue
+        val r = at.width() * (0.005f + (i % 3) * 0.0035f)
+        c.oval(at.left + at.width() * (0.12f + ((i * 53) % 70) / 100f + sin(t * 2 + i) * 0.01f), at.top + y, r, r, rgba(0xffffff, 0.55f))
     }
+    fill.xfermode = null
+    c.restore()
+    c.restore()
+    c.restore()
 }
 
 private val rows = Rows(44)

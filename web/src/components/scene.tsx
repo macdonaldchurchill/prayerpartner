@@ -18,11 +18,13 @@ type Painting = {
   horizon: number;
   sun: [x: number, y: number, strength: number];
   parts: { art: ArtName; box: [number, number, number, number]; move: Move }[];
+  /** the top of his hair, when something else, such as his staff, is higher */
+  hair?: number;
 };
 const PAINTED: Partial<Record<SceneId, Painting>> = {
   scripture: { view: [550, 1050, 1000, 1080], horizon: 850, sun: [560, 800, 0.12], parts: [{ art: "scripture-fig", box: [49, 550, 1003, 1028], move: "breathe" }] },
   listen: { view: [550, 960, 1080, 860], horizon: 860, sun: [820, 720, 0.05], parts: [{ art: "listen-fig", box: [41, 560, 1030, 907], move: "breathe" }] },
-  afternoon: { view: [560, 960, 1000, 1080], horizon: 800, sun: [860, 640, 0.05], parts: [{ art: "afternoon-fig", box: [145, 459, 726, 931], move: "breathe" }] },
+  afternoon: { view: [560, 960, 1000, 1080], horizon: 800, sun: [860, 640, 0.05], parts: [{ art: "afternoon-fig", box: [145, 459, 726, 931], move: "breathe" }], hair: 590 },
   night: { view: [560, 930, 1000, 1240], horizon: 860, sun: [838, 282, 0.07], parts: [{ art: "night-fig", box: [343, 644, 349, 812], move: "breathe" }] },
   praise: { view: [510, 1010, 1080, 1180], horizon: 1240, sun: [490, 720, 0.16], parts: [{ art: "praise-fig", box: [136, 540, 738, 1013], move: "sway" }] },
   journey: {
@@ -128,7 +130,7 @@ function painted(id: SceneId, q: Painting, f: Frame) {
   const zoom = 1.02 + 0.02 * Math.sin(t * 0.16);
   // When the box is wide and low only a strip of the painting shows. Let it be the strip with his face.
   const strip = h / place(w, h, cx, cy, vw, vh, zoom).s;
-  const head = Math.min(...q.parts.map((x) => x.box[1])) - 30;
+  const head = (q.hair ?? Math.min(...q.parts.map((x) => x.box[1]))) - 30;
   const p = place(w, h, cx, Math.min(cy, head + strip / 2), vw, vh, zoom);
   const at = (x: number, y: number): [number, number] => [p.x + x * p.s, p.y + y * p.s];
   backdrop(f, q.parts[0].art.replace(/-.*/, "") as ArtName, p, q.horizon);

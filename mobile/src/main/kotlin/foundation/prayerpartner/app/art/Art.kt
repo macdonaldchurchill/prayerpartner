@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 
 /** The painted pictures, shared with the website (`web/public/art`). Every scene is built from these layers. */
@@ -18,7 +18,6 @@ object Art {
     private val kept = object : LruCache<String, Bitmap>(110 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024
     }
-    private val door = Mutex()
 
     fun ready(context: Context) {
         val dm = context.resources.displayMetrics
@@ -29,7 +28,7 @@ object Art {
 
     /** Holds the pictures a scene needs for as long as the caller holds the answer. */
     suspend fun load(context: Context, names: List<String>): Map<String, Bitmap> = withContext(Dispatchers.IO) {
-        names.distinct().associateWith { name -> door.withLock { kept[name] ?: open(context, name).also { kept.put(name, it) } } }
+        names.distinct().map { name -> async { name to (kept[name] ?: open(context, name).also { kept.put(name, it) }) } }.awaitAll().toMap()
     }
 
     private fun open(context: Context, name: String): Bitmap {
