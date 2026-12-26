@@ -6,9 +6,9 @@ import { bible, buildPrompt, makeHandler, parseRef, readRequest } from "./partne
 const ORIGIN = "https://macdonaldchurchill.github.io";
 const long = (n) => Array.from({ length: 7 }, (_, i) => `Lord, part ${i}. ${`I am still here and I need You ${n}. `.repeat(6)}`.trim());
 const slot = (n, extra = {}) => ({
-  title: `Father, My Exam ${n}`,
+  title: `Father, My Exam ${n}`, // a different verse and reading for each time of day
   prayer: [`Lord, I am afraid of this exam ${n}.`, "Your word says in John 14:27, {verse} I need that.", `Help me remember what I read ${n}.`, ...long(n), "I leave it with You. Amen."],
-  verse: "Psalm 56:3", passage: "Isaiah 43:1-2", reflection: "He knows your name.", worship: "Psalm 145:1-3", thanks: "Psalm 116:1-2", praise: "Thank You for being near.", ...extra,
+  verse: ["Psalm 56:3", "John 14:27", "Psalm 4:8"][n - 1], passage: ["Isaiah 41:10", "Isaiah 40:31", "Isaiah 43:1-2"][n - 1], reflection: "He knows your name.", worship: "Psalm 145:1-3", thanks: "Psalm 116:1-2", praise: "Thank You for being near.", ...extra,
 });
 const good = () => ({ morning: slot(1), afternoon: slot(2), night: slot(3), care: false });
 const body = (o = {}) => ({ v: 1, install: "abc-12345", date: "2026-12-24", request: "My JAMB exam on Saturday", category: "Guidance", day: 3, recent: ["Psalm 23:1"], ...o });
@@ -58,6 +58,11 @@ test("nothing used before comes back", async () => {
   const ask = (b, ...answers) => { const w = world(...answers); return w.handler(post(b)).then(async (res) => ({ res, w, day: await res.json() })); };
   const psalms = await ask(body({ recent: ["Psalm 145:1–3", "Psalm 116:1–2"] }), good());
   assert.ok(psalms.day.morning.worship.text && psalms.day.morning.worship.ref !== "Psalm 145:1–3" && psalms.day.morning.thanks.ref !== "Psalm 116:1–2");
+  const songs = ["morning", "afternoon", "night"].flatMap((s) => [psalms.day[s].worship.ref, psalms.day[s].thanks.ref]);
+  assert.equal(new Set(songs).size, 6);
+  const samePassage = good();
+  samePassage.night.passage = samePassage.morning.passage;
+  assert.equal((await ask(body(), samePassage)).res.status, 502);
   for (const old of ["Father, My Exam 1", "Isaiah 43:1–2"]) assert.equal((await ask(body({ recent: [old] }), good())).res.status, 502);
   assert.equal((await ask(body({ openings: ["Lord, I am afraid of this exam 2."] }), good())).res.status, 502);
   const twin = good();
