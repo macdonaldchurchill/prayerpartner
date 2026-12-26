@@ -129,6 +129,9 @@ class Partner(private val file: JsonFile, private val scope: CoroutineScope, pri
     companion object {
         private const val URL = "https://hewluaqazyzbqkvjusdo.supabase.co/functions/v1/pray"
 
+        /** How our prayer service knows this is the app. It answers only the app and the website (`server/partner`). */
+        private const val APP = "https://appassets.androidplatform.net"
+
         fun dayNumber(request: PrayerRequest, date: String): Long {
             val began = runCatching { OffsetDateTime.parse(request.createdAt).atZoneSameInstant(ZoneId.systemDefault()).toLocalDate() }.getOrDefault(LocalDate.parse(date))
             return maxOf(1, ChronoUnit.DAYS.between(began, LocalDate.parse(date)) + 1)
@@ -156,6 +159,7 @@ class Partner(private val file: JsonFile, private val scope: CoroutineScope, pri
                 link.readTimeout = 130_000
                 link.doOutput = true
                 link.setRequestProperty("Content-Type", "application/json")
+                link.setRequestProperty("Origin", APP)
                 link.outputStream.use { it.write(body.toByteArray()) }
                 val status = link.responseCode
                 val text = (if (status in 200..299) link.inputStream else link.errorStream)?.use { it.readBytes().decodeToString() }.orEmpty()

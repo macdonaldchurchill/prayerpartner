@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -85,9 +86,13 @@ fun App(world: World) {
                         Clockwork(world)
                         val page = nav.here.page
                         val menu = page !in FULL
-                        if (size.wide) Row { if (menu) Menu(world); Inside(world, Modifier.weight(1f)) }
-                        else Column { Inside(world, Modifier.weight(1f)); if (menu) Menu(world) }
-                        if (store.settings.onboarded) Splash(nav.here.page == Page.Home)
+                        val greeting = remember { mutableStateOf(store.settings.onboarded && !greeted && page == Page.Home) }
+                        // While the greeting covers the page, nothing under it can be touched or read aloud
+                        Box(if (greeting.value) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+                            if (size.wide) Row { if (menu) Menu(world); Inside(world, Modifier.weight(1f)) }
+                            else Column { Inside(world, Modifier.weight(1f)); if (menu) Menu(world) }
+                        }
+                        if (greeting.value) Splash { greeting.value = false }
                     }
                 }
             }
@@ -210,9 +215,8 @@ private var greeted = false
 
 /** The shepherd greets people each time the app opens. A tap skips it. */
 @Composable
-private fun BoxScope.Splash(home: Boolean) {
-    var phase by remember { mutableStateOf(if (greeted || !home) 2 else 0) }
-    if (phase == 2) return
+private fun BoxScope.Splash(onGone: () -> Unit) {
+    var leaving by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var here by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -220,12 +224,12 @@ private fun BoxScope.Splash(home: Boolean) {
         Art.load(context, SceneId.Splash.needs) // on a slow phone the blue page stays until the picture can be seen
         here = true
         delay(2600)
-        if (phase == 0) phase = 1
+        leaving = true
     }
     if (!here) return Box(Modifier.matchParentSize().background(Brand))
     val fade = remember { Animatable(1f) }
-    LaunchedEffect(phase) { if (phase == 1) { fade.animateTo(0f, tween(300, easing = Settle)); phase = 2 } }
-    Box(Modifier.matchParentSize().graphicsLayer { alpha = fade.value }.press(push = false) { phase = 1 }.semantics { contentDescription = "Open Prayer Partner" }) {
+    LaunchedEffect(leaving) { if (leaving) { fade.animateTo(0f, tween(300, easing = Settle)); onGone() } }
+    Box(Modifier.matchParentSize().graphicsLayer { alpha = fade.value }.press(push = false) { leaving = true }.semantics { contentDescription = "Open Prayer Partner" }) {
         Greeting(100, 56.dp) {
             val come = remember { Animatable(0f) }
             LaunchedEffect(Unit) { come.animateTo(1f, tween(620, easing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f))) }

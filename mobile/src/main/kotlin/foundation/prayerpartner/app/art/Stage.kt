@@ -184,10 +184,7 @@ class Rain {
 /** Draws a picture on a grid of rows, so it can lean, breathe or slide. `at` gives the left, right and top of each row line. */
 internal class Rows(private val rows: Int) {
     private val verts = FloatArray((rows + 1) * 4)
-
-    inline fun set(at: (row: Int, put: (left: Float, right: Float, y: Float) -> Unit) -> Unit) {
-        for (i in 0..count) at(i) { l, r, y -> put(i, l, r, y) }
-    }
+    private val colors = IntArray((rows + 1) * 2)
 
     val count get() = rows
     fun put(i: Int, l: Float, r: Float, y: Float) {
@@ -195,6 +192,21 @@ internal class Rows(private val rows: Int) {
     }
 
     fun draw(c: Canvas, img: Bitmap, paint: Paint) = c.drawBitmapMesh(img, 1, rows, verts, 0, null, 0, paint)
+
+    /** The picture multiplied by a colour that changes down the page, from `from` at the height `y` to `to` at the bottom. */
+    fun draw(c: Canvas, img: Bitmap, paint: Paint, from: Int, to: Int, y: Float) {
+        val bottom = verts[rows * 4 + 1]
+        for (i in 0..rows) {
+            val k = ((verts[i * 4 + 1] - y) / (bottom - y).coerceAtLeast(1f)).coerceIn(0f, 1f)
+            fun mix(shift: Int) = ((from shr shift and 255) + ((to shr shift and 255) - (from shr shift and 255)) * k).toInt() shl shift
+            val color = 0xff000000.toInt() or mix(16) or mix(8) or mix(0)
+            colors[i * 2] = color
+            colors[i * 2 + 1] = color
+        }
+        c.drawBitmapMesh(img, 1, rows, verts, 0, colors, 0, paint)
+    }
+
+    val top get() = verts[1]
 }
 
 internal fun ease(n: Float) = 1 - (1 - n.coerceIn(0f, 1f)).pow(3)

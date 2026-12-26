@@ -1,14 +1,13 @@
 package foundation.prayerpartner.app.art
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
-import android.graphics.Shader
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -52,65 +51,39 @@ class Pose(
     val night: Float = 0f,
 )
 
-private val within = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
-private val times = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY) }
-private val pale = Paint(Paint.FILTER_BITMAP_FLAG)
 private val whole = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 private val tint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP) }
 private val shape = Path()
 private val area = RectF()
 
-/**
- * Lays water over paint so the brush strokes still show through it. Under the surface the paint is made a little paler, then
- * multiplied by the colour of the water. The water is only ever drawn on top of `mask`, so none of it can be seen outside.
- */
-internal fun soak(c: Canvas, at: RectF, surface: Float, t: Float, slosh: Float, mask: (Paint) -> Unit) {
-    val h = at.height()
-    fun waves(phase: Float, dy: Float, speed: Float) {
+/** Fills the baked wool with moving water, from `surface` down to the last row. `left` and `wide` are where the picture is. */
+internal fun fillWool(c: Canvas, rows: Rows, wool: Bitmap, left: Float, wide: Float, surface: Float, bottom: Float, t: Float, slosh: Float) {
+    val h = bottom - rows.top
+    fun under(phase: Float, dy: Float, speed: Float, paint: () -> Unit) {
         shape.rewind()
-        shape.moveTo(at.left, at.bottom)
+        shape.moveTo(left - 40, bottom + 40)
         for (i in 0..24) {
             val y = surface + dy + sin(i * 0.42f + t * 2.1f * speed + phase) * slosh + sin(i * 0.17f - t * 1.3f + phase) * slosh * 0.6f
-            shape.lineTo(at.left + i / 24f * at.width(), y)
+            shape.lineTo(left - 40 + i / 24f * (wide + 80), y)
         }
-        shape.lineTo(at.right, at.bottom)
+        shape.lineTo(left + wide + 40, bottom + 40)
         shape.close()
+        c.save()
+        c.clipPath(shape)
+        paint()
+        c.restore()
     }
-    c.save()
-    c.clipRect(at)
-    c.save()
-    waves(0f, 0f, 1f)
-    c.clipPath(shape)
-    pale.alpha = 87 // a third
-    mask(pale)
-    c.restore()
-
-    c.saveLayer(at, times)
-    c.drawColor(-1)
-    c.saveLayer(at, null)
-    pale.alpha = 255
-    mask(pale)
-    fill.xfermode = within
-    fill.color = WATER_LIGHT
-    waves(2.4f, -h * 0.012f, 0.8f)
-    c.drawPath(shape, fill)
-    fill.color = -1
-    fill.shader = LinearGradient(0f, surface, 0f, max(surface + 1, at.bottom), WATER_MAIN, WATER_DEEP, Shader.TileMode.CLAMP)
-    waves(0f, 0f, 1f)
-    c.drawPath(shape, fill)
-    fill.shader = null
-    val top = surface - at.top
-    for (i in 0 until 11) {
-        val p = (t * (0.09f + (i % 4) * 0.025f) + i * 0.37f) % 1
-        val y = h * 0.86f - p * (h * 0.86f - top)
-        if (y < top + h * 0.02f) continue
-        val r = at.width() * (0.005f + (i % 3) * 0.0035f)
-        c.oval(at.left + at.width() * (0.12f + ((i * 53) % 70) / 100f + sin(t * 2 + i) * 0.01f), at.top + y, r, r, rgba(0xffffff, 0.55f))
+    under(2.4f, -h * 0.012f, 0.8f) { rows.draw(c, wool, whole, WATER_LIGHT, WATER_LIGHT, surface) }
+    under(0f, 0f, 1f) {
+        rows.draw(c, wool, whole, WATER_MAIN, WATER_DEEP, surface)
+        val low = rows.top + h * 0.72f
+        for (i in 0 until 11) {
+            val y = low - (t * (0.09f + (i % 4) * 0.025f) + i * 0.37f) % 1 * (low - surface)
+            if (low - surface < h * 0.04f || y < surface + h * 0.02f) continue
+            val r = wide * (0.005f + (i % 3) * 0.0035f)
+            c.oval(left + wide * (0.2f + ((i * 53) % 56) / 100f + sin(t * 2 + i) * 0.01f), y, r, r, rgba(0xffffff, 0.45f))
+        }
     }
-    fill.xfermode = null
-    c.restore()
-    c.restore()
-    c.restore()
 }
 
 private val rows = Rows(44)
@@ -119,15 +92,13 @@ fun Frame.sheep(pose: Pose) = drawSheep(c, pics, pose)
 
 fun drawSheep(c: Canvas, pics: Pictures, pose: Pose) {
     val rest = pose.rest
-    val face = pics[
-        when {
-            rest -> "sheep-rest"
-            pose.eyes == Eyes.Happy -> "sheep-happy"
-            pose.eyes == Eyes.Open -> "sheep-open"
-            else -> "sheep-sleep"
-        },
-    ] ?: return
-    val mask = pics[if (rest) "sheep-rest-water" else "sheep-water"] ?: return
+    val name = when {
+        rest -> "sheep-rest"
+        pose.eyes == Eyes.Happy -> "sheep-happy"
+        pose.eyes == Eyes.Open -> "sheep-open"
+        else -> "sheep-sleep"
+    }
+    val face = pics[name] ?: return
     val down = if (rest) REST else 0f
 
     // The picture is drawn on rows from the feet up, so it can lean, squash and tuck its legs like something soft
@@ -152,11 +123,8 @@ fun drawSheep(c: Canvas, pics: Pictures, pose: Pose) {
     area.set(left - 60, y(-0.24f), left + wide + 60, y(1f) + 2)
     if (pose.night > 0) c.saveLayer(area, null)
     rows.draw(c, face, whole)
-    if (pose.level > 0.004f) {
-        val surface = FEET + 0.01f - (FEET + 0.03f - TOP - down) * min(1f, pose.level)
-        val at = RectF(left - 12, y(0f), left + wide + 12, y(1f))
-        soak(c, at, y(surface), pose.t, pose.slosh) { rows.draw(c, mask, it) }
-    }
+    val wool = pics[Art.wool(name)]
+    if (pose.level > 0.004f && wool != null) fillWool(c, rows, wool, left, wide, y(FEET + 0.01f - (FEET + 0.03f - TOP) * min(1f, pose.level)), y(1f), pose.t, pose.slosh)
     val head = 0.288f + down
     c.save()
     c.translate(left + 0.727f * wide + lean(head), y(head))

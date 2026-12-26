@@ -1,9 +1,6 @@
 package foundation.prayerpartner.app.art
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.RectF
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
@@ -29,13 +26,13 @@ private class Painting(
 
 /** One shepherd, one flock, many moments. */
 enum class SceneId(val label: String, val needs: List<String>) {
-    Splash("A shepherd holds his sheep close in a sunny meadow", listOf("splash-sky", "splash-land", "shepherd", "held-wool", "bigcloud")),
+    Splash("A shepherd holds his sheep close in a sunny meadow", listOf("splash-sky", "splash-land", "bigcloud") + Art.SHEPHERD),
     Morning("The shepherd kneels in prayer at sunrise, a sheep beside him", listOf("morning")),
     Afternoon("The shepherd prays under a tree with a sheep asleep on his lap", listOf("afternoon", "afternoon-fig")),
     Night("The shepherd prays by lantern light under the stars", listOf("night", "night-fig")),
     Scripture("The shepherd reads from a big book while his sheep listen", listOf("scripture", "scripture-fig")),
     Praise("The shepherd lifts his arms and sings while his sheep leap for joy", listOf("praise", "praise-fig") + Art.SHEEP),
-    Amen("A full cloud begins to rain over the shepherd and his sheep", listOf("rain-sky", "rain-land", "shepherd", "held-wool", "bigcloud")),
+    Amen("A full cloud begins to rain over the shepherd and his sheep", listOf("rain-sky", "rain-land", "bigcloud") + Art.SHEPHERD),
     Journey("The shepherd walks the path with a lamb on his shoulders and the flock behind him", listOf("journey", "journey-fig", "journey-sheep")),
     Listen("The shepherd cups his ear to hear what his sheep whispers", listOf("listen", "listen-fig"));
 
@@ -58,13 +55,13 @@ private val PAINTED = mapOf(
 
 private val limb = Rows(40)
 private val sky = Rows(48)
+private val held = Rows(24)
 
 /** One of the shepherd's moments, alive. Keeps what must last from one frame to the next. */
 class SceneArt(private val id: SceneId) {
     private val rain = Rain()
     private var wet = 0f
     private var level = -1f
-    private var curls: Bitmap? = null
 
     /** `goal` fills the held sheep, 0 to 1. The splash keeps the cloud and his head below `clear`, the last line of words on the picture. */
     fun draw(f: Frame, goal: Float, clear: Float) {
@@ -181,17 +178,11 @@ class SceneArt(private val id: SceneId) {
         val tall = MAN_H * s * breath
         val top = y + (MAN_Y + MAN_H) * s - tall
         c.image(img, left, top, wide, tall)
-        val wool = this["held-wool"] ?: return
+        val wool = this["shepherd+held-wool"] ?: return
         if (level <= 0.01f) return
+        for (i in 0..held.count) held.put(i, left, left + wide, top + tall * i / held.count)
         // The held sheep runs from 32% to 86% of the cut-out
-        val surface = top + tall * (0.87f - 0.57f * level)
-        val at = RectF(left, top, left + wide, top + tall)
-        soak(c, at, surface, t, 6 * wide / 520) { paint -> c.drawBitmap(wool, null, at, paint) }
-        // The held wool is painted very pale, so its curls are brought back over the water
-        c.save()
-        c.clipRect(left, surface, left + wide, top + tall)
-        c.image(curls ?: curlsOf(img, wool).also { curls = it }, left, top, wide, tall, 0.5f)
-        c.restore()
+        fillWool(c, held, wool, left, wide, top + tall * (0.87f - 0.57f * level), top + tall, t, 6 * wide / 520)
     }
 
     // From the top: the words, the cloud, his head. The land moves down to make the room and the sky stretches after it.
@@ -244,25 +235,6 @@ class SceneArt(private val id: SceneId) {
         const val MAN_Y = 631f
         const val MAN_W = 650f
         const val MAN_H = 825f
-
-        /** The brush strokes of the held wool alone, as clear black and white, which lie over the water like hard light. Made once. */
-        fun curlsOf(img: Bitmap, wool: Bitmap): Bitmap {
-            val w = img.width
-            val h = img.height
-            val paint = IntArray(w * h).also { img.getPixels(it, 0, w, 0, 0, w, h) }
-            val mask = IntArray(w * h).also { Bitmap.createScaledBitmap(wool, w, h, true).getPixels(it, 0, w, 0, 0, w, h) }
-            fun grey(p: Int) = (Color.red(p) + Color.green(p) + Color.blue(p)) / 3f
-            var sum = 0.0
-            var n = 0
-            for (i in paint.indices) if (Color.alpha(mask[i]) > 200 && Color.alpha(paint[i]) > 200) { sum += grey(paint[i]); n++ }
-            val mean = (sum / max(1, n)).toFloat()
-            for (i in paint.indices) {
-                val a = Color.alpha(mask[i]) * Color.alpha(paint[i]) / 255
-                val g = ((135 + (grey(paint[i]) - mean) * 2.6f) / 255).coerceIn(0f, 1f) * 2 - 1
-                paint[i] = if (a == 0) 0 else Color.argb((abs(g) * a).toInt(), if (g > 0) 255 else 0, if (g > 0) 255 else 0, if (g > 0) 255 else 0)
-            }
-            return Bitmap.createBitmap(paint, w, h, Bitmap.Config.ARGB_8888)
-        }
     }
 }
 
@@ -434,7 +406,7 @@ class SheepSceneArt(private val from: Float, private val night: Boolean) {
         private const val POUR_START = 0.9f
         private const val POUR_LENGTH = 2.6f
 
-        fun needs(night: Boolean) = Art.SHEEP + listOf("sheep-rest", "sheep-rest-water", "bigcloud", "raincloud") +
+        fun needs(night: Boolean) = Art.SHEEP + listOf("sheep-rest", "bigcloud", "raincloud") +
             if (night) listOf("night-sky", "night-land") else listOf("meadow-sky", "meadow-land", "rain-sky", "rain-land")
     }
 }
